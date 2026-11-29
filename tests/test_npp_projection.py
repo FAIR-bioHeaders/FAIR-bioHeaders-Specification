@@ -25,6 +25,24 @@ class NppProjectionFixtures(unittest.TestCase):
         errors = npp_projection.check()
         self.assertEqual(errors, [], "fixture harness reported: " + "; ".join(errors))
 
+    def test_active_profile_version_and_context_agree(self):
+        """0.1.1 is the maintainer-selected corrected profile version (249#7248936862).
+        The crosswalk, both context fixtures, the context-schema const and the
+        projection report must agree on it; the slice stays adoption-pending and
+        official:false (a source merge is not artifact acceptance)."""
+        crosswalk = npp_projection.load_yaml(npp_projection.CROSSWALK)
+        self.assertEqual(crosswalk["profile_version"], "0.1.1")
+        self.assertEqual(crosswalk["status"], "adoption-pending")
+        self.assertIs(crosswalk["official"], False)
+        self.assertIsNone(crosswalk["adoption_decision"])
+        schema = npp_projection.load_json(npp_projection.CTX_SCHEMA)
+        self.assertEqual(schema["properties"]["profileVersion"]["const"], "0.1.1")
+        for rel in ("context.yaml", "preprint/context-preprint.yaml"):
+            ctx = npp_projection.load_yaml(npp_projection.FIX / rel)
+            self.assertEqual(ctx["profileVersion"], "0.1.1", rel)
+        report = npp_projection.load_yaml(npp_projection.FIX / "projection-report.yaml")
+        self.assertEqual(report["profileVersion"], "0.1.1")
+
     def test_jats_taxon_uri_and_statistic_units(self):
         source = npp_projection.load_json(npp_projection.FIX / "source.fhr.json")
         context = npp_projection.load_yaml(npp_projection.FIX / "context.yaml")
