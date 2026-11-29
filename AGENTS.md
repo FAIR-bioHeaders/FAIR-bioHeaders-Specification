@@ -578,7 +578,9 @@ When a PR receives code review (human or model):
 
 Do not push directly to a repository's main branch.
 
-## Agent review and human-only PR merges (maintainer direction, 2026-11-20)
+## Agent review and merge policy (2026-11-20, superseded in part by AGENT-MERGE-POLICY.md)
+
+The 2026-11-20 human-only merge rule is superseded by the operative agent merge policy for current merge authority. The text below is retained as dated historical context and does not override current policy.
 
 [Authoritative Round 16 policy and plan](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/211#issuecomment-7042896529) supersedes the former conditional agent-merge authorization.
 This rule applies to all repositories and operators, including FAIR-bioHeaders,
@@ -586,7 +588,7 @@ external upstream repositories and personal forks. This is a restriction on
 agent actions, not authority to alter upstream policy, bind other maintainers or
 change account/repository permissions.
 
-Agents must never merge pull requests. A human performs the merge. Agents must
+Agents may merge only under the default gates and explicit human overrides in docs/AGENT-MERGE-POLICY.md; platform protections remain. A human performs the merge. Agents must
 not enable auto-merge, enter a merge queue, use another agent/service as a merge
 proxy, or push directly to a default branch instead of merging a PR. Model
 review never grants an agent merge authority. Preserve platform protections;
