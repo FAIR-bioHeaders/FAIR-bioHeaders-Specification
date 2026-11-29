@@ -15,6 +15,11 @@ conformance suite. It was called `FHR-Specification` until 2026-10-14 (#108).
 
 A short machine-readable overview for AI assistants is in [`llms.txt`](llms.txt).
 
+The federation-wide deposition and archival strategy is in
+[`docs/DEPOSITION-STRATEGY.md`](docs/DEPOSITION-STRATEGY.md). Operational artifact
+routing is tracked in issue #311; the Zenodo DOI and community ledger is tracked
+in issue #299.
+
 Development of each header type happens in its own repository, and finished work
 comes here by pull request:
 
