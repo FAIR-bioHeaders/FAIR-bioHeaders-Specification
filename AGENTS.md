@@ -344,6 +344,33 @@ turn it into a dataset/deposit/publisher pilot. Tests in
 resource subjects, independent rich/minimal expectations and pinned metadata-only
 provenance offline. This local section is not a shared six-holder guidance port.
 
+## Deposition and archival
+
+The authoritative federation-wide strategy is
+[`docs/DEPOSITION-STRATEGY.md`](docs/DEPOSITION-STRATEGY.md)
+in FAIR-bioHeaders-Specification. K-REx is first choice for white papers,
+technical reports and grey literature; CaltechDATA is the proposed primary
+destination for microPublication-linked genomic datasets; Zenodo archives
+versioned software/specification releases and standalone reusable datasets; books
+remain in the separate Fulcrum lane.
+
+For this repository: shared contracts, schemas, conformance vectors, mappings and
+released examples are published through this repository's Zenodo concept
+`10.5281/zenodo.6762549`; type-development repositories normally have no
+independent final release DOI unless maintainers explicitly request snapshot
+DOIs.
+
+Distinguish proposed destination, prepared draft, uploaded files, published record
+and accepted community membership. Preserve historical releases, permissions and
+third-party notices. MPL-2.0 applies to applicable software contributions; ODbL
+is project policy for appropriate newly generated project-owned
+datasets/databases, while individual fixtures, schemas and snapshots are not
+automatically databases. Neither software nor database policy automatically
+determines a report's prose license or relicenses third-party material. This
+guidance authorizes no deposit, DOI reservation/registration, publication or
+external account change. Track operational routing in #311 and the Zenodo ledger
+in #299.
+
 ## Specification repository workflows
 
 These sections apply according to the Git remote. Keep the shared sections of
