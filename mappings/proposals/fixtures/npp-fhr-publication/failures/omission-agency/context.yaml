@@ -1,5 +1,5 @@
 # Negative fixture: agency route absent (tbd Q6 not yet answered).
-profileVersion: 0.1.0-draft.3
+profileVersion: 0.1.1
 article:
   title: Synthetic genomic data note for projection fixtures
   authors:

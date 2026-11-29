@@ -1,19 +1,30 @@
-# NPP/Janeway publication slice for FHR 2.1 — REVISION of the adopted slice,
-# adoption-pending. History: 0.1.0-draft.2 was maintainer-accepted 2026-11-27
-# (adoption_decision below) and stays accepted AT THAT VERSION. Independent
-# JATS 1.4 Archiving XSD validation (FAIR-bioHeaders-Tools, 2026-11-28) found
-# one defect IN THIS ACCEPTED TEXT: the taxon.uri target specified
-# 'kwd specific-use=uri', but JATS 1.4 (the pinned target) allows no
-# specific-use attribute on kwd. This revision corrects that target to legal
-# markup carrying the same semantics (URI as kwd text plus the already-listed
-# ext-link route); it ALSO corrects the harness data-creation date child order
-# (JATS 1.4 date-model is day?, month?, ..., year - the harness emitted
-# year-first, likewise caught by offline XSD validation); and it accompanies the
-# fixture-harness unit correction
-# (FORMAT.md defines L50/L90/scaffoldL50/scaffoldL90 as CONTIG COUNTS - the
-# harness mislabeled them bp; the crosswalk's generic 'table row with units'
-# stands for unitful fields). Nothing else changes. Correction is explicit
-# through this reviewed PR; no accepted artifact is silently replaced.
+# NPP/Janeway publication slice for FHR 2.1 — corrected mapping, profile_version
+# 0.1.1, adoption-pending. Version authority: maintainer direction 2026-11-28
+# (249#issuecomment-7248936862, version_direction below) selects 0.1.1 as the
+# corrected publication-mapping profile version. This is a PROFILE version, not
+# an FH* schemaVersion (FHR stays 2.1), toolkit release or Rust crate version.
+# History: 0.1.0-draft.2 was maintainer-accepted 2026-11-27
+# (historical_acceptance below) and stays accepted AT THAT VERSION only — that
+# link is NOT acceptance of these corrected bytes. The bounded corrections were
+# first merged as 0.1.0-draft.3 via #309 (merge d65689e); those draft.3 bytes and
+# their review receipts remain historical facts. 0.1.1 supersedes draft.3 as the
+# intended corrected version; this PR reconciles the active registry/context/
+# fixtures/goldens to 0.1.1 without rewriting these commits or the acceptance record.
+# Independent JATS 1.4 Archiving XSD validation (FAIR-bioHeaders-Tools, 2026-11-28,
+# repro in #308) found three defects carried forward from #309:
+#  (1) the taxon.uri target specified 'kwd specific-use=uri', but JATS 1.4 (the
+#      pinned target) allows no specific-use attribute on kwd — corrected to legal
+#      markup carrying the same semantics (URI as kwd text plus the already-listed
+#      ext-link route);
+#  (2) the harness data-creation date child order was year-first; JATS 1.4
+#      date-model is day?, month?, ..., year — corrected to day/month/year;
+#  (3) FORMAT.md defines L50/L90/scaffoldL50/scaffoldL90 as CONTIG COUNTS — the
+#      harness mislabeled them bp; they are now unitless, while N50/N90 (and
+#      scaffoldN50/scaffoldN90) remain lengths in bp.
+# Nothing else changes: no new metadata field, target, identity model or rendering
+# redesign. Correction is explicit through this reviewed PR; no accepted artifact
+# is silently replaced. 0.1.1 still requires its own dated maintainer acceptance;
+# official stays false and Q3b production toolchain verification stays open.
 # MPL-2.0; see LICENSE.
 # Purpose: #249 (Project 13 / #292 round NPP-2) machine-readable crosswalk of every
 # FHR 2.1 property path onto the three publication targets of the New Prairie Press
@@ -31,10 +42,15 @@
 # Q1b no article prose in v1 (DOI descriptions composition only), Q6b dataset DOIs belong
 # to the data repository and no exotic Crossref slot is relied on.
 # Only toolchain-verification markers tbd(Q3b) remain open (NPP-3 measurement).
-profile_version: 0.1.0-draft.3
+profile_version: 0.1.1
 status: adoption-pending
 official: false
-adoption_decision: https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/249#issuecomment-7219909539
+# adoption_decision is null: no artifact-specific maintainer acceptance exists for
+# 0.1.1 yet. The draft.2 acceptance (249#issuecomment-7219909539, 2026-11-27) is
+# historical AT THAT VERSION and is NOT acceptance of these corrected bytes.
+adoption_decision: null
+version_direction: https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/249#issuecomment-7248936862
+historical_acceptance: https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/249#issuecomment-7219909539
 source_schema: https://w3id.org/fair-bioheaders/fhr/v0.8.0
 source_schema_version: '2.1'
 resource_scope: assembly
