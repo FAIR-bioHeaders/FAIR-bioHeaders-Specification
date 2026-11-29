@@ -18,6 +18,10 @@ A short machine-readable overview for AI assistants is in [`llms.txt`](llms.txt)
 The federation-wide repository context and ownership map is in
 [`docs/REPOSITORY-CONTEXT.md`](docs/REPOSITORY-CONTEXT.md).
 
+Agent merge policy and human overrides are in
+[`docs/AGENT-MERGE-POLICY.md`](docs/AGENT-MERGE-POLICY.md). Project routing and
+completion guidance are in [`docs/PROJECT-ROUTING.md`](docs/PROJECT-ROUTING.md).
+
 Development of each header type happens in its own repository, and finished work
 comes here by pull request:
 
