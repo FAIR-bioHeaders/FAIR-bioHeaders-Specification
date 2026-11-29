@@ -21,6 +21,10 @@ The federation-wide repository context and ownership map is in
 Agent merge policy and human overrides are in
 [`docs/AGENT-MERGE-POLICY.md`](docs/AGENT-MERGE-POLICY.md). Project routing and
 completion guidance are in [`docs/PROJECT-ROUTING.md`](docs/PROJECT-ROUTING.md).
+The federation-wide deposition and archival strategy is in
+[`docs/DEPOSITION-STRATEGY.md`](docs/DEPOSITION-STRATEGY.md). Operational artifact
+routing is tracked in issue #311; the Zenodo DOI and community ledger is tracked
+in issue #299.
 
 Development of each header type happens in its own repository, and finished work
 comes here by pull request:
