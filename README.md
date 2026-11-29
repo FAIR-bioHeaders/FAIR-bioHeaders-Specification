@@ -15,6 +15,12 @@ conformance suite. It was called `FHR-Specification` until 2026-10-14 (#108).
 
 A short machine-readable overview for AI assistants is in [`llms.txt`](llms.txt).
 
+The federation-wide repository context and ownership map is in
+[`docs/REPOSITORY-CONTEXT.md`](docs/REPOSITORY-CONTEXT.md).
+
+Agent merge policy and human overrides are in
+[`docs/AGENT-MERGE-POLICY.md`](docs/AGENT-MERGE-POLICY.md). Project routing and
+completion guidance are in [`docs/PROJECT-ROUTING.md`](docs/PROJECT-ROUTING.md).
 The federation-wide deposition and archival strategy is in
 [`docs/DEPOSITION-STRATEGY.md`](docs/DEPOSITION-STRATEGY.md). Operational artifact
 routing is tracked in issue #311; the Zenodo DOI and community ledger is tracked
