@@ -544,7 +544,7 @@ Source of truth: [`docs/REPOSITORY-CONTEXT.md`](https://github.com/FAIR-bioHeade
 | [fair-bioheaders.github.io](https://github.com/FAIR-bioHeaders/fair-bioheaders.github.io) | Public explanations, discovery, browser interfaces and deployment. | Not normative contract authority. Do not present candidates as implemented or released. |
 | [FHR-Citation](https://github.com/FAIR-bioHeaders/FHR-Citation) | Citation records and guidance. | Does not define contracts. Preserve registered identities and historical permissions. |
 | [.github](https://github.com/FAIR-bioHeaders/.github) | Organization profile and organization-level context. | Not automatically inherited by other checkouts. |
-| [FAIR-bioHeaders-Tools-Java](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Tools-Java) (archived) | Historical Java implementation. | Archived; not an active binding target. |
+| [FAIR-bioHeaders-Tools-Java — archived](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Tools-Java) | Historical Java implementation. | Archived; no longer actively developed or supported; not an active binding target. |
 
 Excluded: [bioconda-recipes](https://github.com/FAIR-bioHeaders/bioconda-recipes) is an upstream fork and does not receive federation policy merely because the fork exists.
 
