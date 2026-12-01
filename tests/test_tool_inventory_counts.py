@@ -36,7 +36,8 @@ class ToolInventoryCountTests(unittest.TestCase):
                          + values["Failed: silent wrong output"])
         self.assertEqual(failed, sum(values[k] for k in (
             "Failing tools with an accepted upstream change", "Failing tools with an open issue or PR",
-            "Failing tools whose upstream declined", "Failing tools not contacted")))
+            "Failing tools whose upstream declined", "Failing only via htslib faidx",
+            "Failing tools not contacted")))
 
 
 if __name__ == "__main__":

@@ -25,7 +25,8 @@ recomputes these numbers from the table and fails if they differ.
 | Failed: silent wrong output | 10 |
 | Failing tools with an accepted upstream change | 22 |
 | Failing tools with an open issue or PR | 26 |
-| Failing tools whose upstream declined | 10 |
+| Failing tools whose upstream declined | 4 |
+| Failing only via htslib faidx | 6 |
 | Failing tools not contacted | 22 |
 | GFA- and GFF3-only tools tested (all work) | 12 |
 | All tools and libraries tested | 129 |
@@ -35,9 +36,9 @@ release of the tool or of the library it uses (pyfaidx 0.9.1 for pyfaidx and Lif
 for Picard, `@gmod/indexedfasta` 5.0.14 for JBrowse 2, DIAMOND 2.2.9, AUGUSTUS 3.6.0,
 TransDecoder 7.0.0, BRAKER4 v0.7.0-beta, Trinity 2.16.4 and dRep 4.0.4). For 11 it is merged or
 committed but not released, and InterProScan 6 has a fix promised for its next release. Picard and
-GATK do not yet ship htsjdk 6.0.0. "Declined" includes six tools that fail only because htslib
-cannot index the file (samtools, bedtools getfasta, pysam, PASA, YaHS and wfmash); they were not
-contacted separately.
+GATK do not yet ship htsjdk 6.0.0. Six tools fail only because htslib faidx cannot build an index
+for the file (samtools, bedtools getfasta, pysam, PASA, YaHS and wfmash); for samtools region
+reads, PASA, YaHS and wfmash a prebuilt `.fai` that skips the header works.
 
 ## What "headed" means
 
@@ -845,15 +846,16 @@ Results:
 
 Upstream status (failing tools only): **Accepted** means the project merged, released or committed
 to a fix (the cell says which); **Open** means an issue or PR is waiting; **Declined** means the
-project said no; *Not contacted* means no report has been made. "via" names the library that was
+project said no; **Via htslib faidx** marks tools that fail only because htslib faidx cannot
+index the file; *Not contacted* means no report has been made. "via" names the library that was
 contacted when the tool fails inside it. Status checked against GitHub, GitLab and the release
 pages on 2026-11-30.
 
 | Tool | Version tested | Tested | Result | Upstream status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| samtools | 1.24 | [2026-10-08](#fasta) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | `samtools faidx`: index build fails on a leading `;`; region reads with a prebuilt `.fai` that skips the header work. `samtools dict` works. Also failed in the BRAKER test (1.13) |
-| bedtools getfasta | 2.31.1 | [2026-10-08](#fasta) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | htslib faidx error. The GFF3 operations work |
-| pysam | 0.24.0 | [2026-10-08](#fasta) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | `FastaFile` fails (htslib faidx); `FastxFile` works |
+| samtools | 1.24 | [2026-10-08](#fasta) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | `samtools faidx`: index build fails on a leading `;`; region reads with a prebuilt `.fai` that skips the header work. `samtools dict` works. Also failed in the BRAKER test (1.13) |
+| bedtools getfasta | 2.31.1 | [2026-10-08](#fasta) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | htslib faidx error. The GFF3 operations work |
+| pysam | 0.24.0 | [2026-10-08](#fasta) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | `FastaFile` fails (htslib faidx); `FastxFile` works |
 | seqkit | 2.14.0 | [2026-10-08](#fasta) | fails | **Accepted** via [shenwei356/bio#12](https://github.com/shenwei356/bio/pull/12): merged 2026-10-18, in bio v0.16.1, which seqkit master uses; no SeqKit release since 2.14.0 | `stats` prints an error and exits 0; `seq`, `grep`, `faidx` exit non-zero. Same in the FHT survey |
 | seqtk | 1.5-r133 | [2026-10-08](#fasta) | works unchanged | — | kseq |
 | bioawk | 1.0 | [2026-10-08](#fasta) | works unchanged | — | kseq |
@@ -935,7 +937,7 @@ pages on 2026-11-30.
 | Helixer | 0.3.7 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | *Not contacted* | |
 | Tiberius | 2.0.9 | [2026-11-16](#annotation-pipelines-2026-11-16) | works unchanged | — | |
 | EVidenceModeler | 2.1.0 | [2026-11-16](#annotation-pipelines-2026-11-16) | works unchanged | — | |
-| PASA | 2.5.3 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Stops at `samtools faidx`; identical with a `.fai` that skips the header |
+| PASA | 2.5.3 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Stops at `samtools faidx`; identical with a `.fai` that skips the header |
 | MAKER | 3.01.04 | [2026-11-16](#annotation-pipelines-2026-11-16) | works unchanged | — | |
 | Trinity | 2.15.2 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | silent wrong output | **Accepted**: released in 2.16.4 (2026-11-25) ([trinityrnaseq/trinityrnaseq#1485](https://github.com/trinityrnaseq/trinityrnaseq/pull/1485)) | `TrinityStats.pl` counts the header as a transcript |
 | PyTransDecoder | 0.4.1 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | works unchanged | — | |
@@ -954,7 +956,7 @@ pages on 2026-11-30.
 | abricate | 1.4.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | |
 | mlst | 2.35.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | |
 | RagTag | 2.1.1 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Open** ([malonge/RagTag#215](https://github.com/malonge/RagTag/issues/215)) | A headed query fails in pysam `FastaFile` (htslib) but exits 0; a headed reference works |
-| YaHS | 1.2.2 | [2026-11-27](#round-8-2026-11-27) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; byte-identical output with one that skips the header |
+| YaHS | 1.2.2 | [2026-11-27](#round-8-2026-11-27) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; byte-identical output with one that skips the header |
 | purge_dups | 1.2.6 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
 | Inspector | 1.3.1 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
 | assembly-stats | 1.0.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
@@ -966,7 +968,7 @@ pages on 2026-11-30.
 | trimAl | 1.5.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 | ClipKIT | 2.14.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | *Not contacted* | Biopython `fasta` |
 | MashMap | 3.1.3 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
-| wfmash | 0.24.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; works with one that skips the header |
+| wfmash | 0.24.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; works with one that skips the header |
 | LASTZ | 1.04.60 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 
 ## Upstream support

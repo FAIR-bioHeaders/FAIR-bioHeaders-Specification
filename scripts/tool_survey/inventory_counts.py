@@ -17,7 +17,7 @@ DOC = Path(__file__).resolve().parents[2] / "docs" / "TOOL_COMPATIBILITY.md"
 INVENTORY = "## Inventory of FASTA readers (all rounds)"
 SUMMARY = "## Summary counts"
 RESULTS = ("works unchanged", "fails", "exit-0 failure", "silent wrong output")
-STATUSES = ("accepted", "open", "declined", "not contacted")
+STATUSES = ("accepted", "open", "declined", "via htslib faidx", "not contacted")
 # Tools that read only GFA or GFF3 (no FASTA), from the GFA, GFF3, encoding and INSDC
 # tables. None of them failed; they are not in the FASTA inventory.
 GFA_GFF3_ONLY = 12
@@ -70,6 +70,7 @@ def compute(text):
         ("Failing tools with an accepted upstream change", statuses["accepted"]),
         ("Failing tools with an open issue or PR", statuses["open"]),
         ("Failing tools whose upstream declined", statuses["declined"]),
+        ("Failing only via htslib faidx", statuses["via htslib faidx"]),
         ("Failing tools not contacted", statuses["not contacted"]),
         ("GFA- and GFF3-only tools tested (all work)", GFA_GFF3_ONLY),
         ("All tools and libraries tested", len(rows) + GFA_GFF3_ONLY),
