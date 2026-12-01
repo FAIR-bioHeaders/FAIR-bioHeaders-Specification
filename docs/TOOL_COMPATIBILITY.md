@@ -5,7 +5,52 @@ files that carry FHR header lines (`;~` in FASTA, `#~` in GFA and GFF3). It
 answers [#40](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/40)
 (FASTA and GFA tools) and
 [#49](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/49) (GFF3
-tools; spec 007 FR-006). Run date: 2026-10-08.
+tools; spec 007 FR-006). Run date: 2026-10-08. Later rounds, through 2026-11-27, are
+described in their own sections below, and every FASTA reader tested is listed once in the
+[inventory](#inventory-of-fasta-readers-all-rounds).
+
+## Summary counts
+
+Counted from the [inventory table](#inventory-of-fasta-readers-all-rounds), one row per tool or
+library; upstream status as of 2026-11-30. `python scripts/tool_survey/inventory_counts.py --check`
+recomputes these numbers from the table and fails if they differ.
+
+| Count | Tools |
+| --- | --- |
+| Tools and libraries tested that read FASTA | 117 |
+| Read the headed file unchanged | 37 |
+| Failed (all kinds) | 80 |
+| Failed: fails | 65 |
+| Failed: exit-0 failure | 5 |
+| Failed: silent wrong output | 10 |
+| Failing tools with an accepted upstream change | 22 |
+| Failing tools with an open issue or PR | 26 |
+| Failing tools whose upstream declined | 10 |
+| Failing tools not contacted | 22 |
+| GFA- and GFF3-only tools tested (all work) | 12 |
+| All tools and libraries tested | 129 |
+
+The 22 accepted changes are at different stages. For 10 of the tools the fix is in a published
+release of the tool or of the library it uses (pyfaidx 0.9.1 for pyfaidx and Liftoff, htsjdk 6.0.0
+for Picard, `@gmod/indexedfasta` 5.0.14 for JBrowse 2, DIAMOND 2.2.9, AUGUSTUS 3.6.0,
+TransDecoder 7.0.0, BRAKER4 v0.7.0-beta, Trinity 2.16.4 and dRep 4.0.4). For 11 it is merged or
+committed but not released, and InterProScan 6 has a fix promised for its next release. Picard and
+GATK do not yet ship htsjdk 6.0.0. "Declined" includes six tools that fail only because htslib
+cannot index the file (samtools, bedtools getfasta, pysam, PASA, YaHS and wfmash); they were not
+contacted separately.
+
+## What "headed" means
+
+A headed file is a valid FHR file: `;~` header lines before the first `>` record (FASTA) or `#~`
+lines (GFA, GFF3), written by the FHR converter or `bioheaders combine`, which escape a raw `>` or
+`@` in header values as rule R11 of [FORMAT.md](FORMAT.md) requires. The 2026-10-08 and
+2026-10-18 rounds predate R11, but their header had no raw `>` or `@`, so it is valid under R11
+too; the headers of the later rounds were checked the same way.
+Header values that contain a raw `>` or `@` were tested separately from 2026-10-19 (the "raw
+`@`/`>`" columns) and are not counted: Mash, seqfu, ape, Kraken2, MMseqs2 and BWA-MEM2 misread or
+reject such values but read R11 headers correctly, so they count as working. Concatenated files, which R10
+forbids, are also not counted. Each headed file was compared with the same file without the header
+(the control); FHT and FHP headers were used for the transcriptome and protein tools.
 
 ## Method
 
@@ -192,7 +237,16 @@ The [2026-10-22 survey](#more-tools-2026-10-22) found a third: JBrowse 2's unind
 adapter (`UnindexedFastaAdapter`, the `parseSmallFasta()` code of `@gmod/indexedfasta`) shows
 the header as an extra reference sequence named `;~schema:`. The
 [round-5 survey](#more-tools-round-5-2026-10-28) (gene callers, clustering, alignment and
-phylogeny tools, including FHP protein files) found none.
+phylogeny tools, including FHP protein files) found none. The later rounds found seven more,
+again in the tools' own readers: BBTools `stats.sh` (an extra contig), pyteomics' sequential FASTA
+reader (the first protein takes the header as its description), SNAP (no predictions, exit 0),
+Trinity's `Fasta_reader.pm` (an extra transcript), gfastats (0 scaffolds), MUMmer 3.23 (shifted
+coordinates) and dRep 4.0.3 (a genome that skani skips is clustered on its own). See
+[Single-tool tests](#single-tool-tests-2026-10-20-to-2026-11-14),
+[Annotation pipelines](#annotation-pipelines-2026-11-16),
+[Transcriptome tools](#transcriptome-tools-with-fht-headers-2026-11-20) and
+[Round 8](#round-8-2026-11-27). Of the ten silent misreads, QUAST, TransDecoder, JBrowse 2,
+pyteomics, SNAP, Trinity and dRep have accepted fixes.
 
 **Concatenated files (above).** These are the main corruption risk. Most
 tools that accept a leading header silently append a later header to the
@@ -357,21 +411,24 @@ Versions are pinned in `scripts/tool_survey/environment-annotation.yml`; results
 | meryl (Merqury's assembly k-mers) | 1.4.2 | `meryl count k=21` | **c** | **c** | **c** | **c** | Segmentation fault |
 | Merqury | 1.4.1 | `merqury.sh` | **c (exit 0)** | **c (exit 0)** | **c (exit 0)** | **c (exit 0)** | Exits 0 but writes no QV or completeness: the meryl crash inside `spectra-cn.sh` is not reported |
 
-Not tested: BRAKER (needs GeneMark and a licence key) and Trinity's genome-guided mode (heavy);
-Trinity's Perl utilities share TransDecoder's `Fasta_reader.pm`. Bakta and Kraken2 (large
+Not tested here: BRAKER (needs GeneMark and a licence key; tested later in a container, see
+[Single-tool tests](#single-tool-tests-2026-10-20-to-2026-11-14)) and Trinity's genome-guided mode
+(heavy); Trinity's Perl utilities share TransDecoder's `Fasta_reader.pm` (tested later, see
+[Transcriptome tools](#transcriptome-tools-with-fht-headers-2026-11-20)). Bakta and Kraken2 (large
 databases) were tested later with a stub or tiny database; see
 [More tools (2026-10-22)](#more-tools-2026-10-22).
 
-Failures fixed by upstream changes: Liftoff (pyfaidx v0.9.1, mdshw5/pyfaidx#244, released
-2026-10-19 and verified 2026-10-20), TransDecoder (`PerlLib/Fasta_reader.pm` now skips text before
-the first `>` in v7.0.0, released 2026-11-02, checked in the tag source 2026-11-12) and, once
-released, Prokka (the next BioPerl release, bioperl/bioperl-live#410). gffcompare
-is fixed by gpertea/gclib#15 (merged 2026-10-28), from the next gffcompare release. The raw-`@`/`>`
-failures of Mash and seqfu do
-not occur with R11 headers (fair-bioheaders 0.8.0 and later). The remaining failures (QUAST,
-AUGUSTUS, sourmash/screed, BUSCO, meryl/Merqury) are in the tools' own parsers and
-are tracked in FAIR-bioHeaders-Specification#121 (BUSCO, QUAST, TransDecoder, meryl/Merqury,
-screed/sourmash, AUGUSTUS, Bakta, JBrowse 2, BBTools and any2fasta (Barrnap) have been contacted; see [Upstream support](#upstream-support)).
+Failures fixed by upstream changes (status 2026-11-30): Liftoff (pyfaidx v0.9.1, mdshw5/pyfaidx#244,
+released 2026-10-19 and verified 2026-10-20), TransDecoder (`PerlLib/Fasta_reader.pm` skips text
+before the first `>` from v7.0.0, released 2026-11-02, checked in the tag source 2026-11-12) and
+AUGUSTUS (released in 3.6.0, 2026-11-27, whose release notes say "comment lines starting with ';'
+are allowed in FASTA input"; Gaius-Augustus/Augustus#452). QUAST is fixed on master (9d9a86e,
+2026-11-20; ablab/quast#300) but not yet released, and Prokka will be fixed by the next BioPerl
+release (bioperl/bioperl-live#410). gpertea/gclib#15 (merged 2026-10-28) does not reach
+gffcompare: gffcompare builds against its own copy of gclib, and its master still failed on
+2026-11-16. The raw-`@`/`>` failures of Mash and seqfu do not occur with R11 headers
+(fair-bioheaders 0.8.0 and later). The remaining failures (sourmash/screed, BUSCO, meryl/Merqury)
+are in the tools' own parsers; all three have open reports (see [Upstream support](#upstream-support)).
 
 ## More tools (2026-10-22)
 
@@ -419,8 +476,9 @@ That runs the genome import, which is where the file is rejected. VEP was run wi
 Kraken2 used a minimal custom taxonomy with one genome.
 
 The failures in Bakta, the JBrowse unindexed adapter and `Bio::DB::HTS::Faidx` are in the
-projects' own code and are listed as candidates in FAIR-bioHeaders-Specification#121 (none has been
-contacted). The JBrowse `add-assembly` failure is htslib's.
+projects' own code. All three have since been reported (oschwengers/bakta#458,
+GMOD/jbrowse-components#5638, Ensembl/Bio-DB-HTS#113; status in [Upstream support](#upstream-support)).
+The JBrowse `add-assembly` failure is htslib's.
 
 ## More tools (round 5, 2026-10-28)
 
@@ -465,14 +523,16 @@ No tool in this round misread a valid FHR or FHP file silently. The only misread
 
 **Where the failures come from.** All are in the projects' own readers or in small libraries they
 bundle, except where noted: Barrnap 1.10 (`any2fasta`, then SeqKit), Barrnap 0.9 (Easel, covered by
-EddyRivasLab/easel#84), the pyrodigal README pattern (Biopython `fasta`), and eggNOG-mapper's default
-DIAMOND mode (covered by bbuchfink/diamond#992). MUMmer4, Exonerate, Clustal Omega (SQUID), RAxML-NG
-(coraxlib) and eggNOG-mapper's `iter_fasta_seqs` are not covered by any proposal so far. The same
-Jellyfish parser that rejects the header as a nucmer query is also the reader of the Jellyfish k-mer
-counter (not run).
+EddyRivasLab/easel#84, since reimplemented on Easel `develop`), the pyrodigal README pattern
+(Biopython `fasta`), and eggNOG-mapper's default DIAMOND mode (fixed in DIAMOND 2.2.9,
+bbuchfink/diamond#992). Clustal Omega (SQUID) and RAxML-NG (coraxlib) are not covered by any
+report. The same Jellyfish parser that rejects the header as a nucmer query is also the reader of
+the Jellyfish k-mer counter, tested on 2026-10-30 (see
+[Single-tool tests](#single-tool-tests-2026-10-20-to-2026-11-14)).
 
-Not tested: CheckM2 prediction (its database is 1.7 GB compressed and about 3 GB unpacked, and the
-environment pulls TensorFlow), eggNOG-mapper annotation (the eggNOG databases are tens of GB) and
+Not tested in this round: CheckM2 prediction (its database is 1.7 GB compressed and about 3 GB
+unpacked, and the environment pulls TensorFlow; run in [round 8](#round-8-2026-11-27)), eggNOG-mapper
+annotation (the eggNOG databases are tens of GB) and
 InterProScan (Java distribution with several GB of member databases). Update 2026-11-14 (run with Docker,
 Coils only): InterProScan 5.78-109.0, the final v5 release, stops with `Error: All input sequences should
 include their FASTA header lines` (exit 999) on FHP input; the loader that runs is
@@ -481,7 +541,10 @@ results identical to the plain file, but a leading `;` line switches off its inv
 `--nucleic` runs crash in `esl-translate` on FHR input. Reported in ebi-pf-team/interproscan6#366.
 
 The failures in MUMmer4, Barrnap (`any2fasta`), RAxML-NG (coraxlib), eggNOG-mapper, Exonerate and
-Clustal Omega are listed as candidates in FAIR-bioHeaders-Specification#121 (none has been contacted).
+Clustal Omega were listed as candidates in FAIR-bioHeaders-Specification#121. MUMmer4
+(mummer4/mummer#240), any2fasta (tseemann/any2fasta#43), eggNOG-mapper (eggnogdb/eggnog-mapper#621)
+and Exonerate (nathanweeks/exonerate#39) have since been reported; RAxML-NG and Clustal Omega have
+not.
 
 ## Encoding round 6 (2026-11-10): UTF-8 `#~` bytes and GFF3 tools
 
@@ -553,6 +616,130 @@ real submission (nothing was submitted); ENA's behaviour end to end (its CLI
 needs an account); the portals' own uploaders (WebIn2, NCBI submission portal,
 DDBJ NSSS/GGS); large or compressed or CRLF files, a `##FASTA` section,
 prokaryotic flags, or real organisms. Single platform, pinned versions, 2026-11-10.
+
+## Single-tool tests (2026-10-20 to 2026-11-14)
+
+These tools were tested one at a time, each against a header-free control, while following up
+other results. Scripts for the PEFF and BRAKER tests are in
+[scripts/tool_survey/single-tool-2026-11/](../scripts/tool_survey/single-tool-2026-11/README.md).
+
+| Tool | Version | Date | Input | Result | Cause and notes |
+| --- | --- | --- | --- | --- | --- |
+| BBTools `stats.sh`, `bbmap.sh` | 40.05 | 2026-10-20 | *M. genitalium* G37 FHR genome (as in [More tools](#more-tools-2026-10-22)) | silent wrong output | `stats.sh` (which BUSCO runs for assembly statistics) reports 2 contigs and 581,581 bp instead of 1 and 580,076: the header is counted as a contig. A non-ASCII comment gives an `AssertionError`. The `bbmap.sh` index gains an extra `null` scaffold |
+| Jellyfish `jellyfish count` | 2.3.1 (Bioconda `kmer-jellyfish`) | 2026-10-30 | random 2 kb sequence with one leading `;` line | fails | `terminate called after throwing an instance of 'std::runtime_error' what(): Unsupported format`, exit 134. When the commented file is not the first input, it exits 0 and the database is missing k-mers (empty in the test). Same parser as the MUMmer4 query failure |
+| pyteomics `fasta.read` / `fasta.FASTA` | 5.0.2 | 2026-11-06 | FHP-headed protein FASTA and PEFF files (fair-bioheaders 0.9.0) | silent wrong output | The sequential reader treats the leading `;` lines as a title, so the first protein gets the description `~schema: …`. The indexed readers (`IndexedFASTA`) are correct. `peff.IndexedPEFF` reads an FHP block placed after the `# PEFF` header lines unchanged, and rejects a file whose first line is not `# PEFF` (`Not a PEFF File`) |
+| Comet | 2026.01 rev. 1 (Bioconda `comet-ms`) | 2026-11-06 | the same files, 4 synthetic spectra | works unchanged | Skips everything before the first `>`. With `peff_format = 0` and `2` the hits match the control for every placement of the FHP block |
+| BRAKER `braker.pl` | 3.0.8 (`teambraker/braker3` image) | 2026-11-14 | BRAKER's example genome (last 1 Mb of *A. thaliana* TAIR10 Chr5, 8 contigs, soft-masked) with an FHR header (fair-bioheaders 0.11.0), 5,733 example proteins | fails | The run stops in GeneMark-ES. `braker.pl` copies the `;~` lines into its working genome and, in parallel mode, the header chunk from `splitMfasta.pl` becomes a hidden `.fa` file that is skipped |
+| GeneMark-ES `probuild`, `reformat_gff.pl` | 4.72 (in the BRAKER image) | 2026-11-14 | same | fails | The `;~` lines become a 482 bp contig `>1_dna`, then `error, unexpected format found: >1_dna` |
+| ProtHint `proteins_from_gtf.pl`, `nucseq_for_selected_genes.pl` | 2.6.0 (in the BRAKER image) | 2026-11-14 | same | fails | `error, fasta record without definition line found` |
+| TSEBRA | in the BRAKER 3.0.8 image | 2026-11-14 | same | works unchanged | Identical to the control |
+| miniprot | 0.12 | 2026-11-14 | same | works unchanged | Identical to the control |
+
+In the same BRAKER test, AUGUSTUS 3.5.0 failed (`Found bad character ':'`) and AUGUSTUS master
+997c10c, which has the fix later released in 3.6.0, gave outputs byte-identical to the control
+(286 genes) when the GeneMark and ProtHint outputs were supplied. AUGUSTUS's
+`scripts/getAnnoFastaFromJoingenes.py` fails with Biopython 1.88 (`SeqIO.parse(..., "fasta")`) but not with the image's Biopython 1.78. samtools 1.13 `faidx`
+could not index the file; region reads with a `.fai` from `bioheaders faidx` matched the control.
+BUSCO 6.1.0 failed in its miniprot, MetaEuk and AUGUSTUS modes (Biopython `fasta`). Stripping the
+header with `bioheaders strip` before BRAKER gave exactly the control result.
+
+## Annotation pipelines (2026-11-16)
+
+Eukaryotic annotation pipelines on the BRAKER test genome above (plain and FHR-headed) with the
+5,733 example proteins. Each output was compared with the control run. Scripts:
+[scripts/tool_survey/annotation-2026-11-16/](../scripts/tool_survey/annotation-2026-11-16/README.md).
+
+| Tool | Version | Result | vs control | Cause and notes |
+| --- | --- | --- | --- | --- |
+| funannotate `clean`, `sort`, `mask` | 1.8.17 | works | identical (the header is dropped) | |
+| funannotate `predict` | 1.8.17 | fails | 254 vs 269 genes | DIAMOND 2.2.8 fails first, then the BUSCO2 `_check_nucleotide` check and tbl2asn; the SNAP step is silently empty. Running `clean`/`sort` first removes the header |
+| DIAMOND | 2.2.8; 2.2.9 | 2.2.8 fails; 2.2.9 works | 2.2.9 identical | Fixed in 2.2.9 (bbuchfink/diamond#992) |
+| SNAP (`zoeReadFastaFile`) | 2017_03_01 | silent wrong output | 0 vs 262 predictions | Exit 0 with no predictions |
+| tbl2asn | 25.7 | fails | — | |
+| Helixer | 0.3.7 | fails | — | `KeyError: ';'` in the dustdas `read_fasta` (`fastahelper.py` lines 63-79) |
+| Tiberius | 2.0.9 | works | identical | |
+| EVidenceModeler | 2.1.0 | works | identical with `PERL_HASH_SEED=0` | |
+| PASA | 2.5.3 | fails | identical with a `.fai` from `bioheaders faidx` | Stops at `samtools faidx` |
+| MAKER | 3.01.04 | works | identical (IDs vary between any two runs) | |
+| gffread | 0.12.9; master with gclib master | 0.12.9 fails; master works | master identical | gpertea/gclib#15 is in no gffread release yet |
+| gffcompare | 0.12.10 and master | fails | — | gffcompare builds against its own copy of gclib, which does not have gclib#15 |
+| Liftoff with pyfaidx 0.9.2.2 | 1.6.3 | works | identical in all four FHR/plain combinations | |
+
+## Transcriptome tools with FHT headers (2026-11-20)
+
+Ensembl 116 *S. cerevisiae* R64-1-1 `cdna.all` (6,612 transcripts, 8,772,368 bp) as downloaded
+(control), with one added `;` line (`semi`), and with an FHT header written and verified by
+`bioheaders combine` (fair-bioheaders 0.13.1, FHT schema 1.0). Paired reads (195,522 pairs) were
+simulated with wgsim. Every output file was compared with the control run; quantification tables
+were compared by transcript. Scripts and per-step exit codes:
+[scripts/tool_survey/fht-2026-11-20/](../scripts/tool_survey/fht-2026-11-20/README.md).
+
+| Tool | Version | one `;` line | FHT header | Cause and notes |
+| --- | --- | --- | --- | --- |
+| Trinity `TrinityStats.pl` | 2.15.2; master 815ce3f | silent wrong output | silent wrong output | `PerlLib/Fasta_reader.pm` lines 45-62: 6,613 instead of 6,612 transcripts, 882 bp more, and the isoform section dropped. Fixed in Trinity 2.16.4 (trinityrnaseq/trinityrnaseq#1485) |
+| Trinity `get_Trinity_gene_to_trans_map.pl` | 2.15.2 | works | works | |
+| Trinity `align_and_estimate_abundance.pl --prep_reference` | 2.15.2 | fails | fails | bowtie2-build (`ref_read.h` lines 164-168) and salmon 2.x |
+| TransDecoder | 5.7.1 | fails | silent wrong output | A fake 880-aa ORF from the header (`PerlLib/Fasta_reader.pm`) |
+| TransDecoder | 7.0.0 | works | works | |
+| PyTransDecoder | 0.4.1 | works | works | |
+| salmon (Rust) | 2.12.0 | fails | fails | `crates/salmon-index/src/lib.rs` lines 890-915, through needletail |
+| salmon | 1.10.3 | works | works | |
+| Corset | 1.09 | works | works | |
+| kallisto | 0.52.0 | works | works | |
+| RSEM `rsem-prepare-reference` | 1.3.3 | fails | fails | `synthesisRef.cpp` lines 175-176, with a misleading message |
+| rnaQUAST | 2.3.2 | works | works | |
+| BUSCO `-m transcriptome` | 6.1.0 | fails | fails | `busco/analysis/Analysis.py` line 54 (Biopython `fasta`); `fasta-pearson` at lines 54 and 124 gives identical results |
+| gffread | 0.12.9; master 05462cd | 0.12.9 fails; master works | 0.12.9 fails; master works | gclib |
+| CD-HIT `cd-hit-est` | 4.8.1 | works | works | |
+| seqkit | 2.14.0 | fails (`stats` exits 0) | fails (`stats` exits 0) | Fixed on seqkit master (shenwei356/bio#12) |
+| EvidentialGene `tr2aacds4.pl` | 23jul15 | works | fails | `scripts/cdna_bestorf.pl` lines 255 and 267: the header becomes a record named `none` |
+
+## Round 8 (2026-11-27)
+
+Assembly, comparison, typing, polishing and phylogeny tools. Inputs: *E. coli* K-12 MG1655
+(GCF_000005845.2), *E. coli* O157:H7 Sakai (GCF_000008865.2) and *Shigella flexneri* 2a 301
+(GCF_000006925.2) from NCBI RefSeq, each as downloaded (control), with one `;` line, and with an
+FHR header written by `bioheaders combine` (fair-bioheaders 0.14.0; 20 `;~` lines); gzip copies
+of each. A simulated assembly made from MG1655 by
+[`sim.py`](../scripts/tool_survey/round8/sim.py) (12 contigs plus a 60 kb near-duplicate
+haplotig, 20x HiFi reads, 30x paired short reads and 200,000 Hi-C pairs, seed 42) served the
+assembly tools, and an alignment of the 21 16S rRNA genes of the three genomes (Barrnap, then
+MUSCLE) the phylogeny tools. Scripts:
+[scripts/tool_survey/round8/](../scripts/tool_survey/round8/README.md).
+
+| Tool | Version | Operation | Result | Cause and notes |
+| --- | --- | --- | --- | --- |
+| gfastats | 1.3.11 | `gfastats contigs.fa` | silent wrong output | Exit 0 with `# scaffolds: 0`, total length 0 (control: 13 scaffolds, 4,701,652 bp) |
+| MUMmer 3.23 | 3.23 | `mummer` (headed reference); `nucmer` (headed query) | silent wrong output | The header is read as sequence: `mummer` reports every reference position 687 bp higher, and `nucmer` reports 726 alignment blocks instead of 568 with shifted query positions. A headed nucmer reference is read correctly |
+| dRep | 4.0.3 (skani 0.4.0) | `dRep dereplicate` | silent wrong output | With some genomes headed, skani skips them and dRep clusters each skipped genome on its own with no warning; with all genomes headed it stops with `FileNotFoundError` for skani's output. dRep 4.0.4 reports genomes that skani skipped and no longer counts `;` lines in its length and N50 |
+| skani | 0.4.0 | `skani dist`, `skani triangle` | exit-0 failure | `... is not a valid fasta/fastq file; skipping.` When other inputs remain, the headed genome is left out and the exit status is 0; when none remain, `No reference sketches/genomes or query sketches/genomes found` |
+| fastANI | 1.34 | `fastANI -q -r` | works unchanged | ANI 97.8563, 1,398 of 1,547 fragments, as for the control |
+| pyani | 0.2.13.1 | `average_nucleotide_identity.py -m ANIm`, `-m ANIb` | fails | Biopython `fasta`: `This FASTA file contains comments at the beginning of the file` |
+| GTDB-Tk | 2.8.0 | Prodigal stage of `identify` ([`gtdb_prod.py`](../scripts/tool_survey/round8/gtdb_prod.py), no reference data) | fails | Its own FASTA reader (`biolib_lite`) rejects the file; with `--force` it exits 0 and leaves the genome out (log not kept) |
+| CheckM | 1.4.0 | genome input | fails | Log not kept |
+| CheckM2 | 1.1.0 | `predict` with the 1.7 GB database | works unchanged | Retest of the 2026-10-28 reader result: `quality_report.tsv` identical to the control (log not kept) |
+| abricate | 1.4.0 (any2fasta 0.8.1) | `abricate x.fa` | fails | `ERROR: Unfamilar format with first line: ;~schema: ...` (any2fasta) |
+| mlst | 2.35.0 (any2fasta 0.8.1) | `mlst x.fa` | fails | `ERRPR: COMMAND FAILED: any2fasta ...`, same any2fasta message |
+| RagTag | 2.1.1 | `ragtag.py scaffold` | exit-0 failure | A headed query: `OSError: error when opening file` from pysam `FastaFile` (htslib), no scaffolds written, exit 0. A headed reference works. `correct`, `patch`, `merge`, `splitasm`, `asmstats` and `agp2fa` behave the same with a headed query (checked 2026-11-30) |
+| YaHS | 1.2.2 | `yahs contigs.fa hic.bed` | fails | Needs a `.fai`, which `samtools faidx` cannot build for the file. With a `.fai` that skips the header, AGP and FASTA are byte-identical to the control |
+| purge_dups | 1.2.6 | `pbcstat`, `calcuts`, `split_fa`, `purge_dups`, `get_seqs` | works unchanged | `purged.fa` and `hap.fa` identical |
+| Inspector | 1.3.1 | assembly evaluation | works unchanged | Log not kept |
+| assembly-stats | 1.0.1 | `assembly-stats contigs.fa` | fails | `Input file type not recognised as fasta or fastq.  Aborting` |
+| Racon | 1.5.0 | polishing | fails | bioparser, its FASTA parser library (log not kept) |
+| Polypolish | 0.7.1 | polishing | fails | Log not kept |
+| Pilon | 1.24 | polishing | fails | Bundles an htsjdk older than 6.0.0 (log not kept) |
+| kb-python | 0.31.0 | — | exit-0 failure | ngs-tools FASTA reader (log not kept) |
+| FastTree | 2.2.0 | `FastTree -nt aln.fa` | fails | `Error parsing header line:;~schema: ...` |
+| trimAl | 1.5.1 | `trimal -in aln.fa` | fails | `ERROR: Alignment not loaded: ... Check the file's content.` |
+| ClipKIT | 2.14.0 (also 2.16) | `clipkit aln.fa` | exit-0 failure | `Format type could not be read.`, exit 0 (Biopython `fasta`) |
+| MashMap | 3.1.3 | `mashmap -r -q` | fails | `unknown file format given to seqiter` |
+| wfmash | 0.24.1 | `wfmash ref.fa query.fa` | fails | Needs a `.fai`, which `samtools faidx` cannot build for the file. With a `.fai` that skips the header the alignments match the control within run-to-run variation |
+| LASTZ | 1.04.60 | `lastz ref.fa query.fa` | fails | `FAILURE: bad fasta character in ... (semicolon ";")` |
+
+Retested in this round with the same results as before: sourmash 4.9.4 (screed), Picard 3.5.0
+(htsjdk before 6.0.0), MUSCLE 5.3, RAxML-NG 2.0.4 and IQ-TREE 3.1.4 fail; CheckM2 works. Rows marked
+"log not kept" record the result of a run whose log was not kept; the other rows were checked
+against the saved logs and outputs.
 
 ## Comment markers: `;`, `#` or none
 
@@ -636,6 +823,152 @@ and Biostrings accept `;`, and only eggNOG-mapper's own reader prefers `#`. `;` 
 documented FASTA comment form (Pearson and Lipman), it is the form Biostrings
 recognises, and unlike `#` it does not collide with GDE or NEXUS.
 
+## Inventory of FASTA readers (all rounds)
+
+One row per tool or library, as a user would name it, across every survey round. A tool tested in
+several rounds is listed once, under the round where it was first tested; later retests are noted.
+When a tool's commands behave differently, the worst default path decides its result and the notes
+say which paths work (samtools, for example, fails because `faidx` cannot index the file, even
+though `samtools dict` works). Libraries that turned out to cause another tool's failure (htslib,
+htsjdk, gclib, BioPerl, screed, needletail, any2fasta, bioparser, coraxlib) are not counted as
+extra tools. GFA and GFF3 tools are listed in their own sections above; none of them failed.
+
+Results:
+
+- **works unchanged**: exit 0 and output identical to the plain control, in the version tested.
+  Biopython is counted here because its documented `fasta-pearson` format reads the file; its
+  default `fasta` reader fails.
+- **fails**: non-zero exit, a crash, or an error before any output.
+- **exit-0 failure**: an error is printed or no data is written, but the exit status is 0.
+- **silent wrong output**: exit 0 with output that differs from the control (for example the
+  header read as an extra sequence).
+
+Upstream status (failing tools only): **Accepted** means the project merged, released or committed
+to a fix (the cell says which); **Open** means an issue or PR is waiting; **Declined** means the
+project said no; *Not contacted* means no report has been made. "via" names the library that was
+contacted when the tool fails inside it. Status checked against GitHub, GitLab and the release
+pages on 2026-11-30.
+
+| Tool | Version tested | Tested | Result | Upstream status | Notes |
+| --- | --- | --- | --- | --- | --- |
+| samtools | 1.24 | [2026-10-08](#fasta) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | `samtools faidx`: index build fails on a leading `;`; region reads with a prebuilt `.fai` that skips the header work. `samtools dict` works. Also failed in the BRAKER test (1.13) |
+| bedtools getfasta | 2.31.1 | [2026-10-08](#fasta) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | htslib faidx error. The GFF3 operations work |
+| pysam | 0.24.0 | [2026-10-08](#fasta) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | `FastaFile` fails (htslib faidx); `FastxFile` works |
+| seqkit | 2.14.0 | [2026-10-08](#fasta) | fails | **Accepted** via [shenwei356/bio#12](https://github.com/shenwei356/bio/pull/12): merged 2026-10-18, in bio v0.16.1, which seqkit master uses; no SeqKit release since 2.14.0 | `stats` prints an error and exits 0; `seq`, `grep`, `faidx` exit non-zero. Same in the FHT survey |
+| seqtk | 1.5-r133 | [2026-10-08](#fasta) | works unchanged | — | kseq |
+| bioawk | 1.0 | [2026-10-08](#fasta) | works unchanged | — | kseq |
+| pyfaidx | 0.9.0.4 | [2026-10-08](#fasta) | fails | **Accepted**: released in 0.9.1 ([mdshw5/pyfaidx#244](https://github.com/mdshw5/pyfaidx/pull/244)) | 0.9.0.4 also makes a silent `None` record from a single `;` line |
+| Biopython `SeqIO` | 1.88 | [2026-10-08](#fasta) | works unchanged | — Default reader not changed ([biopython/biopython#5375](https://github.com/biopython/biopython/issues/5375)) | `fasta-pearson` works; the default `fasta` raises from 1.87 |
+| BWA | 0.7.19-r1273 | [2026-10-08](#fasta) | works unchanged | — | Retested 2026-10-22 |
+| minimap2 | 2.31-r1302 | [2026-10-08](#fasta) | works unchanged | — | |
+| bowtie2 | 2.5.5 | [2026-10-08](#fasta) | fails | **Open** ([BenLangmead/bowtie2#534](https://github.com/BenLangmead/bowtie2/pull/534)) | Also stops Trinity's RSEM route in the FHT survey |
+| HISAT2 | 2.2.3 | [2026-10-08](#fasta) | fails | **Open** ([DaehwanKimLab/hisat2#476](https://github.com/DaehwanKimLab/hisat2/pull/476)) | |
+| STAR | 2.7.11b | [2026-10-08](#fasta) | fails | **Open** ([alexdobin/STAR#2709](https://github.com/alexdobin/STAR/issues/2709)) | |
+| salmon | 2.8.0 | [2026-10-08](#fasta) | fails | **Open** ([COMBINE-lab/salmon#1380](https://github.com/COMBINE-lab/salmon/pull/1380)); the parser library declined ([onecodex/needletail#122](https://github.com/onecodex/needletail/pull/122)) | 2.12.0 also fails; salmon 1.10.3 (the C++ line) works (FHT survey) |
+| kallisto | 0.52.0 | [2026-10-08](#fasta) | works unchanged | — | Also identical in the FHT survey |
+| BLAST+ `makeblastdb` | 2.17.0+ | [2026-10-08](#fasta) | works unchanged | — | Skips `;` lines anywhere |
+| Picard | 3.5.0 | [2026-10-08](#fasta) | fails | **Accepted** via htsjdk: released in htsjdk 6.0.0 ([samtools/htsjdk#1922](https://github.com/samtools/htsjdk/pull/1922)) | No Picard or GATK release uses htsjdk 6.0.0 yet (Picard 3.5.0, GATK 4.7.0.0). Retested 2026-11-27 |
+| UCSC `faToTwoBit`, `faSize` | 482 | [2026-10-08](#fasta) | fails | **Declined** ([ucscGenomeBrowser/kent#105](https://github.com/ucscGenomeBrowser/kent/pull/105)) | |
+| pyfastx | 2.3.1 | [2026-10-08](#fasta) | fails | **Open** ([lmdu/pyfastx#99](https://github.com/lmdu/pyfastx/pull/99)) | |
+| MAFFT | 7.526 | [2026-10-08](#fasta) | works unchanged | — | |
+| gffread | 0.12.9 | [2026-10-08](#fasta) | fails | **Accepted** via gclib: merged ([gpertea/gclib#15](https://github.com/gpertea/gclib/pull/15)); no gffread release since 0.12.9 | `-g` fails; gffread master with gclib master works (2026-11-16). The GFF3 operations work |
+| AGAT | 1.7.0 | [2026-10-08](#fasta) | fails | **Accepted** via BioPerl: merged ([bioperl/bioperl-live#410](https://github.com/bioperl/bioperl-live/pull/410)); no CPAN release since 1.7.8 | Genome input through `Bio::DB::Fasta`. The GFF3 tools work |
+| JBrowse 2 (CLI, `@gmod/indexedfasta`) | CLI 4.3.0; indexedfasta 5.0.13 | [2026-10-08](#fasta) | silent wrong output | **Accepted**: released in `@gmod/indexedfasta` 5.0.14; the jbrowse-components fix is in the 5.0.0 betas only ([GMOD/jbrowse-components#5638](https://github.com/GMOD/jbrowse-components/issues/5638)) | The unindexed adapter shows the header as an extra sequence (2026-10-22). `add-assembly` needs a `.fai`; indexed reads work with one that skips the header |
+| Bioconductor Biostrings | 2.80.2 | [2026-10-18](#fasta) | works unchanged | — | Skips leading `;` lines, rejects `#` or unmarked lines |
+| scikit-bio | 0.7.4 | [2026-10-18](#fasta) | fails | **Open** ([scikit-bio/scikit-bio#2644](https://github.com/scikit-bio/scikit-bio/issues/2644)) | |
+| noodles-fasta | 0.68.0 | [2026-10-18](#fasta) | fails | **Declined** ([zaeleus/noodles#439](https://github.com/zaeleus/noodles/pull/439)) | |
+| rust-bio | 4.2.2 | [2026-10-18](#fasta) | fails | **Accepted**: merged 2026-11-26 ([rust-bio/rust-bio#722](https://github.com/rust-bio/rust-bio/pull/722)); no release since 4.2.2 | |
+| FASTX.jl | 2.2.0 | [2026-10-18](#fasta) | fails | **Accepted**: merged 2026-10-18 ([BioJulia/FASTX.jl#132](https://github.com/BioJulia/FASTX.jl/pull/132)); no release since 2.2.0 | |
+| HMMER / Easel | HMMER 3.4 | [2026-10-18](#fasta) | fails | **Accepted**: reimplemented on Easel `develop` by the maintainer ([76c3bab](https://github.com/EddyRivasLab/easel/commit/76c3bab584c591456144576d4b67eb21a04dfdb2), 2026-11-30; from [EddyRivasLab/easel#84](https://github.com/EddyRivasLab/easel/pull/84)); no HMMER release since 3.4 | Also the cause of the Barrnap 0.9 failure (2026-10-28) |
+| EMBOSS `seqret` | 6.6.0 | [2026-10-18](#fasta) | fails | *Not contacted* | With `#` lines it is silent wrong output (GDE) |
+| MMseqs2 | 18.8cc5c | [2026-10-18](#fasta) | works unchanged | — | Retested 2026-10-28 with genome and FHP protein input |
+| DIAMOND | 2.2.8 | [2026-10-18](#fasta) | fails | **Accepted**: released in 2.2.9 (2026-11-15) ([bbuchfink/diamond#992](https://github.com/bbuchfink/diamond/issues/992)) | 2.2.9 checked 2026-11-16: identical to the plain file |
+| CD-HIT | 4.8.1 | [2026-10-18](#fasta) | works unchanged | — | Retested 2026-10-28 and 2026-11-20 |
+| Clustal Omega | 1.2.4 | [2026-10-18](#fasta) | fails | *Not contacted* | No public upstream repository |
+| MUSCLE | 5.3 | [2026-10-18](#fasta) | fails | **Declined** ([rcedgar/muscle#112](https://github.com/rcedgar/muscle/issues/112)) | Retested 2026-11-27 |
+| IQ-TREE | 3.1.4 | [2026-10-18](#fasta) | fails | **Accepted**: merged 2026-11-02 ([iqtree/iqtree3#235](https://github.com/iqtree/iqtree3/pull/235)); no release since 3.1.4 | Retested 2026-11-27 |
+| QUAST | 5.3.0 | [2026-10-19](#annotation-and-assembly-tools) | silent wrong output | **Accepted**: fixed on master 2026-11-20 ([9d9a86e](https://github.com/ablab/quast/commit/9d9a86e382a596c73908996049ced503cad6afb3), [ablab/quast#300](https://github.com/ablab/quast/issues/300)); no release since 5.3.0 | Header counted as an extra contig |
+| AUGUSTUS | 3.5.0 | [2026-10-19](#annotation-and-assembly-tools) | fails | **Accepted**: released in 3.6.0 (2026-11-27) ([Gaius-Augustus/Augustus#452](https://github.com/Gaius-Augustus/Augustus/issues/452)) | A `;` line without punctuation was read as an extra sequence |
+| Liftoff | 1.6.3 | [2026-10-19](#annotation-and-assembly-tools) | fails | **Accepted** via pyfaidx: released in 0.9.1 ([mdshw5/pyfaidx#244](https://github.com/mdshw5/pyfaidx/pull/244)) | Works with pyfaidx 0.9.1 and later (rechecked with 0.9.2.2 on 2026-11-16) |
+| gffcompare | 0.12.10 | [2026-10-19](#annotation-and-assembly-tools) | fails | *Not contacted* | gffcompare builds against its own copy of gclib, which does not have gpertea/gclib#15; master also fails (2026-11-16) |
+| Mash | 2.3 | [2026-10-19](#annotation-and-assembly-tools) | works unchanged | — | A raw `@` in a header value (not R11) is misread |
+| sourmash | 4.9.4 | [2026-10-19](#annotation-and-assembly-tools) | fails | **Open** via screed ([dib-lab/screed#123](https://github.com/dib-lab/screed/issues/123)) | Retested 2026-11-27 |
+| seqfu | 1.30.3 | [2026-10-19](#annotation-and-assembly-tools) | works unchanged | — | A raw `@` in a header value (not R11) gives an exit-0 failure |
+| TransDecoder | 6.0.0 | [2026-10-19](#annotation-and-assembly-tools) | silent wrong output | **Accepted**: released in 7.0.0 ([TransDecoder/TransDecoder#213](https://github.com/TransDecoder/TransDecoder/issues/213)) | ORFs predicted on the header text. 5.7.1 also misreads; 7.0.0 works (FHT survey) |
+| Prokka | 1.15.6 | [2026-10-19](#annotation-and-assembly-tools) | fails | **Accepted** via BioPerl: merged ([bioperl/bioperl-live#410](https://github.com/bioperl/bioperl-live/pull/410)); no CPAN release since 1.7.8 | |
+| BUSCO | 6.1.0 | [2026-10-19](#annotation-and-assembly-tools) | fails | **Open** ([ezlab/busco work item 864](https://gitlab.com/ezlab/busco/-/work_items/864)) | Genome and transcriptome modes (Biopython `fasta`) |
+| compleasm | 0.2.10 | [2026-10-19](#annotation-and-assembly-tools) | works unchanged | — | |
+| RepeatModeler | 2.0.9 | [2026-10-19](#annotation-and-assembly-tools) | works unchanged | — | |
+| RepeatMasker | 4.1.2.p1 | [2026-10-19](#annotation-and-assembly-tools) | works unchanged | — | One warning per header line |
+| meryl | 1.4.2 | [2026-10-19](#annotation-and-assembly-tools) | fails | **Open** ([marbl/meryl#58](https://github.com/marbl/meryl/issues/58)) | Segmentation fault |
+| Merqury | 1.4.1 | [2026-10-19](#annotation-and-assembly-tools) | exit-0 failure | **Open** ([marbl/merqury#182](https://github.com/marbl/merqury/issues/182)) | No QV or completeness written |
+| seqinr | 4.2.44 | [2026-10-22](#more-tools-2026-10-22) | works unchanged | — | |
+| ape | 5.8.1 | [2026-10-22](#more-tools-2026-10-22) | works unchanged | — | A raw `>` in a header value (not R11) is misread |
+| Bakta | 1.12.2 | [2026-10-22](#more-tools-2026-10-22) | fails | **Open** ([oschwengers/bakta#458](https://github.com/oschwengers/bakta/issues/458)) | |
+| Kraken2 | 2.17.2 | [2026-10-22](#more-tools-2026-10-22) | works unchanged | — | |
+| BWA-MEM2 | 2.3 | [2026-10-22](#more-tools-2026-10-22) | works unchanged | — | |
+| Ensembl VEP | 116.3 | [2026-10-22](#more-tools-2026-10-22) | fails | **Open** ([Ensembl/Bio-DB-HTS#113](https://github.com/Ensembl/Bio-DB-HTS/issues/113): the crash on a FASTA that cannot be indexed) | Works with a `.fai` that skips the header |
+| Prodigal | 2.6.3 | [2026-10-28](#more-tools-round-5-2026-10-28) | works unchanged | — | |
+| pyrodigal | 3.7.1 | [2026-10-28](#more-tools-round-5-2026-10-28) | works unchanged | — | The README's Biopython pattern fails (Biopython's default reader) |
+| Barrnap | 1.10.6; 0.9 | [2026-10-28](#more-tools-round-5-2026-10-28) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | Barrnap 0.9 fails in Easel, now fixed on Easel `develop` |
+| tRNAscan-SE | 2.0.13 | [2026-10-28](#more-tools-round-5-2026-10-28) | works unchanged | — | |
+| MUMmer4 | 4.0.1 | [2026-10-28](#more-tools-round-5-2026-10-28) | fails | **Open** ([mummer4/mummer#240](https://github.com/mummer4/mummer/issues/240)) | `nucmer` aborts |
+| Exonerate | 2.4.0 | [2026-10-28](#more-tools-round-5-2026-10-28) | fails | **Open** ([nathanweeks/exonerate#39](https://github.com/nathanweeks/exonerate/issues/39), PR [#40](https://github.com/nathanweeks/exonerate/pull/40)) | |
+| RAxML-NG | 2.0.3 | [2026-10-28](#more-tools-round-5-2026-10-28) | fails | *Not contacted* | coraxlib reader. 2.0.4 also fails (2026-11-27) |
+| eggNOG-mapper | 2.1.12 | [2026-10-28](#more-tools-round-5-2026-10-28) | fails | **Open** ([eggnogdb/eggnog-mapper#621](https://github.com/eggnogdb/eggnog-mapper/issues/621), PR [#622](https://github.com/eggnogdb/eggnog-mapper/pull/622)) | The default DIAMOND mode is fixed by DIAMOND 2.2.9; `-m mmseqs` works |
+| CheckM2 | 1.1.0 | [2026-10-28](#more-tools-round-5-2026-10-28) | works unchanged | — | Genome reader; full prediction retested 2026-11-27 |
+| InterProScan | 5.78-109.0; 6.0.3.0 | [2026-11-14](#more-tools-round-5-2026-10-28) | fails | **Accepted** for InterProScan 6: fix promised for the next release ([ebi-pf-team/interproscan6#366](https://github.com/ebi-pf-team/interproscan6/issues/366), open) | v5 stops (exit 999); v6 reads FHP input, but a `;` line switches off its residue check and `--nucleic` crashes |
+| NCBI table2asn | 1.29.324 | [2026-11-10](#insdc-submission-validators-191-run-2026-11-10) | works unchanged | — | Header dropped |
+| ddbj-validator | 1.0.94 | [2026-11-10](#insdc-submission-validators-191-run-2026-11-10) | fails | *Not contacted* | Beta tool |
+| BBTools `stats.sh` | 40.05 | [2026-10-20](#single-tool-tests-2026-10-20-to-2026-11-14) | silent wrong output | **Open** ([bbushnell/BBTools#38](https://github.com/bbushnell/BBTools/issues/38)) | Header counted as an extra contig |
+| Jellyfish | 2.3.1 | [2026-10-30](#single-tool-tests-2026-10-20-to-2026-11-14) | fails | **Open** ([gmarcais/Jellyfish#215](https://github.com/gmarcais/Jellyfish/issues/215)) | |
+| pyteomics | 5.0.2 | [2026-11-06](#single-tool-tests-2026-10-20-to-2026-11-14) | silent wrong output | **Accepted**: merged 2026-11-20 ([levitsky/pyteomics#236](https://github.com/levitsky/pyteomics/pull/236)); no release since 5.0.2 | The sequential FASTA reader gives the first protein the header as its description |
+| Comet | 2026.01 rev. 1 | [2026-11-06](#single-tool-tests-2026-10-20-to-2026-11-14) | works unchanged | — | |
+| BRAKER | 3.0.8 | [2026-11-14](#single-tool-tests-2026-10-20-to-2026-11-14) | fails | **Accepted**: fixed in BRAKER4, released from v0.7.0-beta ([Gaius-Augustus/BRAKER#982](https://github.com/Gaius-Augustus/BRAKER/issues/982)) | BRAKER 3 is not changed |
+| GeneMark-ES | 4.72 | [2026-11-14](#single-tool-tests-2026-10-20-to-2026-11-14) | fails | *Not contacted* | Closed source; BRAKER4 removes the lines before calling it |
+| ProtHint | 2.6.0 | [2026-11-14](#single-tool-tests-2026-10-20-to-2026-11-14) | fails | **Open** ([gatech-genemark/ProtHint#64](https://github.com/gatech-genemark/ProtHint/pull/64), opened by the BRAKER maintainer) | |
+| TSEBRA | BRAKER 3.0.8 image | [2026-11-14](#single-tool-tests-2026-10-20-to-2026-11-14) | works unchanged | — | |
+| miniprot | 0.12 | [2026-11-14](#single-tool-tests-2026-10-20-to-2026-11-14) | works unchanged | — | |
+| funannotate | 1.8.17 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | **Open** ([nextgenusfs/funannotate#1272](https://github.com/nextgenusfs/funannotate/issues/1272)) | `clean`, `sort` and `mask` work; `predict` fails |
+| SNAP | 2017_03_01 | [2026-11-16](#annotation-pipelines-2026-11-16) | silent wrong output | **Accepted**: merged 2026-11-27 ([KorfLab/SNAP#26](https://github.com/KorfLab/SNAP/pull/26)); the project has no releases | Exit 0 with no predictions |
+| tbl2asn | 25.7 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | *Not contacted* | Superseded by table2asn, which works |
+| Helixer | 0.3.7 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | *Not contacted* | |
+| Tiberius | 2.0.9 | [2026-11-16](#annotation-pipelines-2026-11-16) | works unchanged | — | |
+| EVidenceModeler | 2.1.0 | [2026-11-16](#annotation-pipelines-2026-11-16) | works unchanged | — | |
+| PASA | 2.5.3 | [2026-11-16](#annotation-pipelines-2026-11-16) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Stops at `samtools faidx`; identical with a `.fai` that skips the header |
+| MAKER | 3.01.04 | [2026-11-16](#annotation-pipelines-2026-11-16) | works unchanged | — | |
+| Trinity | 2.15.2 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | silent wrong output | **Accepted**: released in 2.16.4 (2026-11-25) ([trinityrnaseq/trinityrnaseq#1485](https://github.com/trinityrnaseq/trinityrnaseq/pull/1485)) | `TrinityStats.pl` counts the header as a transcript |
+| PyTransDecoder | 0.4.1 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | works unchanged | — | |
+| Corset | 1.09 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | works unchanged | — | |
+| RSEM | 1.3.3 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | fails | **Open** ([deweylab/RSEM#243](https://github.com/deweylab/RSEM/pull/243)) | |
+| rnaQUAST | 2.3.2 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | works unchanged | — | |
+| EvidentialGene `tr2aacds4` | 23jul15 | [2026-11-20](#transcriptome-tools-with-fht-headers-2026-11-20) | fails | **Declined** 2026-11-27 (reported on the project's discussion group; no issue tracker) | |
+| gfastats | 1.3.11 | [2026-11-27](#round-8-2026-11-27) | silent wrong output | **Open** ([vgl-hub/gfastats#58](https://github.com/vgl-hub/gfastats/pull/58), [vgl-hub/gfalibs#15](https://github.com/vgl-hub/gfalibs/pull/15)) | Reports 0 scaffolds, exit 0 |
+| MUMmer 3.23 | 3.23 | [2026-11-27](#round-8-2026-11-27) | silent wrong output | *Not contacted* | Superseded by MUMmer4. `mummer` shifts reference positions by the header length |
+| dRep | 4.0.3 (skani 0.4.0) | [2026-11-27](#round-8-2026-11-27) | silent wrong output | **Accepted**: released in 4.0.4 (2026-11-30) ([MrOlm/drep#315](https://github.com/MrOlm/drep/issues/315), [#316](https://github.com/MrOlm/drep/pull/316)) | A genome skani skips was clustered on its own without a warning. 4.0.4 reports it; comparing headed genomes still needs skani |
+| skani | 0.4.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Open** ([bluenote-1577/skani#60](https://github.com/bluenote-1577/skani/issues/60)) | Skips headed files with a warning; exit 0 when other inputs remain |
+| fastANI | 1.34 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
+| pyani | 0.2.13.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | Repository archived. Biopython `fasta` |
+| GTDB-Tk | 2.8.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | With `--force` it exits 0 and drops the genome |
+| CheckM | 1.4.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| abricate | 1.4.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | |
+| mlst | 2.35.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | |
+| RagTag | 2.1.1 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Open** ([malonge/RagTag#215](https://github.com/malonge/RagTag/issues/215)) | A headed query fails in pysam `FastaFile` (htslib) but exits 0; a headed reference works |
+| YaHS | 1.2.2 | [2026-11-27](#round-8-2026-11-27) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; byte-identical output with one that skips the header |
+| purge_dups | 1.2.6 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
+| Inspector | 1.3.1 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
+| assembly-stats | 1.0.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| Racon | 1.5.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | bioparser |
+| Polypolish | 0.7.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| Pilon | 1.24 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | Bundles an htsjdk older than 6.0.0 |
+| kb-python | 0.31.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | *Not contacted* | |
+| FastTree | 2.2.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| trimAl | 1.5.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| ClipKIT | 2.14.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | *Not contacted* | Biopython `fasta` |
+| MashMap | 3.1.3 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| wfmash | 0.24.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Declined** via htslib ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; works with one that skips the header |
+| LASTZ | 1.04.60 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+
 ## Upstream support
 
 This is the inventory of tool support for FAIR-bioHeaders headers. It records which tools work
@@ -662,14 +995,14 @@ double-quoted YAML (`\x40`, `\x3E`), which reads back as the same metadata; the 
 
 | Format | Tools (surveyed version) |
 | --- | --- |
-| FASTA | BWA 0.7.19 (`index`, `mem`); minimap2 2.31; seqtk 1.5 (`seq`, `comp`); bioawk 1.0; kallisto 0.52.0; MAFFT 7.526; makeblastdb 2.17.0+; samtools 1.24 `dict`; pysam 0.24.0 `FastxFile`; Biopython 1.88 `SeqIO` format `fasta-pearson`; Bioconductor Biostrings 2.80.2 `readDNAStringSet`; MMseqs2 18.8cc5c `createdb`; CD-HIT 4.8.1 `cd-hit-est`; Mash 2.3 `sketch`; seqfu 1.30.3 `cat`; compleasm 0.2.10; RepeatModeler 2.0.9 `BuildDatabase`; RepeatMasker 4.1.2.p1 (with warnings); pyfaidx 0.9.1; Liftoff 1.6.3 (with pyfaidx 0.9.1 or later); Biostrings 2.80.2 `fasta.index`; seqinr 4.2.44 `read.fasta`; ape 5.8.1 `read.FASTA`, `read.dna`; BWA-MEM2 2.3 (`index`, `mem`); Kraken2 2.17.2 (`kraken2-build --add-to-library`, `--build`, `kraken2`); JBrowse CLI 4.3.0 `add-assembly`, `@gmod/indexedfasta` 5.0.13 `IndexedFasta` and Ensembl VEP 116.3 `--fasta` (each with a `.fai` written by pyfaidx 0.9.1); Prodigal 2.6.3; pyrodigal 3.7.1 (CLI, and the API with its bundled reader); tRNAscan-SE 2.0.13; MMseqs2 18.8cc5c `easy-cluster`, `easy-search` (FHP proteins); CD-HIT 4.8.1 `cd-hit` (FHP proteins); eggNOG-mapper 2.1.12 `-m mmseqs` (input step); CheckM2 1.1.0 genome reader (prediction not run) |
+| FASTA | BWA 0.7.19 (`index`, `mem`); minimap2 2.31; seqtk 1.5 (`seq`, `comp`); bioawk 1.0; kallisto 0.52.0; MAFFT 7.526; makeblastdb 2.17.0+; samtools 1.24 `dict`; pysam 0.24.0 `FastxFile`; Biopython 1.88 `SeqIO` format `fasta-pearson`; Bioconductor Biostrings 2.80.2 `readDNAStringSet`; MMseqs2 18.8cc5c `createdb`; CD-HIT 4.8.1 `cd-hit-est`; Mash 2.3 `sketch`; seqfu 1.30.3 `cat`; compleasm 0.2.10; RepeatModeler 2.0.9 `BuildDatabase`; RepeatMasker 4.1.2.p1 (with warnings); pyfaidx 0.9.1; Liftoff 1.6.3 (with pyfaidx 0.9.1 or later); Biostrings 2.80.2 `fasta.index`; seqinr 4.2.44 `read.fasta`; ape 5.8.1 `read.FASTA`, `read.dna`; BWA-MEM2 2.3 (`index`, `mem`); Kraken2 2.17.2 (`kraken2-build --add-to-library`, `--build`, `kraken2`); JBrowse CLI 4.3.0 `add-assembly`, `@gmod/indexedfasta` 5.0.13 `IndexedFasta` and Ensembl VEP 116.3 `--fasta` (each with a `.fai` written by pyfaidx 0.9.1); Prodigal 2.6.3; pyrodigal 3.7.1 (CLI, and the API with its bundled reader); tRNAscan-SE 2.0.13; MMseqs2 18.8cc5c `easy-cluster`, `easy-search` (FHP proteins); CD-HIT 4.8.1 `cd-hit` (FHP proteins); eggNOG-mapper 2.1.12 `-m mmseqs` (input step); CheckM2 1.1.0 (genome reader; `predict`, 2026-11-27); NCBI table2asn 1.29.324 (header dropped); Comet 2026.01 (FHP proteins and PEFF); TSEBRA and miniprot 0.12 (BRAKER test); Tiberius 2.0.9; EVidenceModeler 2.1.0; MAKER 3.01.04; funannotate 1.8.17 `clean`, `sort`, `mask`; DIAMOND 2.2.9; TransDecoder 7.0.0; PyTransDecoder 0.4.1; salmon 1.10.3; Corset 1.09; rnaQUAST 2.3.2; Trinity 2.15.2 `get_Trinity_gene_to_trans_map.pl` (FHT transcripts); fastANI 1.34; purge_dups 1.2.6; Inspector 1.3.1; PASA 2.5.3, YaHS 1.2.2 and wfmash 0.24.1 (each with a `.fai` that skips the header) |
 | GFA | gfatools 0.4 (`view`, `stat`, `gfa2fa`); gfapy 1.2.3; odgi 0.9.4 (`build`, `stats`, `view`); vg 1.76.1 (`stats`, `convert`) |
-| GFF3 | GenomeTools 1.6.5 (`gt gff3 -sort -tidy`, `gt gff3validator`); AGAT 1.7.0 GFF3 tools; gffread 0.12.9 (`-E`, `-T`, `-g -x`); gffutils 0.14; featureCounts 2.1.1; HTSeq 2.1.2 `htseq-count`; bedtools 2.31.1 (`intersect`, `sort`); bgzip and tabix 1.24; `@gmod/gff` 2.1.0; JBrowse CLI 4.3.0 (`add-track`, `text-index`) |
+| GFF3 | GenomeTools 1.6.5 (`gt gff3 -sort -tidy`, `gt gff3validator`); AGAT 1.7.0 GFF3 tools; gffread 0.12.9 (`-E`, `-T`, `-g -x`); gffutils 0.14; featureCounts 2.1.1; HTSeq 2.1.2 `htseq-count`; bedtools 2.31.1 (`intersect`, `sort`); bgzip and tabix 1.24; `@gmod/gff` 2.1.0; JBrowse CLI 4.3.0 (`add-track`, `text-index`); simple-gff3 1.0.1 (parse); NCBI table2asn 1.29.324; ENA gff3tools 5.5.1 (report mode) |
 
 ### FASTA tools: changes proposed upstream
 
-Status as of 2026-11-12 (refreshed against upstream tags, releases and registries on
-2026-11-12); FAIR-bioHeaders-Specification#121 is the live tracker.
+Status as of 2026-11-30 (refreshed against upstream issues, PRs, tags, releases and registries on
+2026-11-30); FAIR-bioHeaders-Specification#121 is the live tracker.
 
 Each proposal asks for the same narrow rule: skip lines starting with `;` **before the first `>`**,
 the original Pearson FASTA comment form and FHR rule R10. A `;` line anywhere else keeps its
@@ -678,41 +1011,57 @@ current meaning, so no file that a tool reads today is read differently.
 | Project | Affected tools | Proposal (2026-10-14 unless dated) | Status |
 | --- | --- | --- | --- |
 | samtools/htslib | samtools faidx, pysam `FastaFile`, bedtools getfasta, JBrowse `add-assembly` (needs a `.fai`) | Issue samtools/htslib#2103; PR samtools/htslib#2106 | Declined 2026-10-15: "the de facto standard is not to use semicolons for comments", unless there is general consensus |
-| mdshw5/pyfaidx | pyfaidx (silently created a `None` record) | mdshw5/pyfaidx#244 | **Released in pyfaidx v0.9.1 (2026-10-19)**; also fixes the silent `None` record. Verified 2026-10-20. Current PyPI release is 0.9.2.2 (2026-10-29); the 0.9.1.1 to 0.9.2.2 notes list only slicing/CLI, documentation and license-classifier fixes, no change to the leading-comment handling (checked 2026-11-12) |
-| samtools/htsjdk | Picard CreateSequenceDictionary, GATK | samtools/htsjdk#1922 | **Released in htsjdk 6.0.0 (2026-10-26)**: the merge commit `ef03603` is an ancestor of the `6.0.0` tag, Maven Central lists `com.github.samtools:htsjdk` 6.0.0 as current, and its release notes record "A FASTA whose first lines are `;` comments can be read and indexed". Picard's latest release (3.5.0, 2026-07-31) and GATK's (4.7.0.0, 2026-08-18) both predate htsjdk 6.0.0, so they still bundle the old htsjdk: htsjdk shipped, the downstream tool updates are pending (checked 2026-11-12) |
-| shenwei356/bio | seqkit `stats`, `seq`, `grep`, `faidx` | shenwei356/bio#12 | **Merged 2026-10-18**; reaches seqkit users in the next SeqKit release, documented as discarding leading comments (SeqKit is still 2.14.0, 2026-09-24, checked 2026-11-12) |
+| mdshw5/pyfaidx | pyfaidx (silently created a `None` record) | mdshw5/pyfaidx#244 | **Released in pyfaidx v0.9.1 (2026-10-19)**; also fixes the silent `None` record. Verified 2026-10-20. Current release is 0.9.3 (2026-11-28); the notes since 0.9.1.1 list no change to the leading-comment handling (checked 2026-11-30) |
+| samtools/htsjdk | Picard CreateSequenceDictionary, GATK | samtools/htsjdk#1922 | **Released in htsjdk 6.0.0 (2026-10-26)**: the merge commit `ef03603` is an ancestor of the `6.0.0` tag, and its release notes record "A FASTA whose first lines are `;` comments can be read and indexed". Picard's latest release (3.5.0, 2026-07-31) and GATK's (4.7.0.0, 2026-08-18) both predate htsjdk 6.0.0, so they still bundle the old htsjdk: htsjdk shipped, the downstream tool updates are pending (checked 2026-11-30) |
+| shenwei356/bio | seqkit `stats`, `seq`, `grep`, `faidx` | shenwei356/bio#12 | **Merged 2026-10-18**; in the `bio` tag v0.16.1, which seqkit master uses. Reaches seqkit users in the next SeqKit release, documented as discarding leading comments (SeqKit is still 2.14.0, 2026-09-24, checked 2026-11-30) |
 | biopython/biopython | `SeqIO` `fasta` (`fasta-pearson` already works) | Discussion issue biopython/biopython#5375 | **Supported without changes** through `SeqIO.parse(handle, "fasta-pearson")`. The default `fasta` reader is unchanged (2026-10-16): 1.78 to 1.84 skip text before the first record silently, 1.85 and 1.86 warn, and 1.87 (2026-03-30) and later raise an error, so tools built on it, such as BUSCO, are approached individually. Avoid `fasta-blast` in 1.85 to 1.88 (biopython/biopython#5377) |
-| lmdu/pyfastx | pyfastx | lmdu/pyfastx#99 | Open |
+| lmdu/pyfastx | pyfastx | lmdu/pyfastx#99 | Open (PR) |
 | ucscGenomeBrowser/kent | faToTwoBit, faSize | ucscGenomeBrowser/kent#105 | Declined 2026-10-19: UCSC's FASTA parsing serves its own pipelines and NCBI input |
-| gpertea/gclib | gffread `-g`, gffcompare `-s` | gpertea/gclib#15 | **Merged 2026-10-28**; reaches gffread and gffcompare with their next releases (still gffread 0.12.9, 2026-04-10, and gffcompare 0.12.10, 2025-07-12, checked 2026-11-12) |
-| bioperl/bioperl-live | `Bio::DB::Fasta`, AGAT genome input | bioperl/bioperl-live#410 | **Merged 2026-10-19** (`Bio::DB::Fasta` and `Bio::SeqIO::fasta`); reaches AGAT users with the next BioPerl release (MetaCPAN still lists BioPerl 1.7.8, 2021-02-03, as the latest release, checked 2026-11-12) |
-| BenLangmead/bowtie2 | bowtie2-build | BenLangmead/bowtie2#534 | Open; the maintainer pushed a follow-up commit (2026-10-23) so debug builds also accept `;` |
+| gpertea/gclib | gffread `-g` | gpertea/gclib#15 | **Merged 2026-10-28**; reaches gffread with its next release (still 0.12.9, 2026-04-10, checked 2026-11-30). gffcompare builds against its own copy of gclib, which does not have the change (gffcompare 0.12.10 and master still fail, 2026-11-16) |
+| bioperl/bioperl-live | `Bio::DB::Fasta`, AGAT genome input, Prokka | bioperl/bioperl-live#410 | **Merged 2026-10-19** (`Bio::DB::Fasta` and `Bio::SeqIO::fasta`); reaches AGAT and Prokka users with the next BioPerl release (MetaCPAN still lists BioPerl 1.7.8, 2021-02-03, as the latest release, checked 2026-11-30) |
+| BenLangmead/bowtie2 | bowtie2-build (also Trinity's RSEM route) | BenLangmead/bowtie2#534 | Open; the maintainer pushed a follow-up commit (2026-10-23) so debug builds also accept `;` |
 | DaehwanKimLab/hisat2 | hisat2-build | DaehwanKimLab/hisat2#476 | Open; the same debug-build follow-up added 2026-10-23 |
 | alexdobin/STAR | STAR `genomeGenerate` | Feature request alexdobin/STAR#2709, with a suggested patch | Open |
-| onecodex/needletail | salmon `index` (through piscem-rs), other needletail users | onecodex/needletail#122; salmon then needs a dependency update | Declined 2026-10-26: the change implements only part of Pearson-style FASTA, and the maintainer has not seen `;` comments in real-world files (INSDC, One Codex uploads); will reconsider if they appear from sources other than FHR. salmon's index therefore still rejects FHR headers (strip first) |
+| onecodex/needletail, COMBINE-lab/salmon | salmon `index` (2.x, through piscem-rs), other needletail users | onecodex/needletail#122; then PR COMBINE-lab/salmon#1380 (2026-11-25), which skips the lines in salmon's index code | needletail: declined 2026-10-26 (the change implements only part of Pearson-style FASTA, and the maintainer has not seen `;` comments in real-world files). salmon#1380: open. salmon 1.10.3 (the C++ line) reads FHT and FHR files unchanged (2026-11-20) |
 | scikit-bio/scikit-bio | `skbio.io.read(format="fasta")` | Issue scikit-bio/scikit-bio#2644 (2026-10-18; their guide asks for an issue first) | Maybe (2026-10-20): the maintainer will leave the parser as is while watching consensus; an explicit opt-in would avoid changing the format sniffer |
 | zaeleus/noodles | noodles-fasta reader, async reader and indexer | zaeleus/noodles#439 (2026-10-18) | Declined 2026-10-19 |
-| rust-bio/rust-bio | `bio::io::fasta::Reader` | rust-bio/rust-bio#722 (2026-10-18) | Open |
-| BioJulia/FASTX.jl | `FASTA.Reader`, `validate_fasta`, `faidx` | BioJulia/FASTX.jl#132 (2026-10-18) | **Merged 2026-10-18** (PR BioJulia/FASTX.jl#132); reaches Julia users with the next FASTX.jl release — no release since (latest tag and Julia registry version 2.2.0, 2026-08-30, checked 2026-11-12). A maintainer commented the same day that a caller-side skip was preferable and offered docs instead (BioJulia/FASTX.jl#132); the change stands unreverted on `master` as of 2026-11-12 |
-| EddyRivasLab/easel | HMMER and the Easel miniapps | EddyRivasLab/easel#84 (2026-10-18) | Open |
-| bbuchfink/diamond | `diamond makedb` and other FASTA input | Issue bbuchfink/diamond#992 (2026-10-18; asked before a PR, since its readers seek by byte offset) | **Accepted 2026-10-19**: to be included in the next DIAMOND release (still 2.2.8, 2026-09-20, checked 2026-11-12) |
-| iqtree/iqtree3 | IQ-TREE FASTA alignment input | iqtree/iqtree3#235 (2026-10-18) | **Accepted 2026-11-02**: merged into iqtree3 master; in the next IQ-TREE release (still 3.1.4, 2026-09-10, checked 2026-11-12) |
-| revbayes/revbayes | RevBayes `readDiscreteCharacterData()` FASTA input (vendored NCL reader) | Issue revbayes/revbayes#1141 opened by the RevBayes maintainer (2026-11-09); PR revbayes/revbayes#1143 at his request | **Accepted 2026-11-09**: merged into `development`; not in a release yet (v1.4.2, 2026-11-05, predates the merge; checked 2026-11-12) |
+| rust-bio/rust-bio | `bio::io::fasta::Reader` | rust-bio/rust-bio#722 (2026-10-18) | **Merged 2026-11-26**; reaches users with the next rust-bio release (still 4.2.2, 2026-10-12, checked 2026-11-30) |
+| BioJulia/FASTX.jl | `FASTA.Reader`, `validate_fasta`, `faidx` | BioJulia/FASTX.jl#132 (2026-10-18) | **Merged 2026-10-18**; on `master` (checked 2026-11-30); reaches Julia users with the next FASTX.jl release (latest tag and registry version 2.2.0, 2026-08-30) |
+| EddyRivasLab/easel | HMMER, Infernal and the Easel miniapps; Barrnap 0.9 | EddyRivasLab/easel#84 (2026-10-18) | **Accepted 2026-11-30**: the maintainer reimplemented the change on `develop` ([76c3bab](https://github.com/EddyRivasLab/easel/commit/76c3bab584c591456144576d4b67eb21a04dfdb2), "FASTA parser now skips ; comment lines before the first record") and closed #84; reaches users with the next HMMER and Infernal releases (HMMER is still 3.4, 2023-08-15) |
+| bbuchfink/diamond | `diamond makedb` and other FASTA input; eggNOG-mapper's default mode; funannotate | Issue bbuchfink/diamond#992 (2026-10-18; asked before a PR, since its readers seek by byte offset) | **Released in DIAMOND 2.2.9 (2026-11-15)**: its release notes say "The tool now allows FASTA files to contain comment lines at the beginning"; 2.2.9 gave results identical to the plain file (2026-11-16) |
+| iqtree/iqtree3 | IQ-TREE FASTA alignment input | iqtree/iqtree3#235 (2026-10-18) | **Accepted 2026-11-02**: merged into iqtree3 master; in the next IQ-TREE release (still 3.1.4, 2026-09-10, checked 2026-11-30) |
+| revbayes/revbayes | RevBayes `readDiscreteCharacterData()` FASTA input (vendored NCL reader) | Issue revbayes/revbayes#1141 opened by the RevBayes maintainer (2026-11-09); PR revbayes/revbayes#1143 at his request | **Accepted 2026-11-09**: merged into `development`; not in a release yet (v1.4.2, 2026-11-05, predates the merge; checked 2026-11-30) |
 | mtholder/ncl | NCL (Nexus Class Library) FASTA reader, used by RevBayes and other phylogenetics tools | mtholder/ncl#37 (2026-11-09; upstream of revbayes/revbayes#1143, at the RevBayes maintainer's suggestion) | **Accepted 2026-11-10**: merged by the NCL author (`f02320ca`); the GitHub repository carries no tags or releases, so downstream consumers pick the change up from the branch (checked 2026-11-12) |
-| Gaius-Augustus/BRAKER | BRAKER genome preparation (passes leading `;` lines to GeneMark-ES, which aborts) | Issue Gaius-Augustus/BRAKER#982 (2026-11-14; local BRAKER 3.0.8 test) | **Accepted 2026-11-15**: fixed in the separate BRAKER4 repository, commit [Gaius-Augustus/BRAKER4@ed9f372](https://github.com/Gaius-Augustus/BRAKER4/commit/ed9f3725609957c0f109e091a3736543e32b6500), not in Gaius-Augustus/BRAKER: genome preparation drops `;` lines before the first record; BRAKER 3 will not be changed; ProtHint PR gatech-genemark/ProtHint#64 opened by the BRAKER maintainer; included in the BRAKER4 release v0.7.0-beta (2026-11-18) and later; container not checked (checked 2026-11-18) |
-| ebi-pf-team/interproscan6 | InterProScan 6 FASTA validation and `--nucleic` translation | Issue ebi-pf-team/interproscan6#366 (2026-11-14) | **Accepted 2026-11-17**: the maintainers will fix it in the next release |
+| Gaius-Augustus/BRAKER | BRAKER genome preparation (passes leading `;` lines to GeneMark-ES, which aborts) | Issue Gaius-Augustus/BRAKER#982 (2026-11-14; local BRAKER 3.0.8 test) | **Accepted 2026-11-15**: fixed in the separate BRAKER4 repository, commit [Gaius-Augustus/BRAKER4@ed9f372](https://github.com/Gaius-Augustus/BRAKER4/commit/ed9f3725609957c0f109e091a3736543e32b6500), not in Gaius-Augustus/BRAKER: genome preparation drops `;` lines before the first record; BRAKER 3 will not be changed. Included in BRAKER4 v0.7.0-beta (2026-11-18) and later (latest v0.8.1-beta, 2026-11-25); container not checked. ProtHint PR gatech-genemark/ProtHint#64, opened by the BRAKER maintainer, is open (checked 2026-11-30) |
+| ebi-pf-team/interproscan6 | InterProScan 6 FASTA validation and `--nucleic` translation | Issue ebi-pf-team/interproscan6#366 (2026-11-14) | **Accepted 2026-11-17**: the maintainers will fix it in the next release. Issue open; no release since 6.0.3.0 (2026-10-15, checked 2026-11-30) |
 | rcedgar/muscle | MUSCLE FASTA input | Issue rcedgar/muscle#112 (2026-10-18; the author asks to be consulted before changes) | **Declined 2026-10-18**: the author is moving the code to a new repository and suggested stripping the header first; issue closed |
 | ezlab/busco (GitLab) | BUSCO genome mode (Biopython `fasta`) | Issue gitlab.com/ezlab/busco/-/work_items/864 (2026-10-20; tested `fasta-pearson` fix, identical completeness) | Open |
-| ablab/quast | QUAST threshold rows (`# contigs (>= 0 bp)`, `Total length (>= 0 bp)`) | Issue ablab/quast#300 (2026-10-20; tested patch, PR offered) | Open |
-| TransDecoder/TransDecoder | `TransDecoder.LongOrfs` (same reader in Trinity's `PerlLib`) | Issue TransDecoder/TransDecoder#213 (2026-10-20; tested patch, PR offered) | **Released in TransDecoder v7.0.0 (2026-11-02)**: `PerlLib/Fasta_reader.pm` at that tag skips text before the first `>` line (warning to stderr when the skipped text is non-empty), checked in the tag source 2026-11-12; the upstream issue #213 remains open |
+| ablab/quast | QUAST threshold rows (`# contigs (>= 0 bp)`, `Total length (>= 0 bp)`) | Issue ablab/quast#300 (2026-10-20; tested patch, PR offered) | **Accepted 2026-11-20**: the maintainer applied the fix to master ([9d9a86e](https://github.com/ablab/quast/commit/9d9a86e382a596c73908996049ced503cad6afb3)) and closed the issue; not released yet (latest release 5.3.0, 2024-11-10, checked 2026-11-30) |
+| TransDecoder/TransDecoder | `TransDecoder.LongOrfs` (same reader in Trinity's `PerlLib`) | Issue TransDecoder/TransDecoder#213 (2026-10-20; tested patch, PR offered) | **Released in TransDecoder v7.0.0 (2026-11-02)**: `PerlLib/Fasta_reader.pm` at that tag skips text before the first `>` line (warning to stderr when the skipped text is non-empty), checked in the tag source 2026-11-12; issue closed 2026-11-24 |
 | marbl/meryl (marbl/meryl-utility) | `meryl count` (segfault on any input it can't open, e.g. a leading `;` block) | Issue marbl/meryl#58 (2026-10-21; tested null check and `;`-skipping in `bufSeqFile`, PRs offered) | Open |
 | marbl/merqury | `merqury.sh` exits 0 with no QV or completeness when `meryl count` fails | Issue marbl/merqury#182 (2026-10-21; tested exit-status checks, PR offered) | Open |
 | dib-lab/screed (used by sourmash) | `screed.open()` / `sourmash sketch dna`: "unknown file format" for a leading `;` block | Issue dib-lab/screed#123 (2026-10-22; tested patch, identical sketches; PR offered) | Open |
-| Gaius-Augustus/Augustus | `augustus`: leading `;` lines fail type detection ("Found bad character") or, without punctuation, become an extra `unnamed-1` sequence | Issue Gaius-Augustus/Augustus#452 (2026-10-22; tested patch, identical predictions; PR offered) | **Accepted 2026-11-14**: the maintainers implemented a broader fix themselves: `;` lines are ignored anywhere in a FASTA file read by `augustus` (`readOneFastaSeq`/`GBProcessor`); `load2sqlitedb` and the Perl scripts are not covered |
+| Gaius-Augustus/Augustus | `augustus`: leading `;` lines fail type detection ("Found bad character") or, without punctuation, become an extra `unnamed-1` sequence | Issue Gaius-Augustus/Augustus#452 (2026-10-22; tested patch, identical predictions; PR offered) | **Released in AUGUSTUS 3.6.0 (2026-11-27)**: the maintainers implemented a broader fix themselves (`;` lines are ignored anywhere in a FASTA file read by `augustus`); the 3.6.0 release notes say "comment lines starting with ';' are allowed in FASTA input". `load2sqlitedb` and the Perl scripts are not covered, and `scripts/getAnnoFastaFromJoingenes.py` still uses Biopython `fasta` |
 | oschwengers/bakta | `bakta` genome import, `bakta_proteins` input and `--proteins` (Biopython `fasta`, which raises from 1.87): "wrong genome file format!" | Issue oschwengers/bakta#458 (2026-10-23; tested patch keeping Biopython ≥1.78 support, identical outputs; PR offered) | Open |
-| GMOD/jbrowse-components, GMOD/indexedfasta-js | `UnindexedFastaAdapter` and `parseSmallFasta`: leading `;` lines become an extra reference sequence (silent) | Issue GMOD/jbrowse-components#5638 (2026-10-27; tested patches for both repos, identical names/lengths/sequences) | **Accepted 2026-10-27**: fixed by the maintainer the same day in jbrowse-components (672a2cf) and indexedfasta-js (18674c2), **released in `@gmod/indexedfasta` 5.0.14 (2026-10-27)**. The jbrowse-components fix ships only on the 5.0.0 prerelease line (`5.0.0-beta.18` and later, npm tag `next`); the latest stable JBrowse 2 release is still 4.3.0 (2026-05-21), checked 2026-11-12 |
+| GMOD/jbrowse-components, GMOD/indexedfasta-js | `UnindexedFastaAdapter` and `parseSmallFasta`: leading `;` lines become an extra reference sequence (silent) | Issue GMOD/jbrowse-components#5638 (2026-10-27; tested patches for both repos, identical names/lengths/sequences) | **Accepted 2026-10-27**: fixed by the maintainer the same day in jbrowse-components (672a2cf) and indexedfasta-js (18674c2), **released in `@gmod/indexedfasta` 5.0.14 (2026-10-27)**. The jbrowse-components fix ships only on the 5.0.0 prerelease line (`5.0.0-beta.18` and later; latest `5.0.0-beta.23`, 2026-11-25); the latest stable JBrowse 2 release is still 4.3.0 (2026-05-21), checked 2026-11-30 |
 | bbushnell/BBTools | `stats.sh` (used by BUSCO for assembly statistics): leading `;` lines counted as an extra contig (2 contigs / 581,581 bp for an FHR file; silent), `AssertionError` on non-ASCII comments; `bbmap.sh` index gains an extra `null` scaffold | Issue bbushnell/BBTools#38 (2026-10-28; tested patch for both readers, outputs identical to the plain file; PR offered) | Open |
-| tseemann/any2fasta (used by Barrnap 1.10, abricate, mlst, snippy-core) | first-line format detection rejects a leading `;` line ("Unfamilar format"); Barrnap: "No sequences found in input" | Issue tseemann/any2fasta#43 (2026-10-28; tested patch, Barrnap output identical to the plain genome; PR offered) | Open |
+| tseemann/any2fasta (used by Barrnap 1.10, abricate, mlst, snippy-core) | first-line format detection rejects a leading `;` line ("Unfamilar format"); Barrnap: "No sequences found in input"; abricate and mlst stop (2026-11-27) | Issue tseemann/any2fasta#43 (2026-10-28; tested patch, Barrnap output identical to the plain genome; PR offered) | Open |
+| Ensembl/Bio-DB-HTS | Ensembl VEP `--fasta`: segmentation fault when htslib cannot index the FASTA | Issue Ensembl/Bio-DB-HTS#113 (2026-11-03; a NULL check, so the failure becomes an error message) | Open |
+| mummer4/mummer | `nucmer` aborts (core dump) on a leading `;` line, as reference or query | Issue mummer4/mummer#240 (2026-10-30; tested patch, PR offered) | Open |
+| gmarcais/Jellyfish | `jellyfish count` aborts on a leading `;` line, or exits 0 with k-mers missing when the file is not the first input | Issue gmarcais/Jellyfish#215 (2026-10-30; PR offered) | Open |
+| nathanweeks/exonerate | Exonerate reads a file that starts with `;` as a list of file or server names | Issue nathanweeks/exonerate#39 (2026-11-04); PR nathanweeks/exonerate#40 | Open |
+| eggnogdb/eggnog-mapper | `iter_fasta_seqs` (`-m hmmer`, `--md5`, novel families): `Wrong format` | Issue eggnogdb/eggnog-mapper#621 (2026-11-03); PR eggnogdb/eggnog-mapper#622 | Open. The default DIAMOND mode is fixed by DIAMOND 2.2.9 |
+| levitsky/pyteomics | `fasta.read` / `fasta.FASTA`: the first protein takes the header as its description (silent) | Issue levitsky/pyteomics#235 (2026-11-12); PR levitsky/pyteomics#236 | **Accepted 2026-11-20**: merged together with the maintainer's refactor of the sequential FASTA reader; not in a release yet (latest 5.0.2, 2026-10-27, checked 2026-11-30) |
+| KorfLab/SNAP | `snap` (`zoeReadFastaFile`): no predictions and exit 0 for a genome that starts with `;` lines (silent); also funannotate's SNAP step | Issue KorfLab/SNAP#25 (2026-11-21); PR KorfLab/SNAP#26 | **Accepted 2026-11-27**: merged by the author; the project publishes no releases |
+| nextgenusfs/funannotate | `funannotate predict` (DIAMOND, the BUSCO nucleotide check, tbl2asn, SNAP) | Issue nextgenusfs/funannotate#1272 (2026-11-23) | Open. The DIAMOND and SNAP parts are fixed upstream (DIAMOND 2.2.9, KorfLab/SNAP#26) |
+| trinityrnaseq/trinityrnaseq | Trinity `PerlLib/Fasta_reader.pm` (`TrinityStats.pl` and other utilities): the header becomes an extra transcript (silent) | PR trinityrnaseq/trinityrnaseq#1485 (2026-11-24; port of the TransDecoder 7.0.0 fix) | **Released in Trinity v2.16.4 (2026-11-25)**: merged into `devel` and listed in the v2.16.4 release notes |
+| deweylab/RSEM | `rsem-prepare-reference` (`synthesisRef.cpp`, `extractRef.cpp`) | PR deweylab/RSEM#243 (2026-11-28) | Open |
+| vgl-hub/gfastats, vgl-hub/gfalibs | gfastats reports 0 scaffolds with exit 0 (silent) | PR vgl-hub/gfastats#58 and PR vgl-hub/gfalibs#15 (2026-11-28) | Open |
+| bluenote-1577/skani | skani skips headed genomes with a warning (exit 0 when other inputs remain); dRep then misclusters them | Issue bluenote-1577/skani#60 (2026-11-29; branch offered as a PR) | Open |
+| MrOlm/drep | dRep clustered genomes that skani skipped on their own, with no warning (silent) | Issue MrOlm/drep#315 and PR MrOlm/drep#316 (2026-11-29) | **Released in dRep 4.0.4 (2026-11-30)**: merged through MrOlm/drep#317; dRep now reports genomes missing from skani's results and does not count `;` lines in genome length and N50. Comparing headed genomes still needs skani to read them (bluenote-1577/skani#60) |
+| malonge/RagTag | RagTag with a headed query: pysam `FastaFile` error, exit 0 with no output | Issue malonge/RagTag#215 (2026-11-30; branch offered as a PR) | Open |
+| EvidentialGene | `tr2aacds4.pl` (`cdna_bestorf.pl`): the header becomes a record named `none` | Report with a one-line patch on the project's discussion group (2026-11-27); the project has no issue tracker | Declined 2026-11-27 |
+| galaxyproject/galaxy | Galaxy datatypes | PR galaxyproject/galaxy#24967 (a new `pearson_fasta` datatype for FASTA with a leading `;` block) | **Merged 2026-11-24** for Galaxy 27.0 (not released). It adds a datatype; it does not change how Galaxy reads other FASTA files, and it is not counted in the inventory |
 
 Until these are released, the workarounds above apply: strip the header for the tool (`fhr-fasta-strip`)
 and keep the FHR file as the record of provenance.
