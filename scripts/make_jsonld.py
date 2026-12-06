@@ -1132,10 +1132,20 @@ def is_canonical(document, context=None):
 
 
 def _is_integer_literal(node):
-    """An xsd:integer value object (R13 exact huge integer), or a list of them."""
+    """The writer's R13 exact-huge-integer value object.
+
+    Only the writer's own spelling is canonical: a decimal string whose
+    magnitude is above the finite binary64 cutoff. Any other string, a JSON
+    number or a different lexical form is not.
+    """
     if not isinstance(node, dict) or set(node) != {"@value", "@type"}:
         return False
-    return node["@type"] == XSD + "integer" and isinstance(node["@value"], str)
+    if node["@type"] != XSD + "integer" or not isinstance(node["@value"], str):
+        return False
+    text = node["@value"]
+    if not re.fullmatch(r"-?[0-9]+", text):
+        return False
+    return abs(int(text)) > _MAX_EXACT_DOUBLE
 
 
 def _without_types(value):

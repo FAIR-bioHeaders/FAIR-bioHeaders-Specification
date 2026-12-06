@@ -397,6 +397,20 @@ class ProcessorTests(unittest.TestCase):
         self.assertEqual(self.compact_back(ordinary, written)["vitalStats"]["totalBasePairs"],
                          123456789012345678901234567890)
 
+    def test_only_the_writers_huge_integer_spelling_is_canonical(self):
+        """A value object the writer would not emit is not canonical (J1)."""
+        record = copy.deepcopy(self.records["example.fhr.json"])
+        record["vitalStats"] = {"totalBasePairs": int("1" + "0" * 399), "gcContent": 0.41}
+        document = make_jsonld.to_jsonld(record)
+        self.assertTrue(make_jsonld.is_canonical(document))
+        for bad in ("42", "1_000", "1e3", "١٢", "+1" + "0" * 399):
+            document["vitalStats"]["totalBasePairs"] = {
+                "@value": bad, "@type": make_jsonld.XSD + "integer"}
+            self.assertFalse(make_jsonld.is_canonical(document), bad)
+        # A JSON number, not a value object, is canonical for an ordinary integer.
+        document["vitalStats"]["totalBasePairs"] = 123456789012345678901234567890
+        self.assertTrue(make_jsonld.is_canonical(document))
+
     def test_maintainer_decision_outputs_expand_and_compact_back(self):
         record = copy.deepcopy(self.records["example.fhr.json"])
         record["documentation"] = "https://example.org/genome/README"

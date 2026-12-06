@@ -216,8 +216,14 @@ the FHR context or none: expanded, with value objects or explicit IRIs, or a sin
   under either repository name, or the raw tag or w3id URL of a release that contains the
   file, v0.4.0 to v0.6.0 so far; see [Publication](#publication)); when the only keys starting with `@`
   anywhere are that root `@context`, an optional root `@id` and `@type` on any object; and when
-  every `@type` value is a string or an array of strings. A reader sets the root `@context` and
-  every `@type` aside. A root `subjectOf` string is the FHR `documentation` value; a document
+  every `@type` value is a string or an array of strings. The one exception is the canonical
+  writer's exact-huge-integer value object for R13,
+  `{"@value": "<digits>", "@type": "xsd:integer"}`, written for an integer literal outside the
+  finite binary64 range; a reader restores that value as the exact integer. The reference
+  writer and reader inherit Python's decimal-conversion limit (default 4300 digits) for this
+  lexical form; a longer literal is outside this implementation's limit and stays a
+  Tools/Tools-Python follow-up ([#319](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/319)). A reader sets the
+  root `@context` and every `@type` aside. A root `subjectOf` string is the FHR `documentation` value; a document
   with both `documentation` and `subjectOf` is invalid. The export terms `@id`, `keywords`, `url`
   and `conformsTo` at the root are not FHR fields: they are set aside, with a warning (the
   writer-only allowance explained under
