@@ -403,7 +403,8 @@ class ProcessorTests(unittest.TestCase):
         record["vitalStats"] = {"totalBasePairs": int("1" + "0" * 399), "gcContent": 0.41}
         document = make_jsonld.to_jsonld(record)
         self.assertTrue(make_jsonld.is_canonical(document))
-        for bad in ("42", "1_000", "1e3", "١٢", "+1" + "0" * 399):
+        for bad in ("42", "1_000", "1e3", "١٢", "+1" + "0" * 399,
+                    "0" + "1" + "0" * 399, "-0" + "1" + "0" * 399):
             document["vitalStats"]["totalBasePairs"] = {
                 "@value": bad, "@type": make_jsonld.XSD + "integer"}
             self.assertFalse(make_jsonld.is_canonical(document), bad)

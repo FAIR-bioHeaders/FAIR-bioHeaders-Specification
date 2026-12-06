@@ -1143,7 +1143,7 @@ def _is_integer_literal(node):
     if node["@type"] != XSD + "integer" or not isinstance(node["@value"], str):
         return False
     text = node["@value"]
-    if not re.fullmatch(r"-?[0-9]+", text):
+    if not re.fullmatch(r"-?[1-9][0-9]*", text):
         return False
     return abs(int(text)) > _MAX_EXACT_DOUBLE
 

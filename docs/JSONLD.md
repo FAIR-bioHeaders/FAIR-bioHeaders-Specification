@@ -218,8 +218,9 @@ the FHR context or none: expanded, with value objects or explicit IRIs, or a sin
   anywhere are that root `@context`, an optional root `@id` and `@type` on any object; and when
   every `@type` value is a string or an array of strings. The one exception is the canonical
   writer's exact-huge-integer value object for R13,
-  `{"@value": "<digits>", "@type": "xsd:integer"}`, written for an integer literal outside the
-  finite binary64 range; a reader restores that value as the exact integer. The reference
+  `{"@value": "<digits>", "@type": "http://www.w3.org/2001/XMLSchema#integer"}`, written for an
+  integer literal outside the finite binary64 range; a reader restores that value as the exact
+  integer. The reference
   writer and reader inherit Python's decimal-conversion limit (default 4300 digits) for this
   lexical form; a longer literal is outside this implementation's limit and stays a
   Tools/Tools-Python follow-up ([#319](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/319)). A reader sets the
