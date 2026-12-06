@@ -85,9 +85,9 @@ RULES = {
            "must read the same under YAML 1.1; explicit tags and plain scalars that the "
            "two versions read differently (010, 1_000, 1:30, yes, on, 1e3) are invalid.",
     "R13": "Numbers: a numeric metadata value must be a finite number. YAML .nan, .inf and "
-           "-.inf, and NaN or Infinity written as a JSON extension, make the record invalid, as does "
-         "a floating-point value that overflows binary64; integer literals are exact and never "
-         "overflow (decision 10).",
+           "-.inf, and NaN or Infinity written as a JSON extension, make the record invalid, "
+           "as does a floating-point value that overflows binary64; integer literals are "
+           "exact and never overflow (decision 10).",
     "R14": "Links: a value whose schema format is uri should use http or https (ftp, urn, doi "
            "and info are also accepted); any other scheme, such as javascript:, data: or "
            "file:, stays schema-valid, but validators warn and JSON-LD writers do not write it "
@@ -2291,8 +2291,8 @@ def build_extensions():
     VALID[-1]["expected_metadata"] = dict(EXPECTED_METADATA, vitalStats={"totalBasePairs": int(big)})
     extension_invalid("fasta-extension-float-overflow",
                       extension_metadata(["x-example-ratio: 1.0e+400"]), "R13",
-                      "R13 as settled by decision 10 (Specification #296): 1.0e+400 is a "
-                      "floating-point literal in YAML 1.1 and 1.2 and overflows binary64 to "
+                      "R13 as settled by decision 10 (Specification #296): `1.0e+400`, with a sign, is a "
+                      "floating-point literal (with a sign, so YAML 1.1 and 1.2 agree) and overflows binary64 to "
                       "infinity, unlike an integer literal of any length.")
     lines = with_metadata("fasta", insert=[(
         "documentation: Synthetic FHR conformance vector; not a real assembly.",

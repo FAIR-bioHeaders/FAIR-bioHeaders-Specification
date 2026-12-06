@@ -167,7 +167,8 @@ values, `assemblyProtocol`, `predictionProtocol`, `annotationProtocol`, and FHP/
 `FormatChecker` and reject them. A validator that cannot assert `format` must report that
 limitation instead of calling the record valid.
 
-Numbers are covered by rule R13 in [FORMAT.md](FORMAT.md): NaN and infinities are invalid.
+Numbers are covered by rule R13 in [FORMAT.md](FORMAT.md): NaN, infinities and floating-point
+values that overflow are invalid; integers of any length are valid (R13).
 
 ### Link schemes
 

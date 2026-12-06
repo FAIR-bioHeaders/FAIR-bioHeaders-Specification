@@ -189,6 +189,9 @@ class ConformanceTests(unittest.TestCase):
                 self.assertEqual(vectors[name]["expected"], "valid")
                 self.assertIn("R13", vectors[name]["rules"])
                 self.assertRegex((CONFORMANCE / vectors[name]["file"]).read_text(), r": 10{399}\n")
+                metadata = vectors[name]["expected_metadata"] if "expected_metadata" in vectors[name] else vectors[name]["metadata"]
+                found = metadata.get("x-big", metadata.get("vitalStats", {}).get("totalBasePairs"))
+                self.assertEqual(found, int("1" + "0" * 399))
         for name in ("fasta-extension-float-overflow", "fasta-float-overflow-vital-stats"):
             with self.subTest(vector=name):
                 vector = vectors[name]

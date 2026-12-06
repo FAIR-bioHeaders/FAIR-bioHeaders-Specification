@@ -6016,7 +6016,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "R13",
-      "reason": "R13 as settled by decision 10 (Specification #296): 1.0e+400 is a floating-point literal in YAML 1.1 and 1.2 and overflows binary64 to infinity, unlike an integer literal of any length."
+      "reason": "R13 as settled by decision 10 (Specification #296): `1.0e+400`, with a sign, is a floating-point literal (with a sign, so YAML 1.1 and 1.2 agree) and overflows binary64 to infinity, unlike an integer literal of any length."
     },
     {
       "id": "fasta-float-overflow-vital-stats",
