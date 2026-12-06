@@ -109,7 +109,7 @@ class WriterTests(unittest.TestCase):
         cls.context = json.loads(make_jsonld.CONTEXT_PATH.read_text())["@context"]
 
     def test_record_set(self):
-        self.assertEqual(len(self.records), 50)  # 3 examples and 47 vector headers.
+        self.assertEqual(len(self.records), 51)  # 3 examples and 48 vector headers.
 
     def test_writer_steps(self):
         for name, record in self.records.items():
@@ -379,6 +379,38 @@ class ProcessorTests(unittest.TestCase):
                 if name in LOSSY:
                     del expected["taxon"]["checksum"]
                 self.assertTrue(equal(back, expected), json.dumps(back, indent=1))
+
+    def test_huge_integer_is_exact_and_ordinary_integer_stays_a_number(self):
+        """R13 (decision 10): a 400-digit integer survives PyLD exactly; an ordinary
+        integer keeps the ordinary JSON-number form."""
+        huge = int("1" + "0" * 399)
+        record = copy.deepcopy(self.records["example.fhr.json"])
+        record["vitalStats"] = {"totalBasePairs": huge, "gcContent": 0.41}
+        document = make_jsonld.to_jsonld(record)
+        self.assertEqual(document["vitalStats"]["totalBasePairs"],
+                         {"@value": str(huge), "@type": make_jsonld.XSD + "integer"})
+        self.assertEqual(self.compact_back(record, document)["vitalStats"]["totalBasePairs"], huge)
+        ordinary = copy.deepcopy(self.records["example.fhr.json"])
+        ordinary["vitalStats"] = {"totalBasePairs": 123456789012345678901234567890, "gcContent": 0.41}
+        written = make_jsonld.to_jsonld(ordinary)
+        self.assertIsInstance(written["vitalStats"]["totalBasePairs"], int)
+        self.assertEqual(self.compact_back(ordinary, written)["vitalStats"]["totalBasePairs"],
+                         123456789012345678901234567890)
+
+    def test_only_the_writers_huge_integer_spelling_is_canonical(self):
+        """A value object the writer would not emit is not canonical (J1)."""
+        record = copy.deepcopy(self.records["example.fhr.json"])
+        record["vitalStats"] = {"totalBasePairs": int("1" + "0" * 399), "gcContent": 0.41}
+        document = make_jsonld.to_jsonld(record)
+        self.assertTrue(make_jsonld.is_canonical(document))
+        for bad in ("42", "1_000", "1e3", "١٢", "+1" + "0" * 399,
+                    "0" + "1" + "0" * 399, "-0" + "1" + "0" * 399):
+            document["vitalStats"]["totalBasePairs"] = {
+                "@value": bad, "@type": make_jsonld.XSD + "integer"}
+            self.assertFalse(make_jsonld.is_canonical(document), bad)
+        # A JSON number, not a value object, is canonical for an ordinary integer.
+        document["vitalStats"]["totalBasePairs"] = 123456789012345678901234567890
+        self.assertTrue(make_jsonld.is_canonical(document))
 
     def test_maintainer_decision_outputs_expand_and_compact_back(self):
         record = copy.deepcopy(self.records["example.fhr.json"])

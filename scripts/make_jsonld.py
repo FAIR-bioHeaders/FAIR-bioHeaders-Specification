@@ -789,6 +789,30 @@ def _typed(key, value):
     return copy.deepcopy(value)
 
 
+# R13 as settled by decision 10 (Specification #296): an integer literal is exact
+# and never overflows. A JSON-LD processor converts a JSON number to binary64 when
+# it is outside the finite double range, which raises OverflowError for a very large
+# integer. Such an integer is written as an xsd:integer typed literal so the exact
+# lexical form survives the RDF round trip; the canonical reader restores the exact
+# integer. Integers a finite binary64 can hold keep the ordinary JSON number form.
+_MAX_EXACT_DOUBLE = int(sys.float_info.max)
+
+
+def _exact_numbers(value):
+    """Convert integers outside the finite binary64 range to xsd:integer literals."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        if abs(value) > _MAX_EXACT_DOUBLE:
+            return {"@value": str(value), "@type": XSD + "integer"}
+        return value
+    if isinstance(value, list):
+        return [_exact_numbers(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _exact_numbers(item) for key, item in value.items()}
+    return value
+
+
 def to_jsonld(record, export=None, context=None, warn=None):
     """The JSON-LD document for an FHR record (contracts/cli.md "Writing").
 
@@ -809,7 +833,7 @@ def to_jsonld(record, export=None, context=None, warn=None):
         if key == "documentation" and is_url(value):
             document[URL_TERM] = value
         else:
-            document[key] = _typed(key, value)
+            document[key] = _exact_numbers(_typed(key, value))
     if export:
         for key in ("keywords", "url"):
             if key in export:
@@ -1090,6 +1114,8 @@ def is_canonical(document, context=None):
             return all(plain(item, False) for item in node)
         if not isinstance(node, dict):
             return True
+        if _is_integer_literal(node):
+            return True
         for key, item in node.items():
             if key == "@type":
                 if not (isinstance(item, str)
@@ -1105,8 +1131,27 @@ def is_canonical(document, context=None):
     return plain(document, True)
 
 
+def _is_integer_literal(node):
+    """The writer's R13 exact-huge-integer value object.
+
+    Only the writer's own spelling is canonical: a decimal string whose
+    magnitude is above the finite binary64 cutoff. Any other string, a JSON
+    number or a different lexical form is not.
+    """
+    if not isinstance(node, dict) or set(node) != {"@value", "@type"}:
+        return False
+    if node["@type"] != XSD + "integer" or not isinstance(node["@value"], str):
+        return False
+    text = node["@value"]
+    if not re.fullmatch(r"-?[1-9][0-9]*", text):
+        return False
+    return abs(int(text)) > _MAX_EXACT_DOUBLE
+
+
 def _without_types(value):
     if isinstance(value, dict):
+        if _is_integer_literal(value):
+            return int(value["@value"])
         return {key: _without_types(item) for key, item in value.items() if key != "@type"}
     if isinstance(value, list):
         return [_without_types(item) for item in value]
