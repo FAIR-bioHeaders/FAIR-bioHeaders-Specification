@@ -235,10 +235,28 @@ reader must agree on what the checksum line contains:
   that text inside a value.
 - [R13] A numeric metadata value must be a finite number. YAML's `.nan`, `.inf`
   and `-.inf`, and `NaN` or `Infinity` written as a JSON extension, make the
-  record invalid, as does a value that overflows to infinity. JSON cannot
-  represent them, and JSON Schema's `minimum` and `maximum` comparisons with NaN
-  are false, so a range check does not catch them; validators still report the
-  record invalid.
+  record invalid, as does a floating-point value that overflows to infinity (a
+  literal whose magnitude is too large for binary64, such as `1.0e+400`). JSON
+  cannot represent them, and JSON Schema's `minimum` and `maximum` comparisons
+  with NaN are false, so a range check does not catch them; validators still
+  report the record invalid.
+  Integer literals are exact and never overflow, whatever their length, so a
+  valid record may carry one (`x-big: 1` followed by 399 zeros, for example).
+  Binary64 overflow rules apply only to values the YAML or JSON reader reads as
+  floating-point numbers. An integer literal stays an integer for R13 even in a
+  field of `type: number`, and a range check on it is exact; a reader that cannot
+  compare it exactly reports its integer-length limit outcome (below) instead of
+  rounding it. A float that underflows to zero (`1.0e-400`) is not an R13 error,
+  because zero is finite.
+  In YAML, a plain `1e400` is invalid under R12 (an exponent without a decimal
+  point), and `1.0e400`, without a sign on the exponent, is a string in YAML 1.1,
+  so it falls under R12 as well; `1.0e+400` is a float in both YAML versions. In a
+  JSON extension, `1e400` is a floating-point literal and R13 applies.
+  An implementation may apply a documented resource limit to the length of an
+  integer literal. A limit outcome is neither valid nor invalid: the report names
+  the limit and the location of the value, and a command-line tool uses an exit
+  status distinct from the one for an invalid record. The conformance vectors do
+  not cover limit outcomes.
 - [R14] A value whose schema `format` is `uri` should be an `http` or `https` URL.
   These are `relatedLink`, `assemblyProtocol`, `accessionID.url`, a software `uri`,
   the taxon and author `uri`, and their FHP and FHGFF3 counterparts

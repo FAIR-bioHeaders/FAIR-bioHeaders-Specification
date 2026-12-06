@@ -181,6 +181,21 @@ class ConformanceTests(unittest.TestCase):
                 self.assertEqual((vector["expected"], vector["rule"]), ("invalid", "R13"))
                 self.assertIn(value, (CONFORMANCE / vector["file"]).read_bytes())
 
+    def test_huge_integers_and_float_overflow_decision_10(self):
+        """R13, decision 10 on #296: integers are exact, only floats overflow."""
+        vectors = feature_vectors(self.manifest)
+        for name in ("fasta-extension-huge-integer",):
+            with self.subTest(vector=name):
+                self.assertEqual(vectors[name]["expected"], "valid")
+                self.assertIn("R13", vectors[name]["rules"])
+                self.assertRegex((CONFORMANCE / vectors[name]["file"]).read_text(), r": 10{399}\n")
+                self.assertEqual(vectors[name]["metadata"]["x-big"], int("1" + "0" * 399))
+        for name in ("fasta-extension-float-overflow", "fasta-float-overflow-vital-stats"):
+            with self.subTest(vector=name):
+                vector = vectors[name]
+                self.assertEqual((vector["expected"], vector["rule"]), ("invalid", "R13"))
+                self.assertIn(b": 1.0e+400", (CONFORMANCE / vector["file"]).read_bytes())
+
     def test_fhp_vectors(self):
         """specs/006-protein-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhp-fasta")

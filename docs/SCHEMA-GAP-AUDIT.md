@@ -36,7 +36,7 @@ normative rules stay in [FORMAT.md](FORMAT.md), [SCHEMA-VERSIONS.md](SCHEMA-VERS
 | GAP-4 | J1 and J4 disagree on root export terms (`@id`, `keywords`, `url`, `conformsTo`) | [JSON-LD reading rules](JSONLD.md#json-ld) | No schema effect | Canonical J1 sets them aside with a warning; J3/J4 reject them | Done (intended difference documented) | No change; keep the decision test/docs cross-check |
 | GAP-5 | Nothing asserts that schemas on `main` equal the current release tag | [Schema files on main](SCHEMA-VERSIONS.md#schema-files-on-main) | No schema effect | Byte-identity test; a missing tag now fails unless `preRelease` explicitly names it, and an existing tag clears the marker | Done | No further change |
 | GAP-6 | `format` (`date`, `uri`) is an annotation unless the validator opts in | [format is asserted](SCHEMA-VERSIONS.md) | `format` declarations; some URI fields also have anchored patterns | Toolkit uses `FormatChecker`; a bare draft 2020-12 validator does not | Done (every declared format tested) | No further change; consider patterns only in a major |
-| GAP-7 | NaN and infinities are not ruled out for numeric statistics | [R13](FORMAT.md) | `minimum`/`maximum` do not catch NaN | `main` rejects them explicitly with a field path (Tools#92); 0.8.1 relies on serialisation failure | Release-gated | Ship in 0.8.2; keep the invalid vectors |
+| GAP-7 | NaN, infinities and floating-point overflow are not ruled out for numeric statistics (integers of any length stay valid, decision 10) | [R13](FORMAT.md) | `minimum`/`maximum` do not catch NaN | `main` rejects them explicitly with a field path (Tools#92); 0.8.1 relies on serialisation failure | Release-gated | Ship in 0.8.2; keep the invalid vectors |
 
 ## Decisions
 
@@ -61,6 +61,9 @@ normative rules stay in [FORMAT.md](FORMAT.md), [SCHEMA-VERSIONS.md](SCHEMA-VERS
   record valid from a validator that ignores it.
 - **GAP-7:** JSON Schema cannot express NaN/infinity, so R13 remains a validator rule
   even after the next major.
+  Decision 10 on [#296](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/296)
+  settles huge integers: integer literals are exact, only floating-point values can
+  overflow (R13), and an integer-length limit is a limit outcome, not invalid.
 
 ### GAP-1: taxon identifier (decided, #189)
 
