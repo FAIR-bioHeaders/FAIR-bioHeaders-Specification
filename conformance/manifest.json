@@ -46,7 +46,7 @@
       "summary": "Header parsing: YAML metadata is read with YAML 1.2 core-schema types and must read the same under YAML 1.1; explicit tags and plain scalars that the two versions read differently (010, 1_000, 1:30, yes, on, 1e3) are invalid."
     },
     "R13": {
-      "summary": "Numbers: a numeric metadata value must be a finite number. YAML .nan, .inf and -.inf, and NaN or Infinity written as a JSON extension, make the record invalid."
+      "summary": "Numbers: a numeric metadata value must be a finite number. YAML .nan, .inf and -.inf, and NaN or Infinity written as a JSON extension, make the record invalid, as does a floating-point value that overflows binary64; integer literals are exact and never overflow (decision 10)."
     },
     "R14": {
       "summary": "Links: a value whose schema format is uri should use http or https (ftp, urn, doi and info are also accepted); any other scheme, such as javascript:, data: or file:, stays schema-valid, but validators warn and JSON-LD writers do not write it as a link.",
@@ -3329,6 +3329,48 @@
       }
     },
     {
+      "id": "fasta-extension-huge-integer",
+      "file": "valid/fasta-extension-huge-integer.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R13",
+        "R12",
+        "R15"
+      ],
+      "description": "R13 as settled by decision 10 (Specification #296): an integer literal of 400 digits in an extension field is exact and never overflows, although it is far beyond binary64 (about 1.8e308), so the record is valid.",
+      "checksum": "HMgYN7hLIYgqVIjymv6/XX0cyWislN+IQvcLn20BTZc=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "x-refget-commonName": "human",
+        "x-big": 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      }
+    },
+    {
+      "id": "fasta-vital-stats-huge-integer",
+      "file": "valid/fasta-vital-stats-huge-integer.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R13",
+        "R12"
+      ],
+      "description": "R13 as settled by decision 10 (Specification #296): vitalStats.totalBasePairs, an integer field with no maximum, holds a 400-digit integer literal; it is exact, not an overflow, so the record is valid.",
+      "checksum": "KjrbO5EUiPRRQEzbHldRkZo9qNSiI4YLy0qgVDKTtbY=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "vitalStats": {
+          "totalBasePairs": 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        }
+      }
+    },
+    {
       "id": "jsonld-extension-fields-left-out",
       "file": "valid/jsonld-extension-fields-left-out.fhr.jsonld",
       "format": "jsonld",
@@ -5966,6 +6008,24 @@
       "expected": "invalid",
       "rule": "R13",
       "reason": "An extension value is NaN."
+    },
+    {
+      "id": "fasta-extension-float-overflow",
+      "file": "invalid/fasta-extension-float-overflow.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R13",
+      "reason": "R13 as settled by decision 10 (Specification #296): 1.0e+400 is a floating-point literal in YAML 1.1 and 1.2 and overflows binary64 to infinity, unlike an integer literal of any length."
+    },
+    {
+      "id": "fasta-float-overflow-vital-stats",
+      "file": "invalid/fasta-float-overflow-vital-stats.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R13",
+      "reason": "R13 as settled by decision 10 (Specification #296): vitalStats.gcContent is the floating-point literal 1.0e+400, which overflows binary64 to infinity."
     },
     {
       "id": "fasta-extension-duplicate-key",

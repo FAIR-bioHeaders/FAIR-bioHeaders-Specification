@@ -239,6 +239,17 @@ reader must agree on what the checksum line contains:
   represent them, and JSON Schema's `minimum` and `maximum` comparisons with NaN
   are false, so a range check does not catch them; validators still report the
   record invalid.
+  Integer literals are exact and never overflow, whatever their length, so a
+  valid record may carry one (`x-big: 1` followed by 399 zeros, for example); binary64
+  overflow rules apply only to values the YAML or JSON reader reads as
+  floating-point numbers. A floating-point value that is not finite, including a
+  literal whose magnitude is too large for binary64 (`1.0e+400`), makes the record
+  invalid. Under R12 a plain `1e400` is invalid anyway, as an exponent without a
+  decimal point. An implementation may apply a documented resource limit to
+  the length of an integer literal; a record that exceeds it is reported as a limit
+  outcome, not as invalid, and the report says so. The reference toolkit uses
+  Python's default of 4300 digits (`sys.get_int_max_str_digits()`) and today reports
+  a longer literal as an error that names that limit.
 - [R14] A value whose schema `format` is `uri` should be an `http` or `https` URL.
   These are `relatedLink`, `assemblyProtocol`, `accessionID.url`, a software `uri`,
   the taxon and author `uri`, and their FHP and FHGFF3 counterparts

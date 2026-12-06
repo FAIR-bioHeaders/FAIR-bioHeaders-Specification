@@ -61,6 +61,9 @@ normative rules stay in [FORMAT.md](FORMAT.md), [SCHEMA-VERSIONS.md](SCHEMA-VERS
   record valid from a validator that ignores it.
 - **GAP-7:** JSON Schema cannot express NaN/infinity, so R13 remains a validator rule
   even after the next major.
+  Decision 10 on [#296](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/296)
+  settles huge integers: integer literals are exact, only floating-point values can
+  overflow (R13), and an integer-length limit is a limit outcome, not invalid.
 
 ### GAP-1: taxon identifier (decided, #189)
 
