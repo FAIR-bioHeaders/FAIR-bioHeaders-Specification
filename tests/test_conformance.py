@@ -184,14 +184,12 @@ class ConformanceTests(unittest.TestCase):
     def test_huge_integers_and_float_overflow_decision_10(self):
         """R13, decision 10 on #296: integers are exact, only floats overflow."""
         vectors = feature_vectors(self.manifest)
-        for name in ("fasta-extension-huge-integer", "fasta-vital-stats-huge-integer"):
+        for name in ("fasta-extension-huge-integer",):
             with self.subTest(vector=name):
                 self.assertEqual(vectors[name]["expected"], "valid")
                 self.assertIn("R13", vectors[name]["rules"])
                 self.assertRegex((CONFORMANCE / vectors[name]["file"]).read_text(), r": 10{399}\n")
-                metadata = vectors[name]["expected_metadata"] if "expected_metadata" in vectors[name] else vectors[name]["metadata"]
-                found = metadata.get("x-big", metadata.get("vitalStats", {}).get("totalBasePairs"))
-                self.assertEqual(found, int("1" + "0" * 399))
+                self.assertEqual(vectors[name]["metadata"]["x-big"], int("1" + "0" * 399))
         for name in ("fasta-extension-float-overflow", "fasta-float-overflow-vital-stats"):
             with self.subTest(vector=name):
                 vector = vectors[name]

@@ -6,8 +6,8 @@
   one of any length. Only a floating-point value that is not finite, including a
   literal that overflows binary64 (`1.0e+400`), is invalid. An integer-length
   resource limit is a limit outcome, not invalid (decision 10 on #296).
-- New conformance vectors `fasta-extension-huge-integer` and
-  `fasta-vital-stats-huge-integer` (valid), `fasta-extension-float-overflow` and
+- New conformance vectors `fasta-extension-huge-integer` (valid),
+  `fasta-extension-float-overflow` and
   `fasta-float-overflow-vital-stats` (invalid); no existing vector changes.
 
 ## v0.7.0 — 2026-11-19

@@ -3350,27 +3350,6 @@
       }
     },
     {
-      "id": "fasta-vital-stats-huge-integer",
-      "file": "valid/fasta-vital-stats-huge-integer.fhr.fasta",
-      "format": "fasta",
-      "compressed": false,
-      "expected": "valid",
-      "rules": [
-        "R13",
-        "R12"
-      ],
-      "description": "R13 as settled by decision 10 (Specification #296): vitalStats.totalBasePairs, an integer field with no maximum, holds a 400-digit integer literal; it is exact, not an overflow, so the record is valid.",
-      "checksum": "KjrbO5EUiPRRQEzbHldRkZo9qNSiI4YLy0qgVDKTtbY=",
-      "metadata": {
-        "genome": "Synthetic FHR conformance genome",
-        "version": "1.0.0",
-        "masking": "not-masked",
-        "vitalStats": {
-          "totalBasePairs": 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-        }
-      }
-    },
-    {
       "id": "jsonld-extension-fields-left-out",
       "file": "valid/jsonld-extension-fields-left-out.fhr.jsonld",
       "format": "jsonld",

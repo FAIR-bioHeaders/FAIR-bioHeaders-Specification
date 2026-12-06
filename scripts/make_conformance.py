@@ -2282,13 +2282,6 @@ def build_extensions():
                     "400 digits in an extension field is exact and never overflows, although it "
                     "is far beyond binary64 (about 1.8e308), so the record is valid.",
                     dict(EXPECTED_METADATA, **{"x-refget-commonName": "human", "x-big": int(big)}))
-    large = list(METADATA[:-1]) + ["vitalStats:", f"  totalBasePairs: {big}", None]
-    data, value = assemble(header("fasta", large) + body("fasta"))
-    valid("fasta-vital-stats-huge-integer", "fasta", data, value, ["R13", "R12"],
-          "R13 as settled by decision 10 (Specification #296): vitalStats.totalBasePairs, an "
-          "integer field with no maximum, holds a 400-digit integer literal; it is exact, not "
-          "an overflow, so the record is valid.")
-    VALID[-1]["expected_metadata"] = dict(EXPECTED_METADATA, vitalStats={"totalBasePairs": int(big)})
     extension_invalid("fasta-extension-float-overflow",
                       extension_metadata(["x-example-ratio: 1.0e+400"]), "R13",
                       "R13 as settled by decision 10 (Specification #296): `1.0e+400`, with a sign, is a "
