@@ -32,6 +32,13 @@ TABLE_SCHEMA = ROOT / "specs" / "013-schemaorg-export" / "contracts" / "export-t
 SUBSET = ROOT / "tests" / "fixtures" / "schemaorg-v30.1-subset.json"
 LITERAL_TYPES = {str: {"Text", "URL", "Date", "DateTime"}, int: {"Number", "Integer"},
                  float: {"Number", "Float"}, bool: {"Boolean"}}
+XSD_INTEGER = make_jsonld.XSD + "integer"
+
+
+def is_integer_literal(value):
+    """The writer's typed literal for an integer outside the finite binary64 range."""
+    return isinstance(value, dict) and set(value) == {"@value", "@type"} \
+        and value["@type"] == XSD_INTEGER
 
 
 def cases():
@@ -49,6 +56,8 @@ def nodes(document):
     found = []
 
     def walk(value):
+        if is_integer_literal(value):  # a value object, not a node
+            return
         if isinstance(value, dict):
             if "@type" in value:
                 found.append(value)
@@ -205,6 +214,22 @@ class ExportFixtureTests(unittest.TestCase):
                 self.assertNotIn("startTime", text)
                 self.assertNotIn("endTime", text)
 
+    def test_huge_integer_statistic_is_an_exact_typed_literal(self):
+        """R13 in the export: an integer outside the finite binary64 range is the
+        canonical writer's xsd:integer typed literal; smaller integers stay numbers."""
+        record, export, _ = self.cases["statistics-huge-integer"]
+        huge = record["vitalStats"]["totalBasePairs"]
+        self.assertGreater(huge, int(sys.float_info.max))
+        graph = make_jsonld.to_export(record, export)["@graph"]
+        values = {n["name"]: n["value"] for n in graph if n["@type"] == "Observation"}
+        self.assertEqual(values["totalBasePairs"], {"@value": str(huge), "@type": XSD_INTEGER})
+        self.assertEqual(values["N50"], 50000000)
+        if pyld is not None:
+            flat = pyld.flatten(make_jsonld.to_export(record, export))
+            node = next(n for n in flat
+                        if n.get(SDO + "name") == [{"@value": "totalBasePairs"}])
+            self.assertEqual(node[SDO + "value"], [{"@value": str(huge), "@type": XSD_INTEGER}])
+
     def test_bioschemas_claim_only_when_complete(self):
         for name, (record, export, _) in self.cases.items():
             assembly = make_jsonld.to_export(record, export)["@graph"][0]
@@ -219,7 +244,9 @@ class ExportFixtureTests(unittest.TestCase):
         constants |= {value for pair in make_jsonld.UNITS.values() for value in pair}
 
         def scalars(value):
-            if isinstance(value, dict):  # type names are the profile's, not values
+            if is_integer_literal(value):  # an exact integer (R13), compared as the integer
+                yield int(value["@value"])
+            elif isinstance(value, dict):  # type names are the profile's, not values
                 for key, item in value.items():
                     if key != "@type":
                         yield from scalars(item)
@@ -384,6 +411,8 @@ class ExportVocabularyTests(unittest.TestCase):
         if "@value" in value:
             literal = value["@value"]
             kinds = set(LITERAL_TYPES[type(literal)])
+            if value.get("@type") == XSD_INTEGER:
+                kinds = set(LITERAL_TYPES[int])
             if isinstance(literal, str) and not make_jsonld.is_absolute_url(literal):
                 kinds.discard("URL")
             if predicate == SDO + "license" and not kinds & ranges:

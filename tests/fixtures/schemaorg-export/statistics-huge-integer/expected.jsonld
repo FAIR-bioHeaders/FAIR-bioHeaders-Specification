@@ -1,0 +1,86 @@
+{
+  "@context": {
+    "@vocab": "http://schema.org/",
+    "fhr": "https://w3id.org/fair-bioheaders/terms#",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@id": "_:assembly",
+      "@type": "Dataset",
+      "name": "Synthetic export example with a huge integer",
+      "version": "1.0.0",
+      "dateCreated": "2026-10-14",
+      "about": {
+        "@id": "https://identifiers.org/taxonomy:9606",
+        "@type": "Taxon",
+        "name": "Homo sapiens"
+      },
+      "creator": [
+        {
+          "@type": "fhr:Agent",
+          "name": "Synthetic assembly author (placeholder)"
+        }
+      ],
+      "fhr:masking": "soft-masked",
+      "fhr:vitalStats": {
+        "@type": "fhr:VitalStats",
+        "fhr:readTechnology": "HiFi"
+      },
+      "fhr:checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    {
+      "@id": "_:metadata-record",
+      "@type": "CreativeWork",
+      "about": {
+        "@id": "_:assembly"
+      },
+      "creator": [
+        {
+          "@id": "https://orcid.org/0000-0002-1825-0097",
+          "@type": "Person",
+          "name": "Josiah Carberry"
+        }
+      ],
+      "schemaVersion": {
+        "@id": "https://w3id.org/fair-bioheaders/fhr/v0.4.0"
+      },
+      "fhr:schemaVersion": "2.0"
+    },
+    {
+      "@id": "_:observation-N50",
+      "@type": "Observation",
+      "name": "N50",
+      "observationAbout": {
+        "@id": "_:assembly"
+      },
+      "measuredProperty": {
+        "@id": "fhr:N50"
+      },
+      "value": 50000000,
+      "unitCode": {
+        "@id": "http://purl.obolibrary.org/obo/UO_0000244"
+      },
+      "unitText": "base pair"
+    },
+    {
+      "@id": "_:observation-totalBasePairs",
+      "@type": "Observation",
+      "name": "totalBasePairs",
+      "observationAbout": {
+        "@id": "_:assembly"
+      },
+      "measuredProperty": {
+        "@id": "fhr:totalBasePairs"
+      },
+      "value": {
+        "@value": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "@type": "http://www.w3.org/2001/XMLSchema#integer"
+      },
+      "unitCode": {
+        "@id": "http://purl.obolibrary.org/obo/UO_0000244"
+      },
+      "unitText": "base pair"
+    }
+  ]
+}
