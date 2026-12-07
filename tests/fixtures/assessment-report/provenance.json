@@ -16,6 +16,10 @@
     "report-1.1.0-limit-outcome.json": {
       "source": "the same call from FAIR-bioHeaders-Tools-Python branch feat/assess-limit-outcome at commit 9949d162aac5268db172e875648ca0ae20f1f796, with bioheaders._integers.MAX_INTEGER_DIGITS lowered to 650 so that the 701-digit literal is a limit outcome and the fixture stays small",
       "sha256": "599b7e51f7568b6e77713d99e0d59d567840ccbc80ebbf9ba1056535fd4834eb"
+    },
+    "report-1.0.0-invalid-diagnostic.json": {
+      "source": "report-1.0.0.json with only conformance.result set to \"invalid\" and conformance.reason (a free-text reader diagnostic under 1.0.0, data-model \u00a711) set to \"limit-outcome\": a valid 1.0.0 report that must stay valid under 1.1.0 (review of PR #323)",
+      "sha256": "fd825a3510268f28d148b3260c46fd35d06f52f94ff06d670fc5e640efd5d734"
     }
   }
 }

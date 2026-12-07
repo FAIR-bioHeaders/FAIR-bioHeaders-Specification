@@ -7,8 +7,10 @@
   `not_assessed` reason `limit-outcome` for a header that is an R13 limit outcome, which
   is neither valid nor invalid (decision on #296; tools used `input-unreadable` before).
   The change is additive (minor). A report records the earliest contract it satisfies,
-  so `report_version` is `1.1.0` only when a result or the conformance section carries
-  `limit-outcome`; every other report stays `1.0.0` and remains valid for 1.0.0 readers.
+  so `report_version` is `1.1.0` only when a result or the conformance section is
+  `not_assessed` with reason `limit-outcome`; every other report, including one whose free-text
+  invalid-conformance diagnostic reads `limit-outcome`, stays `1.0.0` and remains valid for
+  1.0.0 readers.
   A 1.0.0 reader rejects a limit-outcome report, and its errors include the
   `report_version` mismatch. Header lines of a limit
   outcome carry the evidence concept `fair-bioheaders-limit-outcome`. A frozen 1.0.0

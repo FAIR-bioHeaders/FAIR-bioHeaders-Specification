@@ -327,9 +327,16 @@ an added value is a minor change and a changed rule is a major one.
 | `1.1.0` | Adds the `not_assessed` reason `limit-outcome`. Every 1.0.0 report is unchanged and stays valid |
 
 A writer records the earliest version whose contract the report satisfies: `1.1.0` when a
-result or the `conformance` section carries `limit-outcome`, and `1.0.0` otherwise. The contract enforces this, so the
+result has status `not_assessed` with reason `limit-outcome`, or the `conformance` section has
+result `not_assessed` with reason `limit-outcome`, and `1.0.0` otherwise. Only those structured
+pairs count. The `reason` of an `invalid` conformance result is free text (the JSON path and
+message, or the reader error), so a 1.0.0 diagnostic that happens to read `limit-outcome`, or to
+mention it, does not select `1.1.0`, and such a report stays a valid 1.0.0 report. The contract enforces this, so the
 version is a function of the report's content and the reproducibility rule below still holds.
-A 1.0.0 reader therefore keeps reading every report it could read before. It rejects a report
+A 1.0.0 reader therefore keeps reading every report it could read before. This covers the
+documented 1.0.0 reasons and also arbitrary text in the open `conformance.reason` field: 1.0.0
+accepted any string there, and 1.1.0 still does, except that the exact pair `not_assessed` /
+`limit-outcome` now names the R13 reason and requires `1.1.0`. It rejects a report
 that uses `limit-outcome`, and among its errors is the `report_version` mismatch, so the
 rejection names the newer contract rather than only an unknown reason. A 1.1.0 reader reads both versions. A ReleaseSummary carries no reasons, so its
 `report_version` stays `1.0.0`.

@@ -55,6 +55,7 @@ class AssessmentReportContractTests(unittest.TestCase):
         cls.v100 = load("assessment-report-1.0.0.schema.json")
         cls.old_report = load("report-1.0.0.json")
         cls.limit_report = load("report-1.1.0-limit-outcome.json")
+        cls.diagnostic_report = load("report-1.0.0-invalid-diagnostic.json")
 
     def test_fixture_bytes_match_their_provenance(self):
         for name, entry in PROVENANCE["files"].items():
@@ -127,6 +128,25 @@ class AssessmentReportContractTests(unittest.TestCase):
         self.assertEqual(errors(self.current, report), ["$.report_version"])
         report["report_version"] = "1.1.0"
         self.assertEqual(errors(self.current, report), [])
+
+    def test_free_text_limit_outcome_does_not_select_1_1_0(self):
+        """Review of #323: under 1.0.0 an invalid conformance carries a free-text reader
+        diagnostic. A diagnostic that is, or mentions, "limit-outcome" is not the R13
+        reason, so the report stays a valid 1.0.0 report under both contracts."""
+        report = self.diagnostic_report
+        self.assertEqual(report["report_version"], "1.0.0")
+        self.assertEqual((report["conformance"]["result"], report["conformance"]["reason"]),
+                         ("invalid", NEW_REASON))
+        self.assertEqual(errors(self.v100, report), [])
+        self.assertEqual(errors(self.current, report), [])
+        self.assertIn("$.report_version", errors(self.current, dict(report, report_version="1.1.0")))
+        for text in ("reader error: limit-outcome", "limit-outcome exceeded at x-big", "LIMIT-OUTCOME"):
+            for result in ("invalid", "not_assessed"):
+                with self.subTest(result=result, reason=text):
+                    variant = copy.deepcopy(self.old_report)
+                    variant["conformance"] = dict(variant["conformance"], result=result,
+                                                  reason=text)
+                    self.assertEqual(errors(self.current, variant), [])
 
     def test_limit_outcome_is_not_assessed_only(self):
         report = copy.deepcopy(self.limit_report)

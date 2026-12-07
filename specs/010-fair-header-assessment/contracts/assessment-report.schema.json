@@ -11,7 +11,7 @@
   ],
   "properties": {
     "report_version": {
-      "description": "The earliest report contract the report satisfies: 1.1.0 when a result or the conformance section carries the reason limit-outcome, otherwise 1.0.0 (rule in the allOf below).",
+      "description": "The earliest report contract the report satisfies: 1.1.0 when a result has status not_assessed with reason limit-outcome, or the conformance section has result not_assessed with reason limit-outcome; otherwise 1.0.0 (rule in the allOf below). Free text elsewhere, such as an invalid conformance diagnostic, never selects 1.1.0.",
       "enum": ["1.0.0", "1.1.0"]
     },
     "tool": {
@@ -72,8 +72,8 @@
     {
       "if": {
         "anyOf": [
-          {"required": ["results"], "properties": {"results": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "limit-outcome"}}}}}},
-          {"required": ["conformance"], "properties": {"conformance": {"type": "object", "required": ["reason"], "properties": {"reason": {"const": "limit-outcome"}}}}}
+          {"required": ["results"], "properties": {"results": {"contains": {"type": "object", "required": ["status", "reason"], "properties": {"status": {"const": "not_assessed"}, "reason": {"const": "limit-outcome"}}}}}},
+          {"required": ["conformance"], "properties": {"conformance": {"type": "object", "required": ["result", "reason"], "properties": {"result": {"const": "not_assessed"}, "reason": {"const": "limit-outcome"}}}}}
         ]
       },
       "then": {"properties": {"report_version": {"const": "1.1.0"}}},
