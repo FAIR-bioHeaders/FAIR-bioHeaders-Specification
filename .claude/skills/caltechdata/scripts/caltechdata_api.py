@@ -78,6 +78,9 @@ def main():
                     print(detail.replace(token, "[redacted]") if token else detail, file=sys.stderr)
                 return 1
             shutil.copyfileobj(response, sys.stdout.buffer)
+            if response.length:
+                print("Incomplete HTTP response body", file=sys.stderr)
+                return 1
     except socket.gaierror:
         print(f"Could not resolve {host}", file=sys.stderr)
         return 1

@@ -42,7 +42,7 @@ If the current process did not inherit the token but interactive Zsh exports it,
 use this read-only check.
 
 ```sh
-zsh -ic 'exec python3 "$@"' caltechdata "${CLAUDE_SKILL_DIR}/scripts/caltechdata_api.py" \\
+zsh -ic 'exec python3 "$@"' caltechdata "${CLAUDE_SKILL_DIR}/scripts/caltechdata_api.py" \
   GET '/api/user/records?size=1' --auth >/dev/null
 ```
 

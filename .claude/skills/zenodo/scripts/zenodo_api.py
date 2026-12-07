@@ -71,6 +71,9 @@ def main():
                 print(detail, file=sys.stderr)
             return 1
         shutil.copyfileobj(response, sys.stdout.buffer)
+        if response.length:
+            print("Incomplete HTTP response body", file=sys.stderr)
+            return 1
     return 0
 
 
