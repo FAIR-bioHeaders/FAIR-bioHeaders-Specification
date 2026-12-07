@@ -11,7 +11,7 @@ K-State Libraries submission guide and identify the applicable signed-in
 workflow or library contact.
 
 For FAIR bioHeaders grey literature, check the
-[deposition strategy](../../../docs/DEPOSITION-STRATEGY.md) for routing and use
+[deposition strategy](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/blob/main/docs/DEPOSITION-STRATEGY.md) for routing and use
 published record links for readback and citations.
 
 ## Find and verify records

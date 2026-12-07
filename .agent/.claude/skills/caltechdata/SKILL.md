@@ -11,7 +11,7 @@ writes. Check the project's deposit authority, rights, file consent, and
 intended access before transferring material.
 
 For FAIR bioHeaders work, consult the
-[deposition strategy](../../../docs/DEPOSITION-STRATEGY.md) and the linked
+[deposition strategy](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/blob/main/docs/DEPOSITION-STRATEGY.md) and the linked
 tracker for the current decision and authority before changing external
 repository state.
 
