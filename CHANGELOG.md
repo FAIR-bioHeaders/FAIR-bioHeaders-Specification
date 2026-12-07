@@ -9,6 +9,13 @@
 - New conformance vectors `fasta-extension-huge-integer` (valid),
   `fasta-extension-float-overflow` and
   `fasta-float-overflow-vital-stats` (invalid); no existing vector changes.
+- The schema.org export profile writes an integer outside the finite binary64 range as
+  the canonical form's `xsd:integer` typed literal, as the canonical writer does (J1, R13),
+  so a JSON-LD processor keeps it exactly: docs/JSONLD.md and SCHEMAORG-EXPORT.md X4
+  document it, `scripts/make_jsonld.py` `to_export` implements it, and the new fixture
+  `tests/fixtures/schemaorg-export/statistics-huge-integer` covers it. Every existing
+  export fixture and example is unchanged. fair-bioheaders already writes the same
+  bytes (FAIR-bioHeaders-Tools-Python#42).
 
 ## v0.7.0 — 2026-11-19
 

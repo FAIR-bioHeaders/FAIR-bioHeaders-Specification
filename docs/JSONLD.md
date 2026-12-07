@@ -192,6 +192,14 @@ writes the same record as a schema.org graph with a metadata-record `CreativeWor
 `Observation` per statistic, a `CreateAction` for the assembly software and a `ScholarlyArticle`.
 It does not change this canonical form. An export document cannot be read back as FHR metadata.
 
+The export writes integers as the canonical form does (J1, [FORMAT.md](FORMAT.md) R13): an integer
+outside the finite binary64 range, which a JSON-LD processor cannot convert to a double, is the
+same typed literal `{"@value": "<digits>", "@type": "http://www.w3.org/2001/XMLSchema#integer"}`,
+with the integer's exact decimal digits, and every other integer stays a JSON number. In the export
+such an integer can only be a `vitalStats` statistic, so it is the `value` of its `Observation`
+(X4). The fixture `tests/fixtures/schemaorg-export/statistics-huge-integer` covers it. Because the
+export is never read back, no reader rule applies to it.
+
 ## What converting to RDF loses
 
 The JSON-LD document round-trips exactly as FHR metadata. Converting it to RDF triples does not:

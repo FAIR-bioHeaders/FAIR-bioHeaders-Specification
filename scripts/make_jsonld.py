@@ -1057,7 +1057,9 @@ def to_export(record, export=None, warn=None):
             "observationAbout": _iri(assembly_id), "measuredProperty": _iri(f"fhr:{key}"),
             "value": value, "unitCode": _iri(unit), "unitText": label,
         })
-    return {"@context": copy.deepcopy(EXPORT_CONTEXT), "@graph": graph}
+    # R13 in the export too (JSONLD.md "The schema.org export"): an integer outside the
+    # finite binary64 range is the canonical writer's xsd:integer typed literal.
+    return {"@context": copy.deepcopy(EXPORT_CONTEXT), "@graph": _exact_numbers(graph)}
 
 
 def export_text(record, export=None):

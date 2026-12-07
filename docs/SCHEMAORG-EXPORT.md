@@ -59,6 +59,9 @@ The bracketed ids are stable labels used by the tests.
      - `observationAbout` → the assembly;
      - `measuredProperty` → the FHR term (`fhr:N50`, …);
      - `value`, `unitCode` (Units Ontology) and `unitText`.
+   - `value` is the statistic unchanged. An integer outside the finite binary64 range is written
+     as the canonical form's `xsd:integer` typed literal (J1, [FORMAT.md](FORMAT.md) R13), so a
+     JSON-LD processor keeps it exactly; see [JSONLD.md](JSONLD.md#the-schemaorg-export).
    - Units: base pair (`UO_0000244`) for N50, N90, scaffoldN50, scaffoldN90 and totalBasePairs;
      count unit (`UO_0000189`) for L50, L90, scaffoldL50, scaffoldL90, numberContigs and
      numberScaffolds; percent (`UO_0000187`) for gcContent.
