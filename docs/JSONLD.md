@@ -198,7 +198,8 @@ same typed literal `{"@value": "<digits>", "@type": "http://www.w3.org/2001/XMLS
 with the integer's exact decimal digits, and every other integer stays a JSON number. In the export
 such an integer can only be a `vitalStats` statistic, so it is the `value` of its `Observation`
 (X4). The fixture `tests/fixtures/schemaorg-export/statistics-huge-integer` covers it. Because the
-export is never read back, no reader rule applies to it.
+export is never read back, no reader rule applies to it. The reference writer shares the canonical
+writer's Python decimal-conversion limit (J1); fair-bioheaders has no such limit.
 
 ## What converting to RDF loses
 
