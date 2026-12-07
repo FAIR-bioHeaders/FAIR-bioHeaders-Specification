@@ -1,0 +1,25 @@
+{
+  "note": "Fixtures of tests/test_assessment_report_contract.py: a frozen copy of assessment report contract 1.0.0 and two real reports, one per contract version. Do not edit them; regenerate them as described here and update the digests.",
+  "files": {
+    "assessment-report-1.0.0.schema.json": {
+      "source": "specs/010-fair-header-assessment/contracts/assessment-report.schema.json at tag v0.4.0 (commit 415457ac9c71e1be8777375bc1aacd515b0d1a74, unchanged through v0.8.0); the same bytes ship in fair-bioheaders 0.14.0 as bioheaders/assess/data/assessment-report.schema.json",
+      "sha256": "f94e8eda3a26ff80c81bdd1bff36fa2bb65f37bc24e43849e9143c15ed49ef8d"
+    },
+    "minimal.fhr.fa": {
+      "source": "examples/minimal.fhr.json without its checksum, with vitalStats.totalBasePairs = 10**700 (701 digits), written by `bioheaders combine` with the sequence >ctg ACGT",
+      "sha256": "4c670df96c6dcf0f593e7b0025a3bd46da9d6ab48b6b015431d9b8cc927a2360"
+    },
+    "report-1.0.0.json": {
+      "source": "bioheaders.assess.assess_file('minimal.fhr.fa') from the released fair-bioheaders 0.14.0 (PyPI), written with json.dumps(indent=2, sort_keys=True)",
+      "sha256": "7b0e123df18cea04647de179c0f6b834bbbf0573442a231f01d205d324426650"
+    },
+    "report-1.1.0-limit-outcome.json": {
+      "source": "the same call from FAIR-bioHeaders-Tools-Python branch feat/assess-limit-outcome at commit 9949d162aac5268db172e875648ca0ae20f1f796, with bioheaders._integers.MAX_INTEGER_DIGITS lowered to 650 so that the 701-digit literal is a limit outcome and the fixture stays small",
+      "sha256": "599b7e51f7568b6e77713d99e0d59d567840ccbc80ebbf9ba1056535fd4834eb"
+    },
+    "report-1.0.0-invalid-diagnostic.json": {
+      "source": "report-1.0.0.json with only conformance.result set to \"invalid\" and conformance.reason (a free-text reader diagnostic under 1.0.0, data-model \u00a711) set to \"limit-outcome\": a valid 1.0.0 report that must stay valid under 1.1.0 (review of PR #323)",
+      "sha256": "fd825a3510268f28d148b3260c46fd35d06f52f94ff06d670fc5e640efd5d734"
+    }
+  }
+}

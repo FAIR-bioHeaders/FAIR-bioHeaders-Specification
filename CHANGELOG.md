@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Assessment report contract 1.1.0 (feature 010,
+  `specs/010-fair-header-assessment/contracts/assessment-report.schema.json`): adds the
+  `not_assessed` reason `limit-outcome` for a header that is an R13 limit outcome, which
+  is neither valid nor invalid (decision on #296; tools used `input-unreadable` before).
+  The change is additive (minor). A report records the earliest contract it satisfies,
+  so `report_version` is `1.1.0` only when a result or the conformance section is
+  `not_assessed` with reason `limit-outcome`; every other report, including one whose free-text
+  invalid-conformance diagnostic reads `limit-outcome`, stays `1.0.0` and remains valid for
+  1.0.0 readers.
+  A 1.0.0 reader rejects a limit-outcome report, and its errors include the
+  `report_version` mismatch. Header lines of a limit
+  outcome carry the evidence concept `fair-bioheaders-limit-outcome`. A frozen 1.0.0
+  copy and real reports in `tests/fixtures/assessment-report/` back
+  `tests/test_assessment_report_contract.py`. The toolkit copy changes in a dependent
+  FAIR-bioHeaders-Tools-Python PR.
 - R13: integer literals are exact and never overflow, so a valid record may carry
   one of any length. Only a floating-point value that is not finite, including a
   literal that overflows binary64 (`1.0e+400`), is invalid. An integer-length

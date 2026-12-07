@@ -132,7 +132,8 @@ The status of one indicator is derived in this order. The first step that applie
 5. Indicator.assessability = online, network failure    → not_assessed (online-check-unavailable)
 6. Named check fhr-conformance with conformance not_assessed
                                                         → not_assessed (unsupported-header-type |
-                                                           unsupported-schema-version)
+                                                           unsupported-schema-version |
+                                                           limit-outcome)
 7. Evaluate the conditions over the credited evidence:
      a. evidence with scope upstream-provenance is ignored;
      b. a malformed value satisfies nothing (it adds a finding);
@@ -151,7 +152,19 @@ Allowed reason codes:
 - `not_applicable`: `embedded-metadata`, `repository-level`, `object-in-hand`.
 - `not_assessed`: `online-check-not-requested`, `online-check-unavailable`, `deferred-data-body`,
   `binary-format-out-of-scope`, `archive-not-supported`, `unsupported-header-type`,
-  `unsupported-schema-version`, `input-unreadable`.
+  `unsupported-schema-version`, `input-unreadable`, and from report contract 1.1.0
+  `limit-outcome`.
+
+`limit-outcome` (report contract 1.1.0) is the [FORMAT.md](../../docs/FORMAT.md) R13 limit
+outcome: the header holds an integer literal longer than the assessing tool's documented
+integer-length limit. Such a header is neither valid nor invalid, so the conformance check is
+not run and the indicators that cite it (step 6) are `not_assessed` with this reason. Before
+1.1.0 a tool had no reason for this case and used `input-unreadable`, which also covers files
+that cannot be read at all.
+
+A reader must take the meaning of a result from its `status`. A `not_assessed` result with a
+reason the reader does not know is still not assessed; the reader may show the reason as
+given but must not reinterpret the result.
 
 ## 6. Finding
 
@@ -246,10 +259,12 @@ disagree.
 | `cited_schema_version` | string or null | |
 | `schema_used` | `{canonical_url, bundled_sha256, version}` or null | The canonical URL is the raw-main URL (website#15) |
 | `result` | `valid` \| `invalid` \| `not_assessed` | |
-| `reason` | string or null | Required unless `valid`. For `invalid`: the JSON path and message, or the reader error (duplicate key and similar). For `not_assessed`: `unsupported-header-type` or `unsupported-schema-version` |
+| `reason` | string or null | Required unless `valid`. For `invalid`: the JSON path and message, or the reader error (duplicate key and similar). For `not_assessed`: `unsupported-header-type`, `unsupported-schema-version` or (report contract 1.1.0) `limit-outcome` |
 
 **Rule**: An `invalid` FAIR-bioHeaders header contributes no FAIR evidence. Its lines are listed
-as evidence with the concept `fair-bioheaders-invalid`.
+as evidence with the concept `fair-bioheaders-invalid`. A header that is a limit outcome
+(`limit-outcome`) contributes no FAIR evidence either, because its values were not read; it is
+not invalid, so its lines carry the concept `fair-bioheaders-limit-outcome` instead.
 
 ## 12. OnlineSection and OnlineCheck (FR-011)
 
@@ -301,6 +316,30 @@ items, unknown ids, fewer than 2 example conventions, and unknown core fields.
 - `online`.
 
 It has no score field, and `additionalProperties: false` at the top level enforces that (FR-004).
+
+**Report contract versions.** `report_version` is the version of the report contract that the
+report satisfies, following the SemVer rules of [contracts/data-files.md](contracts/data-files.md):
+an added value is a minor change and a changed rule is a major one.
+
+| `report_version` | Change |
+|---|---|
+| `1.0.0` | The first contract |
+| `1.1.0` | Adds the `not_assessed` reason `limit-outcome`. Every 1.0.0 report is unchanged and stays valid |
+
+A writer records the earliest version whose contract the report satisfies: `1.1.0` when a
+result has status `not_assessed` with reason `limit-outcome`, or the `conformance` section has
+result `not_assessed` with reason `limit-outcome`, and `1.0.0` otherwise. Only those structured
+pairs count. The `reason` of an `invalid` conformance result is free text (the JSON path and
+message, or the reader error), so a 1.0.0 diagnostic that happens to read `limit-outcome`, or to
+mention it, does not select `1.1.0`, and such a report stays a valid 1.0.0 report. The contract enforces this, so the
+version is a function of the report's content and the reproducibility rule below still holds.
+A 1.0.0 reader therefore keeps reading every report it could read before. This covers the
+documented 1.0.0 reasons and also arbitrary text in the open `conformance.reason` field: 1.0.0
+accepted any string there, and 1.1.0 still does, except that the exact pair `not_assessed` /
+`limit-outcome` now names the R13 reason and requires `1.1.0`. It rejects a report
+that uses `limit-outcome`, and among its errors is the `report_version` mismatch, so the
+rejection names the newer contract rather than only an unknown reason. A 1.1.0 reader reads both versions. A ReleaseSummary carries no reasons, so its
+`report_version` stays `1.0.0`.
 
 **ReleaseSummary** (US4) has these fields:
 - `report_version`, `tool`, the data-file versions;

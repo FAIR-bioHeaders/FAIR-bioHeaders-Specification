@@ -1,0 +1,899 @@
+{
+  "attribution": "Indicator identifiers and titles from: FAIR Data Maturity Model Working Group (2020). FAIR Data Maturity Model. Specification and Guidelines. Research Data Alliance. doi:10.15497/rda00050. Licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). File-header interpretations are adaptations by FAIR-bioHeaders and are not endorsed by the RDA.",
+  "circumstantial": null,
+  "conformance": {
+    "cited_schema": "https://w3id.org/fair-bioheaders/fhr/v0.6.0",
+    "cited_schema_version": "2.1",
+    "header_type": "FHR",
+    "reason": "limit-outcome",
+    "result": "invalid",
+    "schema_used": {
+      "bundled_sha256": "694ab5afaf8c3743eacf9e2aacb5551f7cbe37073b6f4afc3ae4a65b47f9d4df",
+      "canonical_url": "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/v0.6.0/fhr.json",
+      "version": "2.1"
+    }
+  },
+  "evidence": [
+    {
+      "concepts": [
+        "header-schema"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e1",
+      "key": "schema",
+      "line": 1,
+      "normalised_key": "schema",
+      "raw": ";~schema: https://w3id.org/fair-bioheaders/fhr/v0.6.0",
+      "scope": "file",
+      "value": "https://w3id.org/fair-bioheaders/fhr/v0.6.0",
+      "value_forms": [
+        "url"
+      ]
+    },
+    {
+      "concepts": [
+        "header-schema-version"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e2",
+      "key": "schemaVersion",
+      "line": 2,
+      "normalised_key": "schema-version",
+      "raw": ";~schemaVersion: '2.1'",
+      "scope": "file",
+      "value": "2.1",
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "subject-name"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e3",
+      "key": "genome",
+      "line": 3,
+      "normalised_key": "genome",
+      "raw": ";~genome: Synthetic human reference example",
+      "scope": "file",
+      "value": "Synthetic human reference example",
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "taxon"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e4",
+      "key": "taxon",
+      "line": 4,
+      "normalised_key": "taxon",
+      "raw": ";~taxon:",
+      "scope": "file",
+      "value": {
+        "name": "Homo sapiens",
+        "uri": "https://identifiers.org/taxonomy:9606"
+      },
+      "value_forms": [
+        "taxonomy-iri"
+      ]
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e5",
+      "key": null,
+      "line": 5,
+      "normalised_key": null,
+      "raw": ";~  name: Homo sapiens",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e6",
+      "key": null,
+      "line": 6,
+      "normalised_key": null,
+      "raw": ";~  uri: https://identifiers.org/taxonomy:9606",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "version"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e7",
+      "key": "version",
+      "line": 7,
+      "normalised_key": "version",
+      "raw": ";~version: 0.0.1",
+      "scope": "file",
+      "value": "0.0.1",
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "creator"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e8",
+      "key": "metadataAuthor",
+      "line": 8,
+      "normalised_key": "metadata-author",
+      "raw": ";~metadataAuthor:",
+      "scope": "file",
+      "value": [
+        {
+          "name": "Adam Wright",
+          "uri": "https://orcid.org/0000-0002-5719-4024"
+        }
+      ],
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e9",
+      "key": null,
+      "line": 9,
+      "normalised_key": null,
+      "raw": ";~- name: Adam Wright",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e10",
+      "key": null,
+      "line": 10,
+      "normalised_key": null,
+      "raw": ";~  uri: https://orcid.org/0000-0002-5719-4024",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "creator"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e11",
+      "key": "assemblyAuthor",
+      "line": 11,
+      "normalised_key": "assembly-author",
+      "raw": ";~assemblyAuthor:",
+      "scope": "file",
+      "value": [
+        {
+          "name": "David Molik",
+          "uri": "https://orcid.org/0000-0003-3192-6538"
+        }
+      ],
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e12",
+      "key": null,
+      "line": 12,
+      "normalised_key": null,
+      "raw": ";~- name: David Molik",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e13",
+      "key": null,
+      "line": 13,
+      "normalised_key": null,
+      "raw": ";~  uri: https://orcid.org/0000-0003-3192-6538",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "date-created"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e14",
+      "key": "dateCreated",
+      "line": 14,
+      "normalised_key": "date-created",
+      "raw": ";~dateCreated: '2022-03-21'",
+      "scope": "file",
+      "value": "2022-03-21",
+      "value_forms": [
+        "iso-date"
+      ]
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e15",
+      "key": "masking",
+      "line": 15,
+      "normalised_key": "masking",
+      "raw": ";~masking: soft-masked",
+      "scope": "file",
+      "value": "soft-masked",
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e16",
+      "key": "vitalStats",
+      "line": 16,
+      "normalised_key": "vital-stats",
+      "raw": ";~vitalStats:",
+      "scope": "file",
+      "value": {
+        "totalBasePairs": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "value_forms": []
+    },
+    {
+      "concepts": [],
+      "convention": "fair-bioheaders",
+      "id": "e17",
+      "key": null,
+      "line": 17,
+      "normalised_key": null,
+      "raw": ";~  totalBasePairs: 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "scope": "file",
+      "value": null,
+      "value_forms": []
+    },
+    {
+      "concepts": [
+        "checksum"
+      ],
+      "convention": "fair-bioheaders",
+      "id": "e18",
+      "key": "checksum",
+      "line": 18,
+      "normalised_key": "checksum",
+      "raw": ";~checksum: fLnUxC9l3fHpCzTV0HK4VX47+1ugxRFUMYeRfjIyGAA=",
+      "scope": "file",
+      "value": "fLnUxC9l3fHpCzTV0HK4VX47+1ugxRFUMYeRfjIyGAA=",
+      "value_forms": [
+        "fhr-checksum"
+      ]
+    },
+    {
+      "concepts": [],
+      "convention": "fasta-defline",
+      "id": "e19",
+      "key": null,
+      "line": 19,
+      "normalised_key": null,
+      "raw": ">ctg",
+      "scope": "first-record",
+      "value": {
+        "id": "ctg"
+      },
+      "value_forms": []
+    }
+  ],
+  "findings": [],
+  "input": {
+    "compression": "none",
+    "format": "fasta",
+    "format_source": "content",
+    "header_lines_read": 19,
+    "header_sha256": "08225e329e4e943910fb781c5a8acc52e2c9c2e2a4e6054cf061df8eefe450ca",
+    "path": "minimal.fhr.fa",
+    "records_sampled": 1,
+    "scope": "assessed",
+    "size": 1245
+  },
+  "links": [],
+  "online_checks": "not_requested",
+  "pair_classification": null,
+  "reference_versions": {
+    "formats": "2026-10-10",
+    "id-schemes": "identifiers.org-2026-10-10",
+    "spdx-licenses": "3.29.0"
+  },
+  "report_version": "1.0.0",
+  "results": [
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-F1-01M",
+      "method": "none",
+      "reason": "embedded-metadata",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-F1-01D",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G1",
+        "line": ";~identifier: [<persistent identifier of this file, e.g. doi:10.5281/zenodo.6762549>]",
+        "text": "State a persistent identifier of this file's own data, in a registered scheme (see guideline G1).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-F1-02M",
+      "method": "none",
+      "reason": "embedded-metadata",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 1,
+      "conditions_total": 5,
+      "evidence": [
+        "e18"
+      ],
+      "findings": [],
+      "indicator": "RDA-F1-02D",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 5,
+      "conditions_total": 6,
+      "evidence": [
+        "e3",
+        "e4",
+        "e7",
+        "e8",
+        "e11",
+        "e14"
+      ],
+      "findings": [],
+      "indicator": "RDA-F2-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "partially_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G1",
+        "line": ";~identifier: [<persistent identifier of this file, e.g. doi:10.5281/zenodo.6762549>]",
+        "text": "State a persistent identifier of this file's own data, in a registered scheme (see guideline G1).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 1,
+      "conditions_total": 3,
+      "evidence": [
+        "e18"
+      ],
+      "findings": [],
+      "indicator": "RDA-F3-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-F4-01M",
+      "method": "none",
+      "reason": "repository-level",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G8",
+        "line": ";~relatedLink: [<URL where this file can be downloaded, e.g. https://ftp.ensembl.org/pub/release-116/>]",
+        "text": "Say where this file can be obtained, as a URL (see guideline G8).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-02M",
+      "method": "none",
+      "reason": "embedded-metadata",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-02D",
+      "method": "none",
+      "reason": "object-in-hand",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-03M",
+      "method": "none",
+      "reason": "embedded-metadata",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-03D",
+      "method": "none",
+      "reason": "online-check-not-requested",
+      "status": "not_assessed",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-04M",
+      "method": "none",
+      "reason": "embedded-metadata",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-04D",
+      "method": "none",
+      "reason": "online-check-not-requested",
+      "status": "not_assessed",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1-05D",
+      "method": "none",
+      "reason": "online-check-not-requested",
+      "status": "not_assessed",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1.1-01M",
+      "method": "none",
+      "reason": "embedded-metadata",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1.1-01D",
+      "method": "none",
+      "reason": "online-check-not-requested",
+      "status": "not_assessed",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A1.2-01D",
+      "method": "none",
+      "reason": "repository-level",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-A2-01M",
+      "method": "none",
+      "reason": "repository-level",
+      "status": "not_applicable",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-I1-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-I1-01D",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-I1-02M",
+      "method": "offline",
+      "reason": null,
+      "status": "partially_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G3",
+        "line": ";~'@context': <URL of a JSON-LD context for the header keys, e.g. https://example.org/context.jsonld>",
+        "text": "Map the header keys to IRIs with a JSON-LD context, so that the metadata is machine-understandable (see guideline G3). The bundled FHR schema has no @context field, so this line makes the header invalid until the schema supports it.",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 3,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-I1-02D",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G4",
+        "line": ";~documentation: <URL of the documentation of the record fields, e.g. https://example.org/fields.html>",
+        "text": "Point to documentation that defines the fields and vocabularies of the records (see guideline G4).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 3,
+      "conditions_total": 3,
+      "evidence": [
+        "e4",
+        "e8",
+        "e11"
+      ],
+      "findings": [],
+      "indicator": "RDA-I2-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-I2-01D",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G4",
+        "line": ";~documentation: <URL of the documentation of the record fields, e.g. https://example.org/fields.html>",
+        "text": "Point to documentation that defines the fields and vocabularies of the records (see guideline G4).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 2,
+      "conditions_total": 4,
+      "evidence": [
+        "e4",
+        "e8",
+        "e11"
+      ],
+      "findings": [],
+      "indicator": "RDA-I3-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-I3-01D",
+      "method": "none",
+      "reason": "deferred-data-body",
+      "status": "not_assessed",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 3,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-I3-02M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G5",
+        "line": ";~derivedFrom: [{headerType: <header type of the parent file, e.g. FHR>, relationship: <relationship to the parent, e.g. annotates>, checksum: <FHR checksum of the parent file, e.g. 3an6Cqo2eomqlt75XIpyWXDtls3GhA8EOpjK97S+ykc=>}]",
+        "text": "Add a derivedFrom entry that names the parent file by checksum and states the relationship (see guideline G5). The bundled FHR schema has no derivedFrom field, so this line makes the header invalid until the schema supports it.",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 0,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-I3-02D",
+      "method": "none",
+      "reason": "deferred-data-body",
+      "status": "not_assessed",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "evidence": [
+        "e8",
+        "e11"
+      ],
+      "findings": [],
+      "indicator": "RDA-I3-03M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-I3-04M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G5",
+        "line": ";~derivedFrom: [{headerType: <header type of the parent file, e.g. FHR>, relationship: <relationship to the parent, e.g. annotates>, checksum: <FHR checksum of the parent file, e.g. 3an6Cqo2eomqlt75XIpyWXDtls3GhA8EOpjK97S+ykc=>}]",
+        "text": "Add a derivedFrom entry that names the parent file by checksum and states the relationship (see guideline G5). The bundled FHR schema has no derivedFrom field, so this line makes the header invalid until the schema supports it.",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 4,
+      "conditions_total": 6,
+      "evidence": [
+        "e4",
+        "e7",
+        "e8",
+        "e11",
+        "e14"
+      ],
+      "findings": [],
+      "indicator": "RDA-R1-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "partially_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G7",
+        "line": ";~reuseConditions: <SPDX licence id, e.g. CC-BY-4.0>",
+        "text": "State the licence of this file as an SPDX identifier (see guideline G7).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 1,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-R1.1-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G7",
+        "line": ";~reuseConditions: <SPDX licence id, e.g. CC-BY-4.0>",
+        "text": "State the licence of this file as an SPDX identifier (see guideline G7).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 3,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-R1.1-02M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G7",
+        "line": ";~reuseConditions: <SPDX licence id, e.g. CC-BY-4.0>",
+        "text": "State the licence of this file as an SPDX identifier (see guideline G7).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-R1.1-03M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G7",
+        "line": ";~reuseConditions: <SPDX licence id, e.g. CC-BY-4.0>",
+        "text": "State the licence of this file as an SPDX identifier (see guideline G7).",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 2,
+      "conditions_total": 3,
+      "evidence": [
+        "e8",
+        "e11",
+        "e14"
+      ],
+      "findings": [],
+      "indicator": "RDA-R1.2-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "partially_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G5",
+        "line": ";~derivedFrom: [{headerType: <header type of the parent file, e.g. FHR>, relationship: <relationship to the parent, e.g. annotates>, checksum: <FHR checksum of the parent file, e.g. 3an6Cqo2eomqlt75XIpyWXDtls3GhA8EOpjK97S+ykc=>}]",
+        "text": "Add a derivedFrom entry that names the parent file by checksum and states the relationship (see guideline G5). The bundled FHR schema has no derivedFrom field, so this line makes the header invalid until the schema supports it.",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "evidence": [],
+      "findings": [],
+      "indicator": "RDA-R1.2-02M",
+      "method": "offline",
+      "reason": null,
+      "status": "not_evidenced",
+      "suggestion": {
+        "convention": "fair-bioheaders",
+        "guideline_item": "G5",
+        "line": ";~derivedFrom: [{headerType: <header type of the parent file, e.g. FHR>, relationship: <relationship to the parent, e.g. annotates>, checksum: <FHR checksum of the parent file, e.g. 3an6Cqo2eomqlt75XIpyWXDtls3GhA8EOpjK97S+ykc=>}]",
+        "text": "Record the parent file with a derivedFrom entry and its relationship; the relationship vocabulary is still provisional (FHR-Specification#54) (see guideline G5). The bundled FHR schema has no derivedFrom field, so this line makes the header invalid until the schema supports it.",
+        "value_source": "placeholder"
+      }
+    },
+    {
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-R1.3-01M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-R1.3-01D",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 3,
+      "conditions_total": 3,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-R1.3-02M",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    },
+    {
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "evidence": [
+        "e1"
+      ],
+      "findings": [],
+      "indicator": "RDA-R1.3-02D",
+      "method": "offline",
+      "reason": null,
+      "status": "evidenced",
+      "suggestion": null
+    }
+  ],
+  "rubric_version": "1.1.1",
+  "synonyms_version": "1.0.0",
+  "tool": {
+    "name": "bioheaders assess",
+    "version": "0.14.0"
+  }
+}
