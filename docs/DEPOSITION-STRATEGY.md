@@ -87,6 +87,13 @@ historical titles, version DOIs and licenses.
 - Historical USDA public-domain material, third-party permissions and notices are
   preserved. Do not normalize historical notices to a new license.
 
+## Claude Code skills
+
+In this checkout, use [`/zenodo`](../.claude/skills/zenodo/SKILL.md) for archive
+lookup and authorised deposit workflows, [`/caltechdata`](../.claude/skills/caltechdata/SKILL.md)
+for dataset record and draft workflows, and [`/k-rex`](../.claude/skills/k-rex/SKILL.md)
+for public repository queries and file discovery.
+
 ## What this document does not do
 
 - It does not authorize deposits, DOI reservation/registration, publication,
