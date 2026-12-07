@@ -59,21 +59,20 @@ rules that make the inventories comparable.
    upstream notices and publisher restrictions remain governed by their original
    terms unless a maintainer explicitly changes them.
 
-## Historical toolkit and Python/Rust split
+## Toolkit releases and concept DOIs
 
-Before creating new Zenodo concepts, reconcile the historical toolkit lineage with
-[#296](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/296)
-and [#299](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/299):
+| Release source | Zenodo concept |
+| --- | --- |
+| FAIR-bioHeaders-Tools, including the historical FHR File Converter and the Rust core (`core-v*` tags) | [FAIR bioHeader Tools · 10.5281/zenodo.6762547](https://doi.org/10.5281/zenodo.6762547) |
+| FAIR-bioHeaders-Tools-Python | [Python toolkit · 10.5281/zenodo.24576019](https://doi.org/10.5281/zenodo.24576019) |
 
-- The historical concept DOI `10.5281/zenodo.6762547` ("FHR File Converter") is
-  preserved as the legacy toolkit lineage.
-- Tools-Python has its own split-aware concept and lineage once it has released
-  content; do not mint a DOI before content and release evidence exist.
-- Rust core uses a separate concept where #299 authorizes it.
-- Legacy automatic deposit behavior must be verified as disconnected before a Rust
-  GitHub Release is published.
-- A merged commit or development wheel is not a release and does not create a
-  Zenodo record.
+Keep the Tools GitHub release integration connected to the existing toolkit
+concept. When citing an individual release, match the full tag and commit to
+the published version DOI. The historical toolkit and the Rust core can use
+the same numeric version. Before backfilling an earlier release, check both
+published records and pending deposits for that exact source. Preserve
+historical titles, version DOIs and licenses.
+[Maintainer decision in #299](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/299#issuecomment-7486537943).
 
 ## Licensing and rights
 
