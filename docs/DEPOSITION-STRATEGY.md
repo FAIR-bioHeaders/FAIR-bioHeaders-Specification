@@ -89,9 +89,9 @@ historical titles, version DOIs and licenses.
 
 ## Claude Code skills
 
-In this checkout, use [`/zenodo`](../.claude/skills/zenodo/SKILL.md) for archive
-lookup and authorised deposit workflows, [`/caltechdata`](../.claude/skills/caltechdata/SKILL.md)
-for dataset record and draft workflows, and [`/k-rex`](../.claude/skills/k-rex/SKILL.md)
+In this checkout, use [`/zenodo`](../.agent/.claude/skills/zenodo/SKILL.md) for archive
+lookup and authorised deposit workflows, [`/caltechdata`](../.agent/.claude/skills/caltechdata/SKILL.md)
+for dataset record and draft workflows, and [`/k-rex`](../.agent/.claude/skills/k-rex/SKILL.md)
 for public repository queries and file discovery.
 
 ## What this document does not do

@@ -1,5 +1,11 @@
 # Agent instructions
 
+## Repository agent skills
+
+- Claude Code discovers [project skill links](.claude/skills/) at the repository root. Edit the [skill sources](.agent/.claude/skills/) when updating a skill.
+- Start OpenCode at the repository root. [`opencode.json`](opencode.json) loads the [OpenCode skill entries](.agent/.opencode/skills/), which point to the shared instructions.
+- Use `k-rex` for K-State Research Exchange, `caltechdata` for CaltechDATA, `invenio-rdm` for another InvenioRDM instance, and `zenodo` for Zenodo. Repository guidance and maintainer decisions govern deposit and publication authority.
+
 ## Repository identity and ownership
 
 Determine the repository from its Git remote before applying this shared file.
