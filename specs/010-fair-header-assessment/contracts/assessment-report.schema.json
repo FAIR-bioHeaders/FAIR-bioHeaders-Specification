@@ -11,7 +11,7 @@
   ],
   "properties": {
     "report_version": {
-      "description": "The earliest report contract the report satisfies: 1.1.0 when a result carries the reason limit-outcome, otherwise 1.0.0 (rule in the allOf below).",
+      "description": "The earliest report contract the report satisfies: 1.1.0 when a result or the conformance section carries the reason limit-outcome, otherwise 1.0.0 (rule in the allOf below).",
       "enum": ["1.0.0", "1.1.0"]
     },
     "tool": {
@@ -71,8 +71,10 @@
     },
     {
       "if": {
-        "required": ["results"],
-        "properties": {"results": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "limit-outcome"}}}}}
+        "anyOf": [
+          {"required": ["results"], "properties": {"results": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "limit-outcome"}}}}}},
+          {"required": ["conformance"], "properties": {"conformance": {"type": "object", "required": ["reason"], "properties": {"reason": {"const": "limit-outcome"}}}}}
+        ]
       },
       "then": {"properties": {"report_version": {"const": "1.1.0"}}},
       "else": {"properties": {"report_version": {"const": "1.0.0"}}}

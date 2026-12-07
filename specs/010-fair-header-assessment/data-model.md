@@ -327,11 +327,11 @@ an added value is a minor change and a changed rule is a major one.
 | `1.1.0` | Adds the `not_assessed` reason `limit-outcome`. Every 1.0.0 report is unchanged and stays valid |
 
 A writer records the earliest version whose contract the report satisfies: `1.1.0` when a
-result carries `limit-outcome`, and `1.0.0` otherwise. The contract enforces this, so the
+result or the `conformance` section carries `limit-outcome`, and `1.0.0` otherwise. The contract enforces this, so the
 version is a function of the report's content and the reproducibility rule below still holds.
-A 1.0.0 reader therefore keeps reading every report it could read before, and rejects a
-report that uses `limit-outcome` at its `report_version`, with a version error instead of an
-unknown reason. A 1.1.0 reader reads both versions. A ReleaseSummary carries no reasons, so its
+A 1.0.0 reader therefore keeps reading every report it could read before. It rejects a report
+that uses `limit-outcome`, and among its errors is the `report_version` mismatch, so the
+rejection names the newer contract rather than only an unknown reason. A 1.1.0 reader reads both versions. A ReleaseSummary carries no reasons, so its
 `report_version` stays `1.0.0`.
 
 **ReleaseSummary** (US4) has these fields:

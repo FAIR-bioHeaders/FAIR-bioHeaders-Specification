@@ -73,6 +73,7 @@ class AssessmentReportContractTests(unittest.TestCase):
         self.assertEqual(reverted["properties"]["report_version"]["enum"], ["1.0.0", "1.1.0"])
         reverted["properties"]["report_version"] = {"const": "1.0.0"}
         version_rule = reverted["allOf"].pop()
+        self.assertEqual(len(version_rule["if"]["anyOf"]), 2)
         self.assertEqual(version_rule["then"], {"properties": {"report_version": {"const": "1.1.0"}}})
         self.assertEqual(version_rule["else"], {"properties": {"report_version": {"const": "1.0.0"}}})
         reasons = not_assessed_reasons(reverted)
@@ -117,6 +118,15 @@ class AssessmentReportContractTests(unittest.TestCase):
         self.assertEqual(errors(self.current, relabelled), ["$.report_version"])
         relabelled = dict(self.old_report, report_version="1.2.0")
         self.assertIn("$.report_version", errors(self.current, relabelled))
+
+    def test_a_conformance_limit_outcome_alone_requires_1_1_0(self):
+        report = copy.deepcopy(self.old_report)
+        report["conformance"] = dict(report["conformance"], result="not_assessed",
+                                     reason=NEW_REASON, header_type=None, cited_schema=None,
+                                     cited_schema_version=None, schema_used=None)
+        self.assertEqual(errors(self.current, report), ["$.report_version"])
+        report["report_version"] = "1.1.0"
+        self.assertEqual(errors(self.current, report), [])
 
     def test_limit_outcome_is_not_assessed_only(self):
         report = copy.deepcopy(self.limit_report)
