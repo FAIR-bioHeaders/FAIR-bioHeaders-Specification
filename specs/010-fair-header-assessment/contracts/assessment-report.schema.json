@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Tools/main/bioheaders/assess/data/assessment-report.schema.json",
   "title": "FAIR-bioHeaders header assessment report",
-  "description": "Machine-readable report of `bioheaders assess` for one file (specs/010-fair-header-assessment). A checklist with evidence: there is deliberately no score field (FR-004). Design source: FHR-Specification specs/010-fair-header-assessment/contracts/; the toolkit ships a byte-identical copy at the $id path.",
+  "description": "Machine-readable report of `bioheaders assess` for one file (specs/010-fair-header-assessment). A checklist with evidence: there is deliberately no score field (FR-004). Design source: FHR-Specification specs/010-fair-header-assessment/contracts/; the toolkit ships a byte-identical copy at the $id path. Report contract 1.1.0 adds the not_assessed reason limit-outcome (FORMAT.md R13); a report records the earliest report_version whose contract it satisfies, so a report without limit-outcome stays 1.0.0 and remains valid for 1.0.0 readers.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,10 @@
     "attribution", "online_checks", "input", "evidence", "results", "findings"
   ],
   "properties": {
-    "report_version": {"const": "1.0.0"},
+    "report_version": {
+      "description": "The earliest report contract the report satisfies: 1.1.0 when a result carries the reason limit-outcome, otherwise 1.0.0 (rule in the allOf below).",
+      "enum": ["1.0.0", "1.1.0"]
+    },
     "tool": {
       "type": "object",
       "additionalProperties": false,
@@ -65,6 +68,14 @@
       "if": {"properties": {"online_checks": {"const": "ran"}}},
       "then": {"required": ["online"]},
       "else": {"not": {"required": ["online"]}}
+    },
+    {
+      "if": {
+        "required": ["results"],
+        "properties": {"results": {"contains": {"required": ["reason"], "properties": {"reason": {"const": "limit-outcome"}}}}}
+      },
+      "then": {"properties": {"report_version": {"const": "1.1.0"}}},
+      "else": {"properties": {"report_version": {"const": "1.0.0"}}}
     }
   ],
   "$defs": {
@@ -175,7 +186,7 @@
                 "enum": [
                   "online-check-not-requested", "online-check-unavailable", "deferred-data-body",
                   "binary-format-out-of-scope", "archive-not-supported", "unsupported-header-type",
-                  "unsupported-schema-version", "input-unreadable"
+                  "unsupported-schema-version", "input-unreadable", "limit-outcome"
                 ]
               }
             }

@@ -141,7 +141,10 @@ crediting inherited identity, and scanning bodies now.
    - `archive-not-supported` (for example the FlyBase `.gff.gz` that is a tar archive);
    - `unsupported-header-type` (a FAIR-bioHeaders type with no published schema yet: FHT, FHP,
      FHGFF3);
-   - `input-unreadable`.
+   - `input-unreadable`;
+   - `limit-outcome` (added in report contract 1.1.0: the header holds an integer literal past
+     the tool's documented length limit, a FORMAT.md R13 limit outcome that is neither valid
+     nor invalid; see [data-model.md](data-model.md) §5 and §14).
 
 Each result carries:
 - the evidence lines (line number, convention, raw key, value);
@@ -311,7 +314,9 @@ test.
 
 The validator honours the version the file cites (spec#44 decision of 2026-10-09). If the file
 cites a version the toolkit does not bundle, the result is `not_assessed` with reason
-`unsupported-schema-version`. There is no silent fallback, and the schema URL in the header is
+`unsupported-schema-version`. A header that is an R13 limit outcome (FORMAT.md) is neither
+valid nor invalid: the result is `not_assessed` with reason `limit-outcome` (report contract
+1.1.0). There is no silent fallback, and the schema URL in the header is
 never fetched, not even with `--online`.
 
 FHT, FHP and FHGFF3 have no published JSON schema yet. For them conformance is `not_assessed`
