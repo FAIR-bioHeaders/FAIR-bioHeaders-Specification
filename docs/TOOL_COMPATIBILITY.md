@@ -12,9 +12,9 @@ described in their own sections below, and every FASTA reader tested is listed o
 ## Summary counts
 
 Counted from the [inventory table](#inventory-of-fasta-readers-all-rounds), one row per tool or
-library; upstream status as of 2026-11-30, updated for bowtie2, ClipKIT and salmon on
-2026-12-09. `python scripts/tool_survey/inventory_counts.py --check`
-recomputes these numbers from the table and fails if they differ.
+library; upstream status as of 2026-11-30, updated for bowtie2, ClipKIT and salmon on 2026-12-09.
+`python scripts/tool_survey/inventory_counts.py --check` recomputes these numbers from the table
+and fails if they differ.
 
 | Count | Tools |
 | --- | --- |
@@ -36,8 +36,8 @@ The 24 accepted changes are at different stages. For 11 of the tools the fix is 
 release of the tool or of the library it uses (pyfaidx 0.9.1 for pyfaidx and Liftoff, htsjdk 6.0.0
 for Picard, `@gmod/indexedfasta` 5.0.14 for JBrowse 2, DIAMOND 2.2.9, AUGUSTUS 3.6.0,
 TransDecoder 7.0.0, BRAKER4 v0.7.0-beta, Trinity 2.16.4, dRep 4.0.4 and ClipKIT 2.16.3). For 12 it
-is merged or committed but not released, and InterProScan 6 has a fix promised for its next release. Picard and
-GATK do not yet ship htsjdk 6.0.0. Six tools fail only because htslib faidx cannot build an index
+is merged or committed but not released, and InterProScan 6 has a fix promised for its next
+release. Picard and GATK do not yet ship htsjdk 6.0.0. Six tools fail only because htslib faidx cannot build an index
 for the file (samtools, bedtools getfasta, pysam, PASA, YaHS and wfmash); for samtools region
 reads, PASA, YaHS and wfmash a prebuilt `.fai` that skips the header works.
 
@@ -867,7 +867,7 @@ pages on 2026-11-30.
 | bowtie2 | 2.5.5 | [2026-10-08](#fasta) | fails | **Accepted**: merged 2026-12-01 ([BenLangmead/bowtie2#534](https://github.com/BenLangmead/bowtie2/pull/534)); not released yet (latest release 2.5.5, 2026-02-17, checked 2026-12-09) | Also stops Trinity's RSEM route in the FHT survey |
 | HISAT2 | 2.2.3 | [2026-10-08](#fasta) | fails | **Open** ([DaehwanKimLab/hisat2#476](https://github.com/DaehwanKimLab/hisat2/pull/476)) | |
 | STAR | 2.7.11b | [2026-10-08](#fasta) | fails | **Open** ([alexdobin/STAR#2709](https://github.com/alexdobin/STAR/issues/2709)) | |
-| salmon | 2.8.0 | [2026-10-08](#fasta) | fails | **Declined** 2026-12-08 ([COMBINE-lab/salmon#1380](https://github.com/COMBINE-lab/salmon/pull/1380) closed; the parser library declined too, [onecodex/needletail#122](https://github.com/onecodex/needletail/pull/122)) | 2.12.0 also fails; salmon 1.10.3 (the C++ line) works (FHT survey). From salmon 2.13.0 (2026-12-09) a leading `;` block is refused with a clear error that suggests `grep -v '^;'`, and a `;` line after a record is an error that names the record (2.8.0 turned it into sequence without a message), so headed FASTA still has to be stripped first ([COMBINE-lab/salmon#1394](https://github.com/COMBINE-lab/salmon/pull/1394)) |
+| salmon | 2.8.0 | [2026-10-08](#fasta) | fails | **Declined** 2026-12-08 ([COMBINE-lab/salmon#1380](https://github.com/COMBINE-lab/salmon/pull/1380) closed; the parser library declined too, [onecodex/needletail#122](https://github.com/onecodex/needletail/pull/122)) | 2.12.0 also fails; salmon 1.10.3 (the C++ line) works (FHT survey). From salmon 2.13.0 (2026-12-09) a leading `;` block is refused with a clear error that suggests `grep -v '^;'`, and a `;` line after a record is an error that names the record (salmon before 2.13.0 turned it into sequence without a message), so headed FASTA still has to be stripped first ([COMBINE-lab/salmon#1394](https://github.com/COMBINE-lab/salmon/pull/1394)) |
 | kallisto | 0.52.0 | [2026-10-08](#fasta) | works unchanged | — | Also identical in the FHT survey |
 | BLAST+ `makeblastdb` | 2.17.0+ | [2026-10-08](#fasta) | works unchanged | — | Skips `;` lines anywhere |
 | Picard | 3.5.0 | [2026-10-08](#fasta) | fails | **Accepted** via htsjdk: released in htsjdk 6.0.0 ([samtools/htsjdk#1922](https://github.com/samtools/htsjdk/pull/1922)) | No Picard or GATK release uses htsjdk 6.0.0 yet (Picard 3.5.0, GATK 4.7.0.0). Retested 2026-11-27 |
@@ -1005,7 +1005,7 @@ double-quoted YAML (`\x40`, `\x3E`), which reads back as the same metadata; the 
 ### FASTA tools: changes proposed upstream
 
 Status as of 2026-11-30 (refreshed against upstream issues, PRs, tags, releases and registries on
-2026-11-30), with the bowtie2 and salmon rows, the ClipKIT row and the rows added at the end of the table
+2026-11-30), with the bowtie2, salmon and ClipKIT rows and the rows added at the end of the table
 checked on 2026-12-09; FAIR-bioHeaders-Specification#121 is the live tracker.
 
 Each proposal asks for the same narrow rule: skip lines starting with `;` **before the first `>`**,
