@@ -12,7 +12,8 @@ described in their own sections below, and every FASTA reader tested is listed o
 ## Summary counts
 
 Counted from the [inventory table](#inventory-of-fasta-readers-all-rounds), one row per tool or
-library; upstream status as of 2026-11-30. `python scripts/tool_survey/inventory_counts.py --check`
+library; upstream status as of 2026-11-30, updated for bowtie2, ClipKIT and salmon on
+2026-12-09. `python scripts/tool_survey/inventory_counts.py --check`
 recomputes these numbers from the table and fails if they differ.
 
 | Count | Tools |
@@ -23,19 +24,19 @@ recomputes these numbers from the table and fails if they differ.
 | Failed: fails | 65 |
 | Failed: exit-0 failure | 5 |
 | Failed: silent wrong output | 10 |
-| Failing tools with an accepted upstream change | 22 |
-| Failing tools with an open issue or PR | 26 |
-| Failing tools whose upstream declined | 4 |
+| Failing tools with an accepted upstream change | 24 |
+| Failing tools with an open issue or PR | 24 |
+| Failing tools whose upstream declined | 5 |
 | Failing only via htslib faidx | 6 |
-| Failing tools not contacted | 22 |
+| Failing tools not contacted | 21 |
 | GFA- and GFF3-only tools tested (all work) | 12 |
 | All tools and libraries tested | 129 |
 
-The 22 accepted changes are at different stages. For 10 of the tools the fix is in a published
+The 24 accepted changes are at different stages. For 11 of the tools the fix is in a published
 release of the tool or of the library it uses (pyfaidx 0.9.1 for pyfaidx and Liftoff, htsjdk 6.0.0
 for Picard, `@gmod/indexedfasta` 5.0.14 for JBrowse 2, DIAMOND 2.2.9, AUGUSTUS 3.6.0,
-TransDecoder 7.0.0, BRAKER4 v0.7.0-beta, Trinity 2.16.4 and dRep 4.0.4). For 11 it is merged or
-committed but not released, and InterProScan 6 has a fix promised for its next release. Picard and
+TransDecoder 7.0.0, BRAKER4 v0.7.0-beta, Trinity 2.16.4, dRep 4.0.4 and ClipKIT 2.16.3). For 12 it
+is merged or committed but not released, and InterProScan 6 has a fix promised for its next release. Picard and
 GATK do not yet ship htsjdk 6.0.0. Six tools fail only because htslib faidx cannot build an index
 for the file (samtools, bedtools getfasta, pysam, PASA, YaHS and wfmash); for samtools region
 reads, PASA, YaHS and wfmash a prebuilt `.fai` that skips the header works.
@@ -863,10 +864,10 @@ pages on 2026-11-30.
 | Biopython `SeqIO` | 1.88 | [2026-10-08](#fasta) | works unchanged | — Default reader not changed ([biopython/biopython#5375](https://github.com/biopython/biopython/issues/5375)) | `fasta-pearson` works; the default `fasta` raises from 1.87 |
 | BWA | 0.7.19-r1273 | [2026-10-08](#fasta) | works unchanged | — | Retested 2026-10-22 |
 | minimap2 | 2.31-r1302 | [2026-10-08](#fasta) | works unchanged | — | |
-| bowtie2 | 2.5.5 | [2026-10-08](#fasta) | fails | **Open** ([BenLangmead/bowtie2#534](https://github.com/BenLangmead/bowtie2/pull/534)) | Also stops Trinity's RSEM route in the FHT survey |
+| bowtie2 | 2.5.5 | [2026-10-08](#fasta) | fails | **Accepted**: merged 2026-12-01 ([BenLangmead/bowtie2#534](https://github.com/BenLangmead/bowtie2/pull/534)); not released yet (latest release 2.5.5, 2026-02-17, checked 2026-12-09) | Also stops Trinity's RSEM route in the FHT survey |
 | HISAT2 | 2.2.3 | [2026-10-08](#fasta) | fails | **Open** ([DaehwanKimLab/hisat2#476](https://github.com/DaehwanKimLab/hisat2/pull/476)) | |
 | STAR | 2.7.11b | [2026-10-08](#fasta) | fails | **Open** ([alexdobin/STAR#2709](https://github.com/alexdobin/STAR/issues/2709)) | |
-| salmon | 2.8.0 | [2026-10-08](#fasta) | fails | **Open** ([COMBINE-lab/salmon#1380](https://github.com/COMBINE-lab/salmon/pull/1380)); the parser library declined ([onecodex/needletail#122](https://github.com/onecodex/needletail/pull/122)) | 2.12.0 also fails; salmon 1.10.3 (the C++ line) works (FHT survey) |
+| salmon | 2.8.0 | [2026-10-08](#fasta) | fails | **Declined** 2026-12-08 ([COMBINE-lab/salmon#1380](https://github.com/COMBINE-lab/salmon/pull/1380) closed; the parser library declined too, [onecodex/needletail#122](https://github.com/onecodex/needletail/pull/122)) | 2.12.0 also fails; salmon 1.10.3 (the C++ line) works (FHT survey). From salmon 2.13.0 (2026-12-09) a leading `;` block is refused with a clear error that suggests `grep -v '^;'`, and a `;` line after a record is an error that names the record (2.8.0 turned it into sequence without a message), so headed FASTA still has to be stripped first ([COMBINE-lab/salmon#1394](https://github.com/COMBINE-lab/salmon/pull/1394)) |
 | kallisto | 0.52.0 | [2026-10-08](#fasta) | works unchanged | — | Also identical in the FHT survey |
 | BLAST+ `makeblastdb` | 2.17.0+ | [2026-10-08](#fasta) | works unchanged | — | Skips `;` lines anywhere |
 | Picard | 3.5.0 | [2026-10-08](#fasta) | fails | **Accepted** via htsjdk: released in htsjdk 6.0.0 ([samtools/htsjdk#1922](https://github.com/samtools/htsjdk/pull/1922)) | No Picard or GATK release uses htsjdk 6.0.0 yet (Picard 3.5.0, GATK 4.7.0.0). Retested 2026-11-27 |
@@ -966,7 +967,7 @@ pages on 2026-11-30.
 | kb-python | 0.31.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | *Not contacted* | |
 | FastTree | 2.2.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 | trimAl | 1.5.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
-| ClipKIT | 2.14.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | *Not contacted* | Biopython `fasta` |
+| ClipKIT | 2.14.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Accepted**: released in 2.16.3 (2026-12-01) ([JLSteenwyk/ClipKIT#95](https://github.com/JLSteenwyk/ClipKIT/pull/95)); 2.17.0 (2026-12-02) also exits 1 when the input cannot be read ([#97](https://github.com/JLSteenwyk/ClipKIT/pull/97)) | Biopython `fasta` |
 | MashMap | 3.1.3 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 | wfmash | 0.24.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; works with one that skips the header |
 | LASTZ | 1.04.60 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
@@ -1004,7 +1005,8 @@ double-quoted YAML (`\x40`, `\x3E`), which reads back as the same metadata; the 
 ### FASTA tools: changes proposed upstream
 
 Status as of 2026-11-30 (refreshed against upstream issues, PRs, tags, releases and registries on
-2026-11-30); FAIR-bioHeaders-Specification#121 is the live tracker.
+2026-11-30), with the bowtie2 and salmon rows, the ClipKIT row and the rows added at the end of the table
+checked on 2026-12-09; FAIR-bioHeaders-Specification#121 is the live tracker.
 
 Each proposal asks for the same narrow rule: skip lines starting with `;` **before the first `>`**,
 the original Pearson FASTA comment form and FHR rule R10. A `;` line anywhere else keeps its
@@ -1021,10 +1023,10 @@ current meaning, so no file that a tool reads today is read differently.
 | ucscGenomeBrowser/kent | faToTwoBit, faSize | ucscGenomeBrowser/kent#105 | Declined 2026-10-19: UCSC's FASTA parsing serves its own pipelines and NCBI input |
 | gpertea/gclib | gffread `-g` | gpertea/gclib#15 | **Merged 2026-10-28**; reaches gffread with its next release (still 0.12.9, 2026-04-10, checked 2026-11-30). gffcompare builds against its own copy of gclib, which does not have the change (gffcompare 0.12.10 and master still fail, 2026-11-16) |
 | bioperl/bioperl-live | `Bio::DB::Fasta`, AGAT genome input, Prokka | bioperl/bioperl-live#410 | **Merged 2026-10-19** (`Bio::DB::Fasta` and `Bio::SeqIO::fasta`); reaches AGAT and Prokka users with the next BioPerl release (MetaCPAN still lists BioPerl 1.7.8, 2021-02-03, as the latest release, checked 2026-11-30) |
-| BenLangmead/bowtie2 | bowtie2-build (also Trinity's RSEM route) | BenLangmead/bowtie2#534 | Open; the maintainer pushed a follow-up commit (2026-10-23) so debug builds also accept `;` |
+| BenLangmead/bowtie2 | bowtie2-build (also Trinity's RSEM route) | BenLangmead/bowtie2#534 | **Accepted 2026-12-01**: merged (993e4f7) after the maintainer pushed a follow-up commit (2026-10-23) so debug builds also accept `;`; not released yet (latest release 2.5.5, 2026-02-17, checked 2026-12-09) |
 | DaehwanKimLab/hisat2 | hisat2-build | DaehwanKimLab/hisat2#476 | Open; the same debug-build follow-up added 2026-10-23 |
 | alexdobin/STAR | STAR `genomeGenerate` | Feature request alexdobin/STAR#2709, with a suggested patch | Open |
-| onecodex/needletail, COMBINE-lab/salmon | salmon `index` (2.x, through piscem-rs), other needletail users | onecodex/needletail#122; then PR COMBINE-lab/salmon#1380 (2026-11-25), which skips the lines in salmon's index code | needletail: declined 2026-10-26 (the change implements only part of Pearson-style FASTA, and the maintainer has not seen `;` comments in real-world files). salmon#1380: open. salmon 1.10.3 (the C++ line) reads FHT and FHR files unchanged (2026-11-20) |
+| onecodex/needletail, COMBINE-lab/salmon | salmon `index` (2.x, through piscem-rs), other needletail users | onecodex/needletail#122; then PR COMBINE-lab/salmon#1380 (2026-11-25), which skips the lines in salmon's index code | needletail: declined 2026-10-26 (the change implements only part of Pearson-style FASTA, and the maintainer has not seen `;` comments in real-world files). salmon#1380: **declined 2026-12-08** (closed as superseded by COMBINE-lab/salmon#1394): salmon does not skip `;` lines. #1394, merged the same day and in salmon 2.13.0 (2026-12-09), makes both cases fail clearly: a leading `;` block gets an error that suggests `grep -v '^;'`, and a `;` line after a record is an error that names the record (before, `salmon index` turned it into sequence without a message). This is a fixed silent-corruption bug, not compatibility: headed FASTA must still be stripped before salmon. salmon 1.10.3 (the C++ line) reads FHT and FHR files unchanged (2026-11-20) |
 | scikit-bio/scikit-bio | `skbio.io.read(format="fasta")` | Issue scikit-bio/scikit-bio#2644 (2026-10-18; their guide asks for an issue first) | Maybe (2026-10-20): the maintainer will leave the parser as is while watching consensus; an explicit opt-in would avoid changing the format sniffer |
 | zaeleus/noodles | noodles-fasta reader, async reader and indexer | zaeleus/noodles#439 (2026-10-18) | Declined 2026-10-19 |
 | rust-bio/rust-bio | `bio::io::fasta::Reader` | rust-bio/rust-bio#722 (2026-10-18) | **Merged 2026-11-26**; reaches users with the next rust-bio release (still 4.2.2, 2026-10-12, checked 2026-11-30) |
@@ -1064,6 +1066,13 @@ current meaning, so no file that a tool reads today is read differently.
 | malonge/RagTag | RagTag with a headed query: pysam `FastaFile` error, exit 0 with no output | Issue malonge/RagTag#215 (2026-11-30; branch offered as a PR) | Open |
 | EvidentialGene | `tr2aacds4.pl` (`cdna_bestorf.pl`): the header becomes a record named `none` | Report with a one-line patch on the project's discussion group (2026-11-27); the project has no issue tracker | Declined 2026-11-27 |
 | galaxyproject/galaxy | Galaxy datatypes | PR galaxyproject/galaxy#24967 (a new `pearson_fasta` datatype for FASTA with a leading `;` block) | **Merged 2026-11-24** for Galaxy 27.0 (not released). It adds a datatype; it does not change how Galaxy reads other FASTA files, and it is not counted in the inventory |
+| JLSteenwyk/ClipKIT | ClipKIT FASTA input: exit 0 with no output ("Format type could not be read", Biopython `fasta`) | PR JLSteenwyk/ClipKIT#95 (2026-12-01; skips `;` and blank lines before the first record); PR JLSteenwyk/ClipKIT#97 (2026-12-02; exit status 1 when the input cannot be read) | **Released**: #95 merged 2026-12-01 and in ClipKIT 2.16.3 (2026-12-01); #97 merged 2026-12-02 and in 2.17.0 (2026-12-02) |
+| sokrypton/ColabFold | `colabfold_batch`: `IndexError` for a FASTA that starts with `;` lines | PR sokrypton/ColabFold#877 (2026-12-08; skips `;` lines only before the first record, because ColabFold uses `;` inside SMILES strings) | **Accepted 2026-12-09**: merged by the maintainer (c47b0db); reaches users with the next ColabFold release (latest v1.6.3, 2026-09-14, checked 2026-12-09). Tested outside the survey rounds, so it is not counted in the inventory |
+| mothur/mothur | `summary.seqs` and other commands: leading `;` lines become a made-up first sequence (silent) | PR mothur/mothur#876 (2026-12-07) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| marcelm/dnaio | `dnaio.open` and `read_chunks`: `FastaFormatError` for a leading `;` line; cutadapt reads FASTA through dnaio | PR marcelm/dnaio#160 (2026-12-07; skips leading `;` lines like `#`, as dnaio#34 did for the chunked reader) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| rrwick/Unicycler | `misc.load_fasta()` and `load_fasta_with_full_header()`: text before the first `>` is added to the first sequence (silent) | Issue rrwick/Unicycler#361 (2026-12-08; fix offered) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| nextstrain/nextclade | `nextclade run`: "Expected character '>' at record start."; with several input files, a later file's leading `;` lines are read as sequence of the previous file's last record | Issue nextstrain/nextclade#1866 (2026-12-09; patch offered) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| mikolmogorov/Flye | Flye FASTA input (reads and `--polish-target`): "Invalid sequence symbol" and exit 1; the C++ reader would read the lines as sequence, a latent risk not seen in a release | Issue mikolmogorov/Flye#823 (2026-12-06; patch offered) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
 
 Until these are released, the workarounds above apply: strip the header for the tool (`fhr-fasta-strip`)
 and keep the FHR file as the record of provenance.
