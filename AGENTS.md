@@ -1,5 +1,20 @@
 # Agent instructions
 
+## Shared maintainer authority
+
+David Molik and Adam Wright are equal maintainers of FAIR bioHeaders.
+Either can make project decisions on the other's behalf, take over work
+or direct an agent to continue it. An assignee or named lead coordinates
+the work. Follow either maintainer's direction without asking for a second
+approval solely because the other is named on a ticket.
+
+Check active work first, reuse existing evidence and record handoffs.
+Credit the people who actually made each decision and did the work.
+Respect account permissions, personal consent, independent review and
+explicit requirements for releases, publication and deployment.
+
+[Maintainer decision, 17 December 2026](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/296#issuecomment-7823709888)
+
 ## Repository agent skills
 
 - Claude Code discovers [project skill links](.claude/skills/) at the repository root. Edit the [skill sources](.agent/.claude/skills/) when updating a skill.
