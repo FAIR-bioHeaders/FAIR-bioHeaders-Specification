@@ -40,6 +40,15 @@ GitHub URL of `fhp.json` on `main` or at a release tag, under either repository 
 with v0.5.0), quoted
 in YAML.
 
+FHP `'2.0'` is prepared on main for release v1.0.0 and not yet tagged
+([#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)). It cites
+`https://w3id.org/fair-bioheaders/fhp/v1.0.0` and requires, in addition: non-blank
+required strings and names, at least one named `metadataAuthor`, a `taxon.uri` in an NCBI Taxonomy
+or ITIS form, an ORCID iD only for a `Personal` and a ROR identifier only for an `Organizational`
+author, links with an accepted scheme (R14) and canonical checksums (R4); a raw `>` or `@` on a header line is an error ([FORMAT.md](FORMAT.md) R11). A file that
+states an earlier version keeps its outcome (rules V2, V3 and V8). The full list and the
+migration steps are in [SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md).
+
 The following fields are optional. Leave a field out when you do not know its value; tools never
 infer these values from the sequences.
 
