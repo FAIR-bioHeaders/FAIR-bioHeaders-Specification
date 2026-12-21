@@ -21,9 +21,11 @@
   (any raw `>` or `@` byte, YAML block indicators and comments included) and stays a warning for
   earlier or unreadable versions and a recommendation for `;` comments; SCHEMA-VERSIONS states how a format rule is keyed to the stated version.
   R14 and R15 name the new majors.
-- New selection rule V8: a raw-main citation, or for FHR any other value (V5), that states an
-  earlier major is checked against the last release of that major (v0.8.0), with a deprecation
-  warning, so existing raw-main files keep their outcome when raw-main moves to the new majors.
+- New selection rule V8: a raw-main citation, or for FHR any other string `schema` value (V5),
+  that states an earlier major is checked against the last release of that major (v0.8.0), held
+  to its stated minor, with a deprecation warning that names the stated version and that release
+  (for example `read as FHGFF3 1.0 (v0.8.0)`), so existing raw-main files keep their outcome when
+  raw-main moves to the new majors. The V6 example warning names the current FHR version.
 - 147 new conformance vectors (470 in all) for the new constraints, R11, R14 and V8; no existing
   vector changes. The pinned toolkit 0.12.0 does not register v1.0.0, which
   `conformance/toolkit-pin.json` lists under `unsupportedReleases`: the converter must report

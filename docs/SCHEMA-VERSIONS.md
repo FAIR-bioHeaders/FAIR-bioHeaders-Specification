@@ -383,7 +383,8 @@ same; existing files cite the old form, and it keeps serving the same files.
   unchanged. The record is **deprecated, not invalid**: readers should warn and name the two
   fixes in [Migrating](#migrating-files-that-cite-raw-main-with-schemaversion-1), for example
   `FHR: warning: schemaVersion 1 via the raw-main schema URL is read as FHR 1 (v0.3.1); cite
-  https://w3id.org/fair-bioheaders/fhr/v0.3.1 or move to schemaVersion "2.1"`. V6 applies only
+  https://w3id.org/fair-bioheaders/fhr/v0.3.1 or move to schemaVersion "3.0"`, where the version
+  named is the current schemaVersion of the reader's FHR schema (`"3.0"` in v1.0.0). V6 applies only
   to FHR: FHP and FHGFF3 were first released in v0.4.0 with `schemaVersion` `"1.0"`, so they have
   no earlier raw-main contract. For microdata without `data-fhr-type`, `schemaVersion` text that
   reads as the JSON number 1 counts as the number 1 (rule M3 then converts it with the v0.3.1
@@ -403,7 +404,9 @@ same; existing files cite the old form, and it keeps serving the same files.
   draft, not a released schema`.
 
 - [V8] **Earlier-major compatibility.** A record whose `schema` is the raw-main `<file>` URL (V1,
-  under either repository name), or for FHR any value V5 reads as FHR, and whose `schemaVersion`
+  under either repository name), or for FHR any string `schema` value V5 reads as FHR (a missing
+  or non-string `schema` is invalid under every major, so V8 has nothing to add), and whose
+  `schemaVersion`
   is a string `"M.N"` with M lower than the major of the reader's current schema of that type, is
   checked against that type's schema in the **highest-numbered release whose version of the type
   is M.K with K ≥ N** (releases marked `preRelease` are skipped), and the result is that schema's
@@ -413,13 +416,16 @@ same; existing files cite the old form, and it keeps serving the same files.
   is not covered: V1 or V5 applies unchanged, and the current schema rejects it. Nor are the FHR
   strings `"1.0"` and `"1"`: FHR 1 states the number 1 (V6), no release carries the string, and
   the current schema rejects them. V8 never applies to a versioned URL (V2, V3), to the number 1
-  (V6) or to a draft (V7). The record is **deprecated, not invalid**: readers should warn and name
-  the two fixes in [Migrating](#migrating-to-fhr-30-fhp-20-and-fhgff3-20), for example `FHR:
-  warning: schemaVersion "2.1" via the raw-main schema URL is read as FHR 2.1 (v0.8.0); cite
-  https://w3id.org/fair-bioheaders/fhr/v0.8.0 or move to schemaVersion "3.0"`, and for a V5 value
-  `FHR: warning: schemaVersion "2.1" with schema https://example.org/my-profile.json is read as
-  FHR 2.1 (v0.8.0); cite https://w3id.org/fair-bioheaders/fhr/v0.8.0 or move to schemaVersion
-  "3.0"`.
+  (V6) or to a draft (V7). The record is held to its stated minor: the schema of release M.K
+  accepts every `"M.0"` to `"M.K"`, and the record is read as the version it states, not as M.K.
+  The record is **deprecated, not invalid**: readers should warn, name the record's stated
+  version together with the release whose contract it is read against, and name the two fixes in
+  [Migrating](#migrating-to-fhr-30-fhp-20-and-fhgff3-20), for example `FHGFF3: warning:
+  schemaVersion "1.0" via the raw-main schema URL is read as FHGFF3 1.0 (v0.8.0); cite
+  https://w3id.org/fair-bioheaders/fhgff3/v0.8.0 or move to schemaVersion "2.0"`, and for a V5
+  value `FHR: warning: schemaVersion "2.1" with schema 'https://example.org/my-profile.json' is
+  read as FHR 2.1 (v0.8.0); cite https://w3id.org/fair-bioheaders/fhr/v0.8.0 or move to
+  schemaVersion "3.0"`.
 
 V6 exists because FHR 1 (releases up to v0.3.1) told writers to cite the raw-main URL with
 `schemaVersion: 1`, and FHR 1 writers commonly wrote `1.0`. When raw-main moved to FHR 2.0 in
