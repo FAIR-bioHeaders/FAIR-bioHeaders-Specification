@@ -6,20 +6,20 @@
 ;~  uri: https://identifiers.org/taxonomy:9606
 ;~version: '1.0.0'
 ;~metadataAuthor:
-;~- name: Josiah Carberry
+;~- name: Josiah Carberry (ORCID example iD)
 ;~  nameType: Personal
 ;~  uri: https://orcid.org/0000-0002-1825-0097
 ;~- name: Synthetic organization (placeholder)
 ;~  nameType: Organizational
-;~  uri: https://ror.org/000000000
+;~  uri: https://ror.org/000000098
 ;~- name: Synthetic author without nameType (placeholder)
-;~  uri: https://ror.org/000000000
+;~  uri: https://ror.org/000000098
 ;~assemblyAuthor:
 ;~- name: Synthetic assembly author (placeholder)
 ;~dateCreated: '2026-12-20'
 ;~masking: not-masked
 ;~documentation: 'Synthetic FHR 3.0 conformance vector; not a real assembly.'
-;~checksum: fPHycct0oeyNlPTcdQq1qr0ONV7rdReQ/4b2Z5MJgio=
+;~checksum: wxxFd0wVTzm1pwnK/jIA5w2uqrhkniz1ciOOSStynas=
 >Contig1 synthetic sequence
 ACGTACGTAC
 GGTTAACCAT

@@ -8,13 +8,13 @@
 ;~version: '1.0.0'
 ;~metadataAuthor:
 ;~- name: Synthetic metadata author (placeholder)
-;~dateCreated: '2026-10-11'
+;~dateCreated: '2026-12-20'
 ;~derivedFrom:
 ;~- headerType: FHR
 ;~  checksum: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 ;~  relationship: translatedFrom
 ;~documentation: 'Synthetic FHP 2.0 conformance vector.'
-;~checksum: iNQjflHcYtgpQtRIwW79jaU+hCz3KhPoA/XUKsjwkdU=
+;~checksum: wXzLw75WTuNiomXG/+HzGg+79NGv1VF8Rvzxdn8f1PE=
 >prot1 synthetic protein with a terminal stop
 MKTAYIAKQRQISFVKSHFSRQ*
 >prot2 synthetic protein with rare and ambiguous residues

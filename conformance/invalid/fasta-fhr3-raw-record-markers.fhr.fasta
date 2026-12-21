@@ -11,8 +11,8 @@
 ;~- name: Synthetic assembly author (placeholder)
 ;~dateCreated: '2026-12-20'
 ;~masking: not-masked
-;~documentation: contact someone@example.org; contigs > 1000 bp
-;~checksum: EWLN4GAkVU4JPiWOUiHhfMcn33G9U7Vbnpi7YRbUtHo=
+;~documentation: 'contact someone@example.org; contigs > 1000 bp'
+;~checksum: He6MxAi+664VyP2Ld71PfFFqQcxXOa6jf+XNT+Cp1yg=
 >Contig1 synthetic sequence
 ACGTACGTAC
 GGTTAACCAT

@@ -8,13 +8,13 @@
 ;~version: '1.0.0'
 ;~metadataAuthor:
 ;~- name: Synthetic metadata author (placeholder)
-;~dateCreated: '2026-10-11'
+;~dateCreated: '2026-12-20'
 ;~derivedFrom:
 ;~- headerType: FHR
 ;~  checksum: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 ;~  relationship: translatedFrom
 ;~documentation: "contact someone\x40example.org; contigs \x3E 1000 bp"
-;~checksum: YtEi2MtALHWzXIMN8K+9EPgu3G0XCbb/QWOn3c2h0EQ=
+;~checksum: i3b0w0DdMGVjfMJXYKxMTuDsS0AVNqzW6awbof1G8+k=
 >prot1 synthetic protein with a terminal stop
 MKTAYIAKQRQISFVKSHFSRQ*
 >prot2 synthetic protein with rare and ambiguous residues

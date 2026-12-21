@@ -2460,14 +2460,25 @@ FHR_NEXT_SCHEMA = f"{W3ID}fhr/{NEXT_RELEASE}"
 FHP_NEXT_SCHEMA = f"{W3ID}fhp/{NEXT_RELEASE}"
 FHGFF3_NEXT_SCHEMA = f"{W3ID}fhgff3/{NEXT_RELEASE}"
 CANONICAL_PARENT = "A" * 43 + "="  # Canonical placeholder for a parent's checksum (R4).
-ROR_PLACEHOLDER = "https://ror.org/000000000"  # Matches the ROR form; names no organization.
-# The accepted taxon.uri forms for Homo sapiens (docs/SCHEMA-CHANGES-v1.0.md).
+# A ROR identifier whose check digits are right (ISO/IEC 7064 MOD 97-10 over the
+# Crockford base32 value of "0000000"); it names no organization. Identifier checks in
+# the schemas are syntactic only: they check neither check digits nor that the id exists.
+ROR_PLACEHOLDER = "https://ror.org/000000098"
+OTHER_FHR_SCHEMA = "https://example.org/schemas/my-fhr-profile.json"
+# The accepted taxon.uri forms for Homo sapiens (docs/SCHEMA-CHANGES-v1.0.md); ITIS
+# TSN 180092 is Homo sapiens.
 TAXON_FORMS = {
     "identifiers-org": "https://identifiers.org/taxonomy:9606",
     "obo-purl": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+    "obo-purl-https": "https://purl.obolibrary.org/obo/NCBITaxon_9606",
+    "ncbi-datasets": "https://www.ncbi.nlm.nih.gov/datasets/taxonomy/9606/",
     "ncbi-browser": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=9606",
     "itis": "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=180092",
 }
+ORCID_AUTHOR = {"name": "Josiah Carberry (ORCID example iD)", "nameType": "Personal",
+          "uri": ORCID_EXAMPLE}
+ROR_AUTHOR = {"name": "Synthetic organization (placeholder)", "nameType": "Organizational",
+                "uri": ROR_PLACEHOLDER}
 FHR_NEXT_RECORD = {
     "schema": FHR_NEXT_SCHEMA,
     "schemaVersion": "3.0",
@@ -2480,6 +2491,38 @@ FHR_NEXT_RECORD = {
     "masking": MASKING,
     "documentation": "Synthetic FHR 3.0 conformance vector; not a real assembly.",
 }
+FHP_NEXT_RECORD = {
+    "schema": FHP_NEXT_SCHEMA,
+    "schemaVersion": "2.0",
+    "proteome": PROTEOME,
+    "sourceType": "predicted",
+    "taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["identifiers-org"]},
+    "version": VERSION,
+    "metadataAuthor": [{"name": "Synthetic metadata author (placeholder)"}],
+    "dateCreated": "2026-12-20",
+    "derivedFrom": [{"headerType": "FHR", "checksum": CANONICAL_PARENT,
+                     "relationship": "translatedFrom"}],
+    "documentation": "Synthetic FHP 2.0 conformance vector.",
+}
+FHGFF3_NEXT_RECORD = {
+    "schema": FHGFF3_NEXT_SCHEMA,
+    "schemaVersion": "2.0",
+    "annotation": ANNOTATION,
+    "taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["identifiers-org"]},
+    "version": VERSION,
+    "metadataAuthor": [{"name": "Synthetic metadata author (placeholder)"}],
+    "dateCreated": "2026-12-20",
+    "derivedFrom": [{"headerType": "FHR", "checksum": CANONICAL_PARENT,
+                     "relationship": "annotates"}],
+    "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+}
+NEXT_BASE = {"fasta": FHR_NEXT_RECORD, "gfa": FHR_NEXT_RECORD, "fhp-fasta": FHP_NEXT_RECORD,
+             "fhgff3": FHGFF3_NEXT_RECORD}
+NEXT_EXPECTED_KEYS = {"fasta": ("genome", "version", "masking"),
+                      "gfa": ("genome", "version", "masking"),
+                      "fhp-fasta": ("proteome", "version", "sourceType"),
+                      "fhgff3": ("annotation", "version")}
+ESCAPED_MARKERS = 'documentation: "contact someone\\x40example.org; contigs \\x3E 1000 bp"'
 
 
 def next_record(base, drop=(), **changes):
@@ -2496,264 +2539,422 @@ def flow_empty_lists(record):
             for line in yaml_lines(record)]
 
 
-def fhr_next_lines(record, kind="fasta", documentation=None):
-    """FHR header lines for ``record``; ``documentation`` replaces that line verbatim."""
+def next_lines(kind, record, override=None, before=(), after=()):
+    """Header lines for ``record`` in a ``kind`` file. ``override`` maps a top-level key
+    to the YAML line written for it (an escaped scalar); ``before``/``after`` are other
+    lines before the first and after the last header line."""
     lines = flow_empty_lists(record)
-    if documentation is not None:
-        lines = [documentation if line.startswith("documentation:") else line
-                 for line in lines]
-    return header(kind, lines + [None]) + body(kind)
+    for key, text in (override or {}).items():
+        lines = [text if line.startswith(f"{key}:") else line for line in lines]
+    head = header(kind, lines + [None])
+    if kind == "fhgff3":
+        return ([Line(GFF3_VERSION)] + [Line(text) for text in before] + head
+                + [Line(text) for text in after] + [Line(text) for text in GFF3_FEATURES])
+    return [Line(text) for text in before] + head + [Line(text) for text in after] + body(kind)
 
 
-def fhr_next_valid(name, record, rules, description, kind="fasta", documentation=None,
-                   expected=None):
-    data, value = assemble(fhr_next_lines(record, kind, documentation))
+def next_valid(name, kind, record, rules, description, expected=None, **options):
+    data, value = assemble(next_lines(kind, record, **options))
     valid(name, kind, data, value, rules, description)
-    VALID[-1]["expected_metadata"] = expected or EXPECTED_METADATA
+    VALID[-1]["expected_metadata"] = {key: record[key] for key in NEXT_EXPECTED_KEYS[kind]}
+    VALID[-1]["expected_metadata"].update(expected or {})
 
 
-def fhr_next_invalid(name, record, rule, reason, kind="fasta", documentation=None):
-    data, _ = assemble(fhr_next_lines(record, kind, documentation))
-    invalid(name, kind, data, rule, reason)
+def next_invalid(name, kind, record, rule, reason, **options):
+    data, value = assemble(next_lines(kind, record, **options))
+    metadata = dict(record, checksum=value) if kind in ("fhp-fasta", "fhgff3") else None
+    invalid(name, kind, data, rule, reason, metadata=metadata)
 
 
 def build_next_major():
-    """FHR 3.0, FHP 2.0 and FHGFF3 2.0: one valid and one invalid case per new constraint."""
-    base = FHR_NEXT_RECORD
-    raw_markers = f"documentation: {RECORD_MARKER_TEXT}"
-    escaped_markers = 'documentation: "contact someone\\x40example.org; contigs \\x3E 1000 bp"'
-    # FHR 3.0 in FASTA and GFA.
-    for kind in ("fasta", "gfa"):
-        fhr_next_valid(f"{kind}-fhr3-minimal", base, ["V3"],
-                       "An FHR 3.0 record citing v1.0.0: non-blank required values, named "
-                       "authors and an identifiers.org taxon.uri.", kind=kind)
-        fhr_next_invalid(f"{kind}-fhr3-empty-metadata-author",
-                         next_record(base, metadataAuthor=[]), "V3",
-                         "FHR 3.0 (v1.0.0) requires at least one metadataAuthor.", kind=kind)
-    fhr_next_valid("gfa-fhr3-raw-record-markers", base, ["R11"],
-                   "A raw '@' and '>' in an FHR 3.0 GFA header: R11 applies to FASTA header "
-                   "lines only, so the file is valid.", kind="gfa", documentation=raw_markers,
-                   expected=dict(EXPECTED_METADATA, documentation=RECORD_MARKER_TEXT))
-    fhr_next_valid("fasta-fhr3-escaped-record-markers", base, ["R11"],
-                   "An FHR 3.0 value with '@' and '>' written as \\x40 and \\x3E; it reads back "
-                   "with the real characters.", documentation=escaped_markers,
-                   expected=dict(EXPECTED_METADATA, documentation=RECORD_MARKER_TEXT))
-    fhr_next_invalid("fasta-fhr3-raw-record-markers", base, "R11",
-                     "A raw '@' and '>' on an FHR 3.0 FASTA header line: from FHR 3.0 R11 is an "
-                     "error, not a warning (the same value is valid in fasta-raw-record-markers, "
-                     "which states 2.0).", documentation=raw_markers)
+    """FHR 3.0, FHP 2.0 and FHGFF3 2.0: a valid and an invalid case per new constraint."""
+    import make_jsonld
+
+    fhr, fhp, gff = FHR_NEXT_RECORD, FHP_NEXT_RECORD, FHGFF3_NEXT_RECORD
+    raw_main = {"fhr": f"{RAW}main/fhr.json", "fhp": f"{RAW}main/fhp.json",
+                "fhgff3": f"{RAW}main/fhgff3.json"}
+    raw_markers = {"documentation": f"documentation: '{RECORD_MARKER_TEXT}'"}
+    markers = {"documentation": RECORD_MARKER_TEXT}
+    schema_rule = {"fasta": "V3", "gfa": "V3", "fhp-fasta": "P1", "fhgff3": "G2"}
+    what = {"fasta": "FHR 3.0", "gfa": "FHR 3.0", "fhp-fasta": "FHP 2.0", "fhgff3": "FHGFF3 2.0"}
+
+    def rejected(name, kind, changes, reason, rule=None, drop=(), **options):
+        rule = rule or schema_rule[kind]
+        record = next_record(NEXT_BASE[kind], drop=drop, **changes)
+        next_invalid(name, kind, record, rule,
+                     f"{reason} The v1.0.0 {what[kind].split()[0]} schema the record cites "
+                     "rejects it.", **options)
+
+    # Minimal records and the taxon forms.
+    for kind, prefix in (("fasta", "fasta-fhr3"), ("gfa", "gfa-fhr3"),
+                         ("fhp-fasta", "fhp-fasta-fhp2"), ("fhgff3", "fhgff3-fhgff3v2")):
+        rules = {"fasta": ["V3"], "gfa": ["V3"], "fhp-fasta": ["P1", "V3"],
+                 "fhgff3": ["G2", "V3"]}[kind]
+        next_valid(f"{prefix}-minimal", kind, NEXT_BASE[kind], rules,
+                   f"An {what[kind]} record citing v1.0.0: non-blank required values, a named "
+                   "author, an identifiers.org taxon.uri and canonical checksums.")
     for form, uri in TAXON_FORMS.items():
-        if form == "identifiers-org":
-            continue
-        fhr_next_valid(f"fasta-fhr3-taxon-{form}",
-                       next_record(base, taxon={"name": "Homo sapiens", "uri": uri}), ["V3"],
+        if form != "identifiers-org":
+            next_valid(f"fasta-fhr3-taxon-{form}", "fasta",
+                       next_record(fhr, taxon={"name": "Homo sapiens", "uri": uri}), ["V3"],
                        f"taxon.uri in the accepted {form} form.")
-    fhr_next_valid("fasta-fhr3-taxon-uri-only",
-                   next_record(base, taxon={"uri": TAXON_FORMS["obo-purl"]}), ["V3"],
-                   "taxon with a uri and no name: name stays optional.")
-    fhr_next_valid("fasta-fhr3-author-identifiers", next_record(base, metadataAuthor=[
-        {"name": "Josiah Carberry", "nameType": "Personal", "uri": ORCID_EXAMPLE},
-        {"name": "Synthetic organization (placeholder)", "nameType": "Organizational",
-         "uri": ROR_PLACEHOLDER},
+    next_valid("fasta-fhr3-taxon-uri-only", "fasta",
+               next_record(fhr, taxon={"uri": TAXON_FORMS["obo-purl"]}), ["V3"],
+               "taxon with a uri and no name: name stays optional.")
+    next_valid("gfa-fhr3-taxon-itis", "gfa",
+               next_record(fhr, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["itis"]}),
+               ["V3"], "An FHR 3.0 GFA header with an ITIS taxon.uri.")
+    next_valid("fhp-fasta-fhp2-taxon-itis", "fhp-fasta",
+               next_record(fhp, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["itis"]}),
+               ["P1"], "An FHP 2.0 taxon.uri in the ITIS form.")
+    next_valid("fhp-fasta-fhp2-taxon-obo-purl-https", "fhp-fasta",
+               next_record(fhp, taxon={"name": "Homo sapiens",
+                                       "uri": TAXON_FORMS["obo-purl-https"]}),
+               ["P1"], "An FHP 2.0 taxon.uri as the https OBO PURL.")
+    species = b"##species https://identifiers.org/taxonomy:9606"
+    next_valid("fhgff3-fhgff3v2-taxon-obo-purl", "fhgff3",
+               next_record(gff, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["obo-purl"]}),
+               ["G2"], "taxon.uri as the OBO PURL with a ##species directive for the same "
+               "NCBI taxid.", after=[species])
+    next_valid("fhgff3-fhgff3v2-taxon-itis", "fhgff3",
+               next_record(gff, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["itis"]}),
+               ["G2"], "An ITIS taxon.uri with an NCBI ##species directive: the directive "
+               "comparison is skipped for ITIS, so the file is valid.", after=[species])
+    next_valid("fhgff3-fhgff3v2-taxon-ncbi-datasets", "fhgff3",
+               next_record(gff, taxon={"name": "Homo sapiens",
+                                       "uri": TAXON_FORMS["ncbi-datasets"]}),
+               ["G2"], "taxon.uri as the NCBI Datasets taxonomy page, with its trailing slash.")
+    # Author identifiers, matched to nameType; ORCID's documented example iD and a ROR
+    # identifier with correct check digits.
+    next_valid("fasta-fhr3-author-identifiers", "fasta", next_record(fhr, metadataAuthor=[
+        ORCID_AUTHOR, ROR_AUTHOR,
         {"name": "Synthetic author without nameType (placeholder)", "uri": ROR_PLACEHOLDER}]),
-                   ["V3"], "A Personal author with an ORCID iD, an Organizational author with "
-                   "a ROR identifier, and an author without nameType, who may carry either.")
-    fhr_next_valid("fasta-fhr3-link-schemes", next_record(base, relatedLink=[
+               ["V3"], "A Personal author with an ORCID iD, an Organizational author with a ROR "
+               "identifier, and an author without nameType, who may carry either.")
+    next_valid("fhp-fasta-fhp2-author-identifiers", "fhp-fasta",
+               next_record(fhp, metadataAuthor=[ORCID_AUTHOR, ROR_AUTHOR]), ["P1"],
+               "FHP 2.0 authors with an ORCID iD (Personal) and a ROR identifier "
+               "(Organizational).")
+    # Links (R14): printable ASCII, an accepted scheme and a host.
+    next_valid("fasta-fhr3-link-schemes", "fasta", next_record(fhr, relatedLink=[
         "https://example.org/synthetic", "HTTP://example.org/upper-case-scheme",
         "ftp://ftp.example.org/synthetic", "doi:10.0000/synthetic",
-        "urn:example:synthetic", "info:example/synthetic"]), ["R14"],
-                   "Every accepted link scheme, scheme letters in any case.")
-    fhr_next_valid("fasta-fhr3-extension-field",
-                   next_record(base, **{"x-example-count": 3}), ["R15"],
-                   "An extension field in a record that states 3.0, the first minor of FHR 3.")
-    cases = [
-        ("blank-genome", dict(genome="   "), "genome is only spaces: required strings are "
-         "non-blank."),
-        ("blank-version", dict(version="\u3000"), "version is one ideographic space, which "
-         "is whitespace in Python and ECMA-262."),
-        ("empty-assembly-author", dict(assemblyAuthor=[]), "assemblyAuthor is an empty list."),
-        ("author-without-name", dict(assemblyAuthor=[{"nameType": "Personal"}]),
-         "An assembly author without a name."),
-        ("blank-author-name", dict(metadataAuthor=[{"name": " "}]),
-         "A metadata author whose name is a space."),
-        ("taxon-without-uri", dict(taxon={"name": "Homo sapiens"}),
-         "taxon has no uri; FHR 3.0 requires one."),
-        ("taxon-blank-name", dict(taxon={"name": " ", "uri": TAXON_FORMS["identifiers-org"]}),
-         "taxon.name is present but blank."),
-        ("taxon-uri-other-form",
-         dict(taxon={"name": "Homo sapiens", "uri": "https://www.ncbi.nlm.nih.gov/taxonomy/9606"}),
-         "An NCBI Taxonomy URL that is not one of the accepted forms."),
-        ("taxon-uri-https-obo",
-         dict(taxon={"name": "Homo sapiens",
-                     "uri": "https://purl.obolibrary.org/obo/NCBITaxon_9606"}),
-         "The OBO PURL is accepted in its canonical http form only."),
-        ("taxon-uri-leading-zero",
-         dict(taxon={"name": "Homo sapiens", "uri": "https://identifiers.org/taxonomy:09606"}),
-         "A taxon number with a leading zero."),
-        ("orcid-organizational", dict(metadataAuthor=[
-            {"name": "Synthetic organization (placeholder)", "nameType": "Organizational",
-             "uri": ORCID_EXAMPLE}]), "An Organizational author with an ORCID iD."),
-        ("ror-personal", dict(metadataAuthor=[
-            {"name": "Josiah Carberry", "nameType": "Personal", "uri": ROR_PLACEHOLDER}]),
-         "A Personal author with a ROR identifier."),
-        ("author-uri-other", dict(metadataAuthor=[
-            {"name": "Synthetic metadata author (placeholder)",
-             "uri": "https://example.org/people/synthetic"}]),
-         "An author uri that is neither an ORCID iD nor a ROR identifier."),
-    ]
-    for name, changes, reason in cases:
-        fhr_next_invalid(f"fasta-fhr3-{name}", next_record(base, **changes), "V3",
-                         f"{reason} The v1.0.0 schema the record cites rejects it.")
-    fhr_next_invalid("fasta-fhr3-link-javascript",
-                     next_record(base, relatedLink=[OTHER_SCHEME_LINK]), "R14",
-                     "A javascript: relatedLink: from FHR 3.0 the link-scheme pattern makes it "
-                     "invalid (the same value is valid with a warning in "
-                     "fasta-link-scheme-warning, which states 2.0).")
-    fhr_next_invalid("fasta-fhr3-link-empty-authority",
-                     next_record(base, relatedLink=["https:///synthetic"]), "R14",
-                     "An https link with an empty authority: a URI, but from FHR 3.0 an "
-                     "http, https or ftp link names a host.")
-    fhr_next_invalid("fasta-fhr3-version-2-1", next_record(base, schemaVersion="2.1"), "V3",
-                     "The v1.0.0 FHR schema accepts only schemaVersion '3.0'; V8 never applies "
-                     "to a versioned URL.")
-    fhr_next_invalid("fasta-fhr3-schema-other-value",
-                     next_record(base, schema="https://example.org/schemas/my-fhr-profile.json"),
-                     "V5", "Any other schema value is FHR; FHR 3.0 constrains schema to a "
-                     "FAIR-bioHeaders FHR URL, so a record that states 3.0 with it is invalid.")
+        "urn:example:synthetic", "info:example/synthetic",
+        "https://xn--x-9ia.example/caf%C3%A9", "http://[2001:db8::1]:8080/"]), ["R14"],
+               "Every accepted link scheme, scheme letters in any case, a punycode host with "
+               "a percent-encoded path (the ASCII form of http://éx.example/café) and an IPv6 "
+               "literal with a port.")
+    next_valid("fasta-fhr3-link-fields", "fasta", next_record(
+        fhr, accessionID={"name": "SYNTHETIC_ASSEMBLY.1", "url": "https://example.org/accession"},
+        assemblyProtocol="https://example.org/protocol",
+        assemblySoftware=[{"name": "synthetic-assembler", "uri": "https://example.org/software",
+                           "commandLineOption": ["-t", "2"]}]), ["R14"],
+               "accessionID.url, assemblyProtocol and an assemblySoftware uri with accepted "
+               "links.")
+    next_valid("fhp-fasta-fhp2-database-source", "fhp-fasta", next_record(
+        fhp, drop=["derivedFrom"], sourceType="database",
+        source=[{"name": "Synthetic protein database (placeholder)",
+                 "url": "https://example.org/synthetic-db"}],
+        predictionSoftware=[{"name": "Synthetic predictor (placeholder)",
+                             "uri": "https://example.org/predictor"}]), ["P1", "R14"],
+               "A database source and a prediction software with non-blank names and https "
+               "links.")
+    # Non-blank values (FHT 1.0 class), list items and the legacy software string.
+    next_valid("fasta-fhr3-non-blank-items", "fasta", next_record(
+        fhr, genomeSynonym=["synthetic genome"], instrument=["synthetic sequencer"],
+        identifier=["doi:10.0000/synthetic"], assemblySoftware="synthetic-assembler 1.0"),
+               ["V3"], "Non-blank genomeSynonym, instrument and identifier items and a "
+               "non-blank legacy assemblySoftware string.")
+    next_valid("fasta-fhr3-zero-width-space", "fasta",
+               next_record(fhr, genomeSynonym=["\u200b"]), ["V3"],
+               "A genomeSynonym item that is one zero-width space (U+200B): not whitespace in "
+               "Python or ECMA-262, so it is non-blank. Native implementations must use the "
+               "same class, not their own trim (docs/SCHEMA-CHANGES-v1.0.md).",
+               override={"genomeSynonym": 'genomeSynonym:\n- "\\u200B"'})
+    # R11 and R15 in the new majors.
+    next_valid("fasta-fhr3-escaped-record-markers", "fasta", fhr, ["R11"],
+               "An FHR 3.0 value with '@' and '>' written as \\x40 and \\x3E; it reads back "
+               "with the real characters.", expected=markers,
+               override={"documentation": ESCAPED_MARKERS})
+    next_valid("fhp-fasta-fhp2-escaped-record-markers", "fhp-fasta", fhp, ["P1", "R11"],
+               "An FHP 2.0 value with '@' and '>' escaped; it reads back with the real "
+               "characters.", expected=markers, override={"documentation": ESCAPED_MARKERS})
+    next_valid("fasta-fhr3-comment-record-markers", "fasta", fhr, ["R11"],
+               "An ordinary ';' comment line with '@' and '>' before the FHR 3.0 header: R11's "
+               "error applies to FAIR-bioHeaders header lines only, so the file is valid (the "
+               "comment stays a recommendation).",
+               before=[b"; contact someone@example.org; contigs > 1000 bp"])
+    next_valid("gfa-fhr3-raw-record-markers", "gfa", next_record(fhr, **markers), ["R11"],
+               "A raw '@' and '>' in an FHR 3.0 GFA header: R11 applies to FASTA header lines "
+               "only.", expected=markers)
+    next_valid("fhgff3-fhgff3v2-raw-record-markers", "fhgff3", next_record(gff, **markers),
+               ["R11"], "A raw '@' and '>' in an FHGFF3 2.0 header: R11 applies to FASTA header "
+               "lines only.", expected=markers)
+    next_valid("fasta-fhr3-extension-field", "fasta",
+               next_record(fhr, **{"x-example-count": 3}), ["R15"],
+               "An extension field in a record that states 3.0, the first minor of FHR 3.")
+    for name, record, reason in (
+            ("fasta-fhr3-raw-record-markers", fhr, "A raw '@' and '>'"),
+            ("fasta-fhr3-raw-greater-than", next_record(fhr, documentation="contigs > 1000 bp"),
+             "A raw '>' alone"),
+            ("fasta-fhr3-raw-at-sign", next_record(fhr, documentation="contact someone@example.org"),
+             "A raw '@' alone")):
+        options = {"override": raw_markers} if record is fhr else {}
+        next_invalid(name, "fasta", record, "R11",
+                     f"{reason} on an FHR 3.0 FASTA header line: from FHR 3.0 R11 is an error "
+                     "(the same value is valid with a warning in a record that states 2.x).",
+                     **options)
+    next_invalid("fhp-fasta-fhp2-raw-record-markers", "fhp-fasta", next_record(fhp, **markers),
+                 "R11", "A raw '@' and '>' on an FHP 2.0 header line: from FHP 2.0 R11 is an "
+                 "error.")
+    next_invalid("fasta-schema-raw-main-version-3-0-raw-record-markers", "fasta",
+                 next_record(fhr, schema=raw_main["fhr"], **markers), "R11",
+                 "raw-main with '3.0' selects the current FHR schema, and the stated version is "
+                 "3.0, so a raw '@' and '>' is an R11 error.")
+    for name, schema, rules, reason in (
+            ("fasta-schema-raw-main-version-2-1-raw-record-markers", raw_main["fhr"], ["V8", "R11"],
+             "raw-main stating '2.1' is read as FHR 2.1 (V8), so a raw '@' and '>' is valid "
+             "with a warning (R11)."),
+            ("fasta-schema-other-value-version-2-1-raw-record-markers", OTHER_FHR_SCHEMA,
+             ["V5", "V8", "R11"], "A V5 value stating '2.1' is read as FHR 2.1 (V8), so a raw "
+             "'@' and '>' is valid with a warning (R11).")):
+        next_valid(name, "fasta", next_record(fhr, schema=schema, schemaVersion="2.1",
+                                              **markers), rules, reason,
+                   expected=dict(markers, schema=schema, schemaVersion="2.1"))
+    next_valid("fasta-schema-raw-main-version-3-0", "fasta",
+               next_record(fhr, schema=raw_main["fhr"]), ["V1"],
+               "raw-main with schemaVersion '3.0' selects the current FHR schema (3.0).",
+               expected={"schema": raw_main["fhr"], "schemaVersion": "3.0"})
+
+    # Rejected by the schema of the new major (#330 items 3-8), per type.
+    blank = "The value is blank: the FHT 1.0 non-blank class rejects it."
+    for kind, prefix, subject in (("fasta", "fasta-fhr3", "genome"),
+                                  ("gfa", "gfa-fhr3", "genome"),
+                                  ("fhp-fasta", "fhp-fasta-fhp2", "proteome"),
+                                  ("fhgff3", "fhgff3-fhgff3v2", "annotation")):
+        rejected(f"{prefix}-blank-{subject}", kind, {subject: "   "},
+                 f"{subject} is only spaces. {blank}")
+        rejected(f"{prefix}-empty-metadata-author", kind, {"metadataAuthor": []},
+                 "metadataAuthor is an empty list.")
+        if kind == "gfa":
+            continue
+        rejected(f"{prefix}-author-without-name", kind,
+                 {"metadataAuthor": [{"nameType": "Personal", "uri": ORCID_EXAMPLE}]},
+                 "A metadata author without a name.")
+        rejected(f"{prefix}-blank-author-name", kind, {"metadataAuthor": [{"name": " "}]},
+                 "A metadata author whose name is a space.")
+        rejected(f"{prefix}-taxon-without-uri", kind, {"taxon": {"name": "Homo sapiens"}},
+                 "taxon has no uri; the new majors require one.")
+        rejected(f"{prefix}-taxon-uri-leading-zero", kind,
+                 {"taxon": {"name": "Homo sapiens",
+                            "uri": "https://identifiers.org/taxonomy:09606"}},
+                 "A taxon number with a leading zero.")
+        rejected(f"{prefix}-orcid-organizational", kind,
+                 {"metadataAuthor": [dict(ROR_AUTHOR, uri=ORCID_EXAMPLE)]},
+                 "An Organizational author with an ORCID iD.")
+        rejected(f"{prefix}-ror-personal", kind,
+                 {"metadataAuthor": [dict(ORCID_AUTHOR, uri=ROR_PLACEHOLDER)]},
+                 "A Personal author with a ROR identifier.")
+        rejected(f"{prefix}-blank-version", kind, {"version": "\u3000"},
+                 "version is one ideographic space (U+3000), whitespace in Python and ECMA-262.")
+    rejected("gfa-fhr3-link-javascript", "gfa", {"relatedLink": [OTHER_SCHEME_LINK]},
+             "A javascript: relatedLink in an FHR 3.0 GFA header.", rule="R14")
+    rejected("fasta-fhr3-empty-assembly-author", "fasta", {"assemblyAuthor": []},
+             "assemblyAuthor is an empty list.")
+    for name, value, escaped in (("bom", "\ufeff", "\\uFEFF"), ("nbsp", "\u00a0", "\\u00A0"),
+                                 ("nel", "\u0085", "\\x85")):
+        rejected(f"fasta-fhr3-blank-version-{name}", "fasta", {"version": value},
+                 f"version is the single character {escaped} (written escaped), which the "
+                 "non-blank class counts as blank.",
+                 override={"version": f'version: "{escaped}"'})
+    for name, changes, reason in (
+            ("taxon-blank-name", {"taxon": {"name": " ", "uri": TAXON_FORMS["identifiers-org"]}},
+             "taxon.name is present but blank."),
+            ("taxon-uri-other-form",
+             {"taxon": {"name": "Homo sapiens", "uri": "https://www.ncbi.nlm.nih.gov/taxonomy/9606"}},
+             "An NCBI Taxonomy URL that is not one of the accepted forms."),
+            ("taxon-uri-zero", {"taxon": {"name": "Homo sapiens",
+                                          "uri": "https://identifiers.org/taxonomy:0"}},
+             "Taxon number 0: taxids and TSNs start at 1."),
+            ("taxon-uri-upper-case-scheme",
+             {"taxon": {"name": "Homo sapiens", "uri": "HTTPS://identifiers.org/taxonomy:9606"}},
+             "The taxon URL forms are exact, scheme letters included."),
+            ("taxon-uri-itis-leading-zero",
+             {"taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["itis"].replace("=180092", "=0180092")}},
+             "An ITIS TSN with a leading zero."),
+            ("taxon-uri-datasets-without-slash",
+             {"taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["ncbi-datasets"][:-1]}},
+             "The NCBI Datasets form is accepted with its trailing slash only."),
+            ("taxon-uri-trailing-newline",
+             {"taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["identifiers-org"] + "\n"}},
+             "taxon.uri ends with a line feed: ECMA-262's $ does not match before it (#264)."),
+            ("author-uri-other", {"metadataAuthor": [
+                {"name": "Synthetic metadata author (placeholder)",
+                 "uri": "https://example.org/people/synthetic"}]},
+             "An author uri that is neither an ORCID iD nor a ROR identifier."),
+            ("author-uri-trailing-newline", {"metadataAuthor": [dict(ORCID_AUTHOR, uri=ORCID_EXAMPLE + "\n")]},
+             "An author uri that ends with a line feed (#264)."),
+            ("author-without-name-assembly", {"assemblyAuthor": [{"nameType": "Personal"}]},
+             "An assembly author without a name."),
+            ("blank-genome-synonym", {"genomeSynonym": [" "]}, "A genomeSynonym item that is a space."),
+            ("blank-instrument", {"instrument": ["\t"]}, "An instrument item that is a tab."),
+            ("blank-identifier", {"identifier": ["doi: "]},
+             "An identifier item whose part after the prefix is a space."),
+            ("blank-legacy-software", {"assemblySoftware": " "},
+             "A legacy assemblySoftware string that is a space."),
+            ("blank-software-name", {"assemblySoftware": [{"name": " "}]},
+             "An assembly software whose name is a space."),
+            ("blank-command-line-option",
+             {"assemblySoftware": [{"name": "synthetic-assembler", "commandLineOption": [" "]}]},
+             "A commandLineOption item that is a space."),
+            ("version-2-1", {"schemaVersion": "2.1"},
+             "The v1.0.0 FHR schema accepts only schemaVersion '3.0'; V8 never applies to a "
+             "versioned URL.")):
+        rejected(f"fasta-fhr3-{name}", "fasta", changes, reason)
+    rejected("fasta-fhr3-schema-other-value", "fasta", {"schema": OTHER_FHR_SCHEMA},
+             "Any other schema value is FHR (V5); FHR 3.0 constrains schema to a "
+             "FAIR-bioHeaders FHR URL, so a record that states 3.0 with it is invalid.", rule="V5")
+    rejected("fasta-fhr3-schema-trailing-newline", "fasta", {"schema": FHR_NEXT_SCHEMA + "\n"},
+             "schema ends with a line feed: it is not a release URL, so it is read as any other "
+             "value (V5), which FHR 3.0's schema pattern rejects under ECMA-262 (#264).", rule="V5")
+    links = (
+        ("link-javascript", {"relatedLink": [OTHER_SCHEME_LINK]}, "A javascript: relatedLink "
+         "(valid with a warning in fasta-link-scheme-warning, which states 2.0)."),
+        ("link-empty-authority", {"relatedLink": ["https:///synthetic"]},
+         "An https link whose authority is empty."),
+        ("link-query-without-host", {"relatedLink": ["http://?q"]},
+         "An http link that has a query but no host."),
+        ("link-port-without-host", {"relatedLink": ["http://:80/"]},
+         "An http link that has a port but no host."),
+        ("link-non-ascii", {"relatedLink": ["http://éx.example/"]},
+         "A link with a non-ASCII character; percent-encode or punycode it "
+         "(fasta-fhr3-link-schemes holds the ASCII form)."),
+        ("link-space", {"relatedLink": ["https://example.org/a b"]}, "A link with a space."),
+        ("link-trailing-newline", {"relatedLink": ["https://example.org/synthetic\n"]},
+         "A link that ends with a line feed (#264)."),
+        ("accession-url-javascript", {"accessionID": {"name": "SYNTHETIC_ASSEMBLY.1",
+                                                      "url": OTHER_SCHEME_LINK}},
+         "A javascript: accessionID.url."),
+        ("software-uri-javascript", {"assemblySoftware": [{"name": "synthetic-assembler",
+                                                           "uri": OTHER_SCHEME_LINK}]},
+         "A javascript: assemblySoftware uri."),
+        ("protocol-javascript", {"assemblyProtocol": OTHER_SCHEME_LINK},
+         "A javascript: assemblyProtocol."))
+    for name, changes, reason in links:
+        rejected(f"fasta-fhr3-{name}", "fasta", changes, reason, rule="R14")
+    for name, text, reason in (
+            ("link-bidi", "https://example.org/\\u202Egnp.exe", "A link with a right-to-left "
+             "override (U+202E, written escaped)."),
+            ("link-zero-width", "https://example.org/a\\u200Bb", "A link with a zero-width space "
+             "(U+200B, written escaped).")):
+        rejected(f"fasta-fhr3-{name}", "fasta",
+                 {"relatedLink": [text.encode().decode("unicode_escape")]}, reason, rule="R14",
+                 override={"relatedLink": f'relatedLink:\n- "{text}"'})
+    # FHP 2.0 and FHGFF3 2.0 specific objects.
+    parent_b = "B" * 43 + "="
+    for kind, prefix, base, software in (("fhp-fasta", "fhp-fasta-fhp2", fhp, "predictionSoftware"),
+                                         ("fhgff3", "fhgff3-fhgff3v2", gff, "annotationSoftware")):
+        rel = base["derivedFrom"][0]["relationship"]
+        parent = "parent" if kind == "fhp-fasta" else "genome-checksum"
+        rejected(f"{prefix}-noncanonical-{parent}", kind, {"derivedFrom": [
+            {"headerType": "FHR", "checksum": parent_b, "relationship": rel}]},
+                 "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema "
+                 "pattern.")
+        rejected(f"{prefix}-blank-software-name", kind, {software: [{"name": " "}]},
+                 "A software whose name is a space.")
+        rejected(f"{prefix}-blank-source-name", kind,
+                 {"source": [{"name": " "}]}, "A source whose name is a space.")
+        rejected(f"{prefix}-taxon-uri-other-form", kind,
+                 {"taxon": {"name": "Homo sapiens", "uri": "https://www.uniprot.org/taxonomy/9606"}},
+                 "A taxonomy URL outside the accepted forms (a UniProt mirror).")
+        rejected(f"{prefix}-version-1-2", kind, {"schemaVersion": "1.2"},
+                 "The v1.0.0 schema accepts only schemaVersion '2.0'.")
+        rejected(f"{prefix}-software-uri-javascript", kind,
+                 {software: [{"name": "synthetic-tool", "uri": OTHER_SCHEME_LINK}]},
+                 "A javascript: software uri.", rule="R14")
+        rejected(f"{prefix}-source-url-javascript", kind,
+                 {"source": [{"name": "Synthetic source (placeholder)", "url": OTHER_SCHEME_LINK}]},
+                 "A javascript: source url.", rule="R14")
+    rejected("fhgff3-fhgff3v2-blank-identifier", "fhgff3", {"identifier": ["ex:\u3000"]},
+             "An identifier item whose part after the prefix is an ideographic space.")
+    rejected("fhp-fasta-fhp2-blank-command-line-option", "fhp-fasta",
+             {"predictionSoftware": [{"name": "synthetic-predictor", "commandLineOption": [""]}]},
+             "An empty commandLineOption item.")
+    rejected("fhp-fasta-fhp2-link-javascript", "fhp-fasta",
+             {"predictionProtocol": OTHER_SCHEME_LINK}, "A javascript: predictionProtocol.",
+             rule="R14")
+    rejected("fhgff3-fhgff3v2-link-javascript", "fhgff3",
+             {"annotationProtocol": OTHER_SCHEME_LINK}, "A javascript: annotationProtocol.",
+             rule="R14")
+    # The root checksum of an FHP 2.0 carrier: the right digest, noncanonically encoded.
+    data, value = assemble(next_lines("fhp-fasta", fhp))
+    group = "AEIMQUYcgkosw048"
+    assert value[-2] in group and chr(ord(value[-2]) + 1) not in group
+    sibling = value[:-2] + chr(ord(value[-2]) + 1) + "="
+    invalid("fhp-fasta-fhp2-noncanonical-checksum", "fhp-fasta",
+            data.replace(value.encode(), sibling.encode()), "R4",
+            "The FHP 2.0 root checksum decodes to the right digest but sets an unused bit; "
+            "invalid by R4 in every version and by the schema pattern from FHP 2.0.")
 
     # V8: raw-main and V5 values that state an earlier major.
-    raw_main = f"{RAW}main/fhr.json"
-    selection_valid("fasta-schema-raw-main-version-2-1", raw_main, "'2.1'", ["V8"],
-                    "raw-main with schemaVersion '2.1' is checked against v0.8.0, the last "
-                    "release of FHR 2 (deprecated, not invalid; readers warn).", "2.1")
-    selection_valid("fasta-schema-other-value-version-2-1",
-                    "https://example.org/schemas/my-fhr-profile.json", "'2.1'", ["V5", "V8"],
-                    "Any other schema value stating '2.1' is checked against v0.8.0 (V8).", "2.1")
-    selection_invalid("fasta-schema-raw-main-version-2-5", raw_main, "'2.5'", "V8",
-                      "No release carries FHR 2.5, so V8 does not apply: raw-main selects the "
-                      "current schema (3.0), which rejects it.")
-    data, _ = assemble(header("fasta", selection_metadata(raw_main, "'2.1'")[:-1] + [
+    selection_valid("fasta-schema-raw-main-version-2-1", raw_main["fhr"], "'2.1'", ["V8"],
+                    "raw-main with schemaVersion '2.1' is checked against v0.8.0, the "
+                    "highest-numbered release of FHR 2 (deprecated, not invalid; readers warn).",
+                    "2.1")
+    selection_valid("fasta-schema-other-value-version-2-1", OTHER_FHR_SCHEMA, "'2.1'",
+                    ["V5", "V8"], "Any other schema value stating '2.1' is checked against "
+                    "v0.8.0 (V8).", "2.1")
+    for suffix, value, reason in (
+            ("2-5", "'2.5'", "No release carries FHR 2.5"),
+            ("string-1-0", "'1.0'", "FHR 1 is the number 1, so no release carries the string "
+             "'1.0'"),
+            ("2-01", "'2.01'", "'2.01' is not a MAJOR.MINOR string (no leading zeros)")):
+        name = f"fasta-schema-raw-main-version-{suffix}"
+        selection_invalid(name, raw_main["fhr"], value, "V8",
+                          f"{reason}, so V8 does not apply: raw-main selects the current schema "
+                          "(3.0), which rejects it.")
+    data, _ = assemble(header("fasta", selection_metadata(raw_main["fhr"], "'2.1'")[:-1] + [
         "vitalStats:", "  N50: not recorded", None]) + body("fasta"))
     invalid("fasta-schema-raw-main-version-2-1-invalid", "fasta", data, "V8",
             "raw-main with '2.1' whose vitalStats.N50 is not an integer: the v0.8.0 schema "
             "it is checked against rejects it.")
-    fhr_next_valid("fasta-schema-raw-main-version-3-0",
-                   next_record(base, schema=raw_main), ["V1"],
-                   "raw-main with schemaVersion '3.0' selects the current FHR schema (3.0).")
-    parent = {"headerType": "FHR", "checksum": CANONICAL_PARENT, "relationship": "translatedFrom"}
-    fhp_valid("fhp-fasta-schema-raw-main-version-1-2",
-              fhp_lines(fhp_record(schema=f"{RAW}main/fhp.json", schemaVersion="1.2",
-                                   derivedFrom=[parent])), ["V8"],
-              "FHP raw-main with schemaVersion '1.2' is checked against v0.8.0, the last "
-              "release of FHP 1.")
-    data, _ = assemble(fhp_lines(fhp_record(schema=f"{RAW}main/fhp.json", schemaVersion="1.5",
-                                            derivedFrom=[parent])))
+    old_parent = {"headerType": "FHR", "checksum": CANONICAL_PARENT,
+                  "relationship": "translatedFrom"}
+    old_link = dict(old_parent, relationship="annotates")
+    for version in ("1.0", "1.1", "1.2"):
+        suffix = version.replace(".", "-")
+        fhp_valid(f"fhp-fasta-schema-raw-main-version-{suffix}",
+                  fhp_lines(fhp_record(schema=raw_main["fhp"], schemaVersion=version,
+                                       derivedFrom=[old_parent])), ["V8"],
+                  f"FHP raw-main with schemaVersion '{version}' is checked against v0.8.0, the "
+                  "highest-numbered release of FHP 1.")
+        fhgff3_valid(f"fhgff3-schema-raw-main-version-{suffix}",
+                     fhgff3_lines(fhgff3_record(schema=raw_main["fhgff3"], schemaVersion=version,
+                                                derivedFrom=[old_link])), ["V8"],
+                     f"FHGFF3 raw-main with schemaVersion '{version}' is checked against v0.8.0, "
+                     "the highest-numbered release of FHGFF3 1.")
+    data, _ = assemble(fhp_lines(fhp_record(schema=raw_main["fhp"], schemaVersion="1.5",
+                                            derivedFrom=[old_parent])))
     invalid("fhp-fasta-schema-raw-main-version-1-5", "fhp-fasta", data, "V8",
             "No release carries FHP 1.5: raw-main selects the current FHP schema (2.0), "
             "which rejects it.")
-    link = {"headerType": "FHR", "checksum": CANONICAL_PARENT, "relationship": "annotates"}
-    fhgff3_valid("fhgff3-schema-raw-main-version-1-2",
-                 fhgff3_lines(fhgff3_record(schema=f"{RAW}main/fhgff3.json",
-                                            schemaVersion="1.2", derivedFrom=[link])), ["V8"],
-                 "FHGFF3 raw-main with schemaVersion '1.2' is checked against v0.8.0, the last "
-                 "release of FHGFF3 1.")
 
-    # FHP 2.0.
-    fhp2 = fhp_record(schema=FHP_NEXT_SCHEMA, schemaVersion="2.0", derivedFrom=[parent],
-                      documentation="Synthetic FHP 2.0 conformance vector.")
-    fhp_valid("fhp-fasta-fhp2-minimal", fhp_lines(fhp2), ["P1", "V3"],
-              "An FHP 2.0 record citing v1.0.0 with a canonical parent checksum.")
-    fhp_valid("fhp-fasta-fhp2-taxon-itis", fhp_lines(dict(fhp2, taxon={
-        "name": "Homo sapiens", "uri": TAXON_FORMS["itis"]})), ["P1"],
-              "An FHP 2.0 taxon.uri in the ITIS form.")
-    fhp_valid("fhp-fasta-fhp2-database-source", fhp_lines(next_record(
-        fhp2, drop=["derivedFrom"], sourceType="database",
-        source=[{"name": "Synthetic protein database (placeholder)",
-                 "url": "https://example.org/synthetic-db"}])), ["P1"],
-              "A database source with a non-blank name and an https url.",
-              expected=dict(FHP_EXPECTED, sourceType="database"))
-    lines = fhp_lines(fhp2)
-    doc = [i for i, line in enumerate(lines) if line.text.startswith(b";~documentation:")]
-    lines[doc[0]] = Line(b';~documentation: "contact someone\\x40example.org; contigs \\x3E 1000 bp"')
-    fhp_valid("fhp-fasta-fhp2-escaped-record-markers", lines, ["P1", "R11"],
-              "An FHP 2.0 value with '@' and '>' escaped; it reads back with the real "
-              "characters.", expected=dict(FHP_EXPECTED, documentation=RECORD_MARKER_TEXT))
-    lines[doc[0]] = Line(f";~documentation: '{RECORD_MARKER_TEXT}'".encode())
-    data, _ = assemble(lines)
-    invalid("fhp-fasta-fhp2-raw-record-markers", "fhp-fasta", data, "R11",
-            "A raw '@' and '>' on an FHP 2.0 header line: from FHP 2.0 R11 is an error.")
-    for name, changes, reason in [
-        ("blank-proteome", dict(proteome="\t"), "proteome is a tab."),
-        ("author-without-name", dict(metadataAuthor=[{"nameType": "Organizational"}]),
-         "An author without a name."),
-        ("taxon-without-uri", dict(taxon={"name": "Homo sapiens"}), "taxon has no uri."),
-        ("taxon-uri-other-form", dict(taxon={"name": "Homo sapiens",
-                                            "uri": "https://www.uniprot.org/taxonomy/9606"}),
-         "A taxonomy URL outside the accepted forms."),
-        ("ror-personal", dict(metadataAuthor=[{"name": "Josiah Carberry",
-                                               "nameType": "Personal", "uri": ROR_PLACEHOLDER}]),
-         "A Personal author with a ROR identifier."),
-        ("noncanonical-parent", dict(derivedFrom=[dict(parent, checksum="B" * 43 + "=")]),
-         "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema pattern."),
-        ("blank-source-name", dict(sourceType="mixed", source=[{"name": " "}]),
-         "A source whose name is a space."),
-    ]:
-        fhp_invalid(f"fhp-fasta-fhp2-{name}", dict(fhp2, **changes), "P1",
-                    f"{reason} The v1.0.0 FHP schema rejects it.")
-    record = dict(fhp2, metadataAuthor=[])
-    data, value = assemble(header("fhp-fasta", flow_empty_lists(record) + [None])
-                           + body("fhp-fasta"))
-    invalid("fhp-fasta-fhp2-empty-metadata-author", "fhp-fasta", data, "P1",
-            "metadataAuthor is an empty list. The v1.0.0 FHP schema rejects it.",
-            metadata=dict(record, checksum=value))
-    data, value = assemble(fhp_lines(dict(fhp2, predictionProtocol=OTHER_SCHEME_LINK)))
-    invalid("fhp-fasta-fhp2-link-javascript", "fhp-fasta", data, "R14",
-            "A javascript: predictionProtocol in FHP 2.0: the link-scheme pattern rejects it.",
-            metadata=dict(fhp2, predictionProtocol=OTHER_SCHEME_LINK, checksum=value))
-    fhp_invalid("fhp-fasta-fhp2-version-1-2", dict(fhp2, schemaVersion="1.2"), "P1",
-                "The v1.0.0 FHP schema accepts only schemaVersion '2.0'.")
-
-    # FHGFF3 2.0.
-    gff2 = fhgff3_record(schema=FHGFF3_NEXT_SCHEMA, schemaVersion="2.0", derivedFrom=[link],
-                         documentation="Synthetic FHGFF3 2.0 conformance vector.")
-    fhgff3_valid("fhgff3-fhgff3v2-minimal", fhgff3_lines(gff2), ["G2", "V3"],
-                 "An FHGFF3 2.0 record citing v1.0.0 with a canonical genome checksum.")
-    fhgff3_valid("fhgff3-fhgff3v2-taxon-obo-purl", fhgff3_lines(
-        dict(gff2, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["obo-purl"]}),
-        after=[b"##species http://purl.obolibrary.org/obo/NCBITaxon_9606"]), ["G2"],
-                 "taxon.uri in the OBO PURL form with a matching ##species directive.")
-    fhgff3_valid("fhgff3-fhgff3v2-raw-record-markers", fhgff3_lines(
-        dict(gff2, documentation=RECORD_MARKER_TEXT)), ["R11"],
-                 "A raw '@' and '>' in an FHGFF3 2.0 header: R11 applies to FASTA header lines "
-                 "only.", expected=dict(FHGFF3_EXPECTED, documentation=RECORD_MARKER_TEXT))
-    for name, changes, reason in [
-        ("blank-annotation", dict(annotation=" "), "annotation is a space."),
-        ("taxon-without-uri", dict(taxon={"name": "Homo sapiens"}), "taxon has no uri."),
-        ("taxon-uri-other-form", dict(taxon={"name": "Homo sapiens",
-                                            "uri": "https://bioregistry.io/ncbitaxon:9606"}),
-         "A taxonomy URL outside the accepted forms."),
-        ("orcid-organizational", dict(metadataAuthor=[
-            {"name": "Synthetic organization (placeholder)", "nameType": "Organizational",
-             "uri": ORCID_EXAMPLE}]), "An Organizational author with an ORCID iD."),
-        ("noncanonical-genome-checksum", dict(derivedFrom=[dict(link, checksum="B" * 43 + "=")]),
-         "A genome checksum that sets an unused base64 bit (R4), now a schema pattern."),
-        ("blank-software-name", dict(annotationSoftware=[{"name": " "}]),
-         "An annotation software whose name is a space."),
-        ("version-1-2", dict(schemaVersion="1.2"),
-         "The v1.0.0 FHGFF3 schema accepts only schemaVersion '2.0'."),
-    ]:
-        fhgff3_invalid(f"fhgff3-fhgff3v2-{name}", dict(gff2, **changes), "G2",
-                       f"{reason} The v1.0.0 FHGFF3 schema rejects it.")
-    record = dict(gff2, metadataAuthor=[])
-    data, value = assemble([Line(GFF3_VERSION)] + header("fhgff3", flow_empty_lists(record) + [None])
-                           + [Line(text) for text in GFF3_FEATURES])
-    invalid("fhgff3-fhgff3v2-empty-metadata-author", "fhgff3", data, "G2",
-            "metadataAuthor is an empty list. The v1.0.0 FHGFF3 schema rejects it.",
-            metadata=dict(record, checksum=value))
-    data, value = assemble(fhgff3_lines(dict(gff2, annotationProtocol=OTHER_SCHEME_LINK)))
-    invalid("fhgff3-fhgff3v2-link-javascript", "fhgff3", data, "R14",
-            "A javascript: annotationProtocol in FHGFF3 2.0: the link-scheme pattern rejects it.",
-            metadata=dict(gff2, annotationProtocol=OTHER_SCHEME_LINK, checksum=value))
+    # JSON-LD and microdata (FHR 3.0): ROR typing and taxon IRIs.
+    record = dict(next_record(fhr, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["obo-purl"]},
+                              metadataAuthor=[ROR_AUTHOR], assemblyAuthor=[ORCID_AUTHOR]),
+                  checksum=MICRODATA_CHECKSUM[0])
+    jsonld_valid("jsonld-fhr3-canonical", make_jsonld.to_jsonld(record), record, ["J1", "V3"],
+                 "An FHR 3.0 record in canonical JSON-LD: the ROR author is an Organization, "
+                 "the ORCID author a Person, and taxon.uri the node IRI of the taxon.")
+    md_valid("microdata-fhr3", md_page(md_content(record)), record, ["M4", "V3"],
+             "An FHR 3.0 record in microdata with ORCID and ROR authors and an OBO taxon IRI.")
+    bad = dict(record, metadataAuthor=[dict(ORCID_AUTHOR, uri=ROR_PLACEHOLDER)])
+    jsonld_invalid("jsonld-fhr3-ror-personal", jsonld_bytes(make_jsonld.to_jsonld(bad)), "J6",
+                   "A Personal author with a ROR identifier: the metadata fails FHR 3.0.",
+                   metadata=bad)
+    bad = dict(record, metadataAuthor=[])
+    md_invalid("microdata-fhr3-empty-author", md_page(md_content(bad)), "M4",
+               "metadataAuthor is an empty list: the metadata fails FHR 3.0.", metadata=bad)
 
 
 def jsonld_self_check():

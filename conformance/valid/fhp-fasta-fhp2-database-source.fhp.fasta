@@ -8,12 +8,15 @@
 ;~version: '1.0.0'
 ;~metadataAuthor:
 ;~- name: Synthetic metadata author (placeholder)
-;~dateCreated: '2026-10-11'
+;~dateCreated: '2026-12-20'
 ;~documentation: 'Synthetic FHP 2.0 conformance vector.'
 ;~source:
 ;~- name: Synthetic protein database (placeholder)
 ;~  url: https://example.org/synthetic-db
-;~checksum: EdJqKzG+zdlwnH5qk2qqzkRMfb4ZPY2zJiIQZlinU2c=
+;~predictionSoftware:
+;~- name: Synthetic predictor (placeholder)
+;~  uri: https://example.org/predictor
+;~checksum: hJj4kAUtZYv+JsgfSQKsP/ae/9bvbdjukyjaKqLs2YY=
 >prot1 synthetic protein with a terminal stop
 MKTAYIAKQRQISFVKSHFSRQ*
 >prot2 synthetic protein with rare and ambiguous residues

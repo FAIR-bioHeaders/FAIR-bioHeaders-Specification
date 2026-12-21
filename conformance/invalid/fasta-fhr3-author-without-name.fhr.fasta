@@ -6,13 +6,14 @@
 ;~  uri: https://identifiers.org/taxonomy:9606
 ;~version: '1.0.0'
 ;~metadataAuthor:
-;~- name: Synthetic metadata author (placeholder)
-;~assemblyAuthor:
 ;~- nameType: Personal
+;~  uri: https://orcid.org/0000-0002-1825-0097
+;~assemblyAuthor:
+;~- name: Synthetic assembly author (placeholder)
 ;~dateCreated: '2026-12-20'
 ;~masking: not-masked
 ;~documentation: 'Synthetic FHR 3.0 conformance vector; not a real assembly.'
-;~checksum: BIFgiVhQzmQFZBYw5dWCVwN37D4nBbVFXWbVqcHhxd4=
+;~checksum: QH6vZ/74LosvXRs0ruL2Xsq20WveeysnkWNk3YenWCI=
 >Contig1 synthetic sequence
 ACGTACGTAC
 GGTTAACCAT

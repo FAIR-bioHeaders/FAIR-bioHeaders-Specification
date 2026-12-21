@@ -1,6 +1,6 @@
 ;~schema: https://w3id.org/fair-bioheaders/fhp/v1.0.0
 ;~schemaVersion: '2.0'
-;~proteome: '	'
+;~proteome: '   '
 ;~sourceType: predicted
 ;~taxon:
 ;~  name: Homo sapiens
@@ -8,13 +8,13 @@
 ;~version: '1.0.0'
 ;~metadataAuthor:
 ;~- name: Synthetic metadata author (placeholder)
-;~dateCreated: '2026-10-11'
+;~dateCreated: '2026-12-20'
 ;~derivedFrom:
 ;~- headerType: FHR
 ;~  checksum: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 ;~  relationship: translatedFrom
 ;~documentation: 'Synthetic FHP 2.0 conformance vector.'
-;~checksum: n9gsD30jfeBfnobJjy4hFasNby2SiMNkYrY031FAle0=
+;~checksum: i4jiMQ48IAawoGwYJtQQ+4+di9y/6aNWHLjuFEuauqw=
 >prot1 synthetic protein with a terminal stop
 MKTAYIAKQRQISFVKSHFSRQ*
 >prot2 synthetic protein with rare and ambiguous residues

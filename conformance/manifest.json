@@ -3563,7 +3563,7 @@
       "rules": [
         "V3"
       ],
-      "description": "An FHR 3.0 record citing v1.0.0: non-blank required values, named authors and an identifiers.org taxon.uri.",
+      "description": "An FHR 3.0 record citing v1.0.0: non-blank required values, a named author, an identifiers.org taxon.uri and canonical checksums.",
       "checksum": "vcS/sfaReUgF+6B4QkkrmtGWVrZi8cWvbfBhVmNWeng=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
@@ -3580,7 +3580,7 @@
       "rules": [
         "V3"
       ],
-      "description": "An FHR 3.0 record citing v1.0.0: non-blank required values, named authors and an identifiers.org taxon.uri.",
+      "description": "An FHR 3.0 record citing v1.0.0: non-blank required values, a named author, an identifiers.org taxon.uri and canonical checksums.",
       "checksum": "9pL30R9EBKgXCcuzdCiy5pLA6WwdRFeo0RRlrS/WHPY=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
@@ -3589,39 +3589,38 @@
       }
     },
     {
-      "id": "gfa-fhr3-raw-record-markers",
-      "file": "valid/gfa-fhr3-raw-record-markers.fhr.gfa",
-      "format": "gfa",
+      "id": "fhp-fasta-fhp2-minimal",
+      "file": "valid/fhp-fasta-fhp2-minimal.fhp.fasta",
+      "format": "fhp-fasta",
       "compressed": false,
       "expected": "valid",
       "rules": [
-        "R11"
+        "P1",
+        "V3"
       ],
-      "description": "A raw '@' and '>' in an FHR 3.0 GFA header: R11 applies to FASTA header lines only, so the file is valid.",
-      "checksum": "Gw9p1rNlxuERrcEiLWTTnH3jeb03HZvL5NfkEm7mIUk=",
+      "description": "An FHP 2.0 record citing v1.0.0: non-blank required values, a named author, an identifiers.org taxon.uri and canonical checksums.",
+      "checksum": "OobPufnq3+eDnSwxVSk5T7RovVr717EpIwJ3+u5Hrns=",
       "metadata": {
-        "genome": "Synthetic FHR conformance genome",
+        "proteome": "Synthetic FHP conformance protein set",
         "version": "1.0.0",
-        "masking": "not-masked",
-        "documentation": "contact someone@example.org; contigs > 1000 bp"
+        "sourceType": "predicted"
       }
     },
     {
-      "id": "fasta-fhr3-escaped-record-markers",
-      "file": "valid/fasta-fhr3-escaped-record-markers.fhr.fasta",
-      "format": "fasta",
+      "id": "fhgff3-fhgff3v2-minimal",
+      "file": "valid/fhgff3-fhgff3v2-minimal.fhgff3.gff3",
+      "format": "fhgff3",
       "compressed": false,
       "expected": "valid",
       "rules": [
-        "R11"
+        "G2",
+        "V3"
       ],
-      "description": "An FHR 3.0 value with '@' and '>' written as \\x40 and \\x3E; it reads back with the real characters.",
-      "checksum": "uXX68QS9L2M3qhfQHkeSsOViomEAbKOmn6bOko2UoQE=",
+      "description": "An FHGFF3 2.0 record citing v1.0.0: non-blank required values, a named author, an identifiers.org taxon.uri and canonical checksums.",
+      "checksum": "9rCERlFHKnrE9TzJ2ZBjyFhy3Hn7POIKry2ZM3SJ1Ko=",
       "metadata": {
-        "genome": "Synthetic FHR conformance genome",
-        "version": "1.0.0",
-        "masking": "not-masked",
-        "documentation": "contact someone@example.org; contigs > 1000 bp"
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
       }
     },
     {
@@ -3635,6 +3634,40 @@
       ],
       "description": "taxon.uri in the accepted obo-purl form.",
       "checksum": "w0bbE/1SgIgewYaoZOiRbrh0LIW8Vq8YI20KQqezALQ=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fasta-fhr3-taxon-obo-purl-https",
+      "file": "valid/fasta-fhr3-taxon-obo-purl-https.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V3"
+      ],
+      "description": "taxon.uri in the accepted obo-purl-https form.",
+      "checksum": "yxMkQnVD9GaCOB6kma5zEk6clX7GM0/BhKkUlfL/NZc=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fasta-fhr3-taxon-ncbi-datasets",
+      "file": "valid/fasta-fhr3-taxon-ncbi-datasets.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V3"
+      ],
+      "description": "taxon.uri in the accepted ncbi-datasets form.",
+      "checksum": "eOWFaaYnJWK6d3lt08dlmzaOB32IoGMca/eXE+15r0U=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
         "version": "1.0.0",
@@ -3693,6 +3726,105 @@
       }
     },
     {
+      "id": "gfa-fhr3-taxon-itis",
+      "file": "valid/gfa-fhr3-taxon-itis.fhr.gfa",
+      "format": "gfa",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V3"
+      ],
+      "description": "An FHR 3.0 GFA header with an ITIS taxon.uri.",
+      "checksum": "ZkivphHWf7YRNRz2WnFWogwZry0nbHYD9FvNYxrueo4=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-taxon-itis",
+      "file": "valid/fhp-fasta-fhp2-taxon-itis.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "P1"
+      ],
+      "description": "An FHP 2.0 taxon.uri in the ITIS form.",
+      "checksum": "wXzLw75WTuNiomXG/+HzGg+79NGv1VF8Rvzxdn8f1PE=",
+      "metadata": {
+        "proteome": "Synthetic FHP conformance protein set",
+        "version": "1.0.0",
+        "sourceType": "predicted"
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-taxon-obo-purl-https",
+      "file": "valid/fhp-fasta-fhp2-taxon-obo-purl-https.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "P1"
+      ],
+      "description": "An FHP 2.0 taxon.uri as the https OBO PURL.",
+      "checksum": "LVezMUUzWZJdBgh8cbBIY/YSK423hwI93zfDhWEQ8TA=",
+      "metadata": {
+        "proteome": "Synthetic FHP conformance protein set",
+        "version": "1.0.0",
+        "sourceType": "predicted"
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-obo-purl",
+      "file": "valid/fhgff3-fhgff3v2-taxon-obo-purl.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "G2"
+      ],
+      "description": "taxon.uri as the OBO PURL with a ##species directive for the same NCBI taxid.",
+      "checksum": "Sh43V4VmatiqK7dWLZSoojHgesk4dnhsVsqVrwopxjg=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-itis",
+      "file": "valid/fhgff3-fhgff3v2-taxon-itis.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "G2"
+      ],
+      "description": "An ITIS taxon.uri with an NCBI ##species directive: the directive comparison is skipped for ITIS, so the file is valid.",
+      "checksum": "IgonmUJApu+ZK17sfosNwdAOVOgXLhc+pdjx7rflqFs=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-ncbi-datasets",
+      "file": "valid/fhgff3-fhgff3v2-taxon-ncbi-datasets.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "G2"
+      ],
+      "description": "taxon.uri as the NCBI Datasets taxonomy page, with its trailing slash.",
+      "checksum": "O+5E/wPlxYjtWlkVwgNO04LQcirZXAnC6/KVzLp8t0g=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
+      }
+    },
+    {
       "id": "fasta-fhr3-author-identifiers",
       "file": "valid/fasta-fhr3-author-identifiers.fhr.fasta",
       "format": "fasta",
@@ -3702,11 +3834,28 @@
         "V3"
       ],
       "description": "A Personal author with an ORCID iD, an Organizational author with a ROR identifier, and an author without nameType, who may carry either.",
-      "checksum": "fPHycct0oeyNlPTcdQq1qr0ONV7rdReQ/4b2Z5MJgio=",
+      "checksum": "wxxFd0wVTzm1pwnK/jIA5w2uqrhkniz1ciOOSStynas=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
         "version": "1.0.0",
         "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-author-identifiers",
+      "file": "valid/fhp-fasta-fhp2-author-identifiers.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "P1"
+      ],
+      "description": "FHP 2.0 authors with an ORCID iD (Personal) and a ROR identifier (Organizational).",
+      "checksum": "CUjeuHOb0vCG0/rPxl1/kJSf5fata7oKS8HqevKM7nc=",
+      "metadata": {
+        "proteome": "Synthetic FHP conformance protein set",
+        "version": "1.0.0",
+        "sourceType": "predicted"
       }
     },
     {
@@ -3718,12 +3867,170 @@
       "rules": [
         "R14"
       ],
-      "description": "Every accepted link scheme, scheme letters in any case.",
-      "checksum": "SEuvNr3XJ9EXi4wfr8CyErrPgtBt9dOPtTDjm1dMrLI=",
+      "description": "Every accepted link scheme, scheme letters in any case, a punycode host with a percent-encoded path (the ASCII form of http://\u00e9x.example/caf\u00e9) and an IPv6 literal with a port.",
+      "checksum": "HVp3U6stGC55hOfVWpo0IuDZW/LXxnjkha+bOP1a0z4=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
         "version": "1.0.0",
         "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fasta-fhr3-link-fields",
+      "file": "valid/fasta-fhr3-link-fields.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R14"
+      ],
+      "description": "accessionID.url, assemblyProtocol and an assemblySoftware uri with accepted links.",
+      "checksum": "9guqC0QTcVAXONEIYxZiObfpron3XW5KkWs44CoUCqs=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-database-source",
+      "file": "valid/fhp-fasta-fhp2-database-source.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "P1",
+        "R14"
+      ],
+      "description": "A database source and a prediction software with non-blank names and https links.",
+      "checksum": "hJj4kAUtZYv+JsgfSQKsP/ae/9bvbdjukyjaKqLs2YY=",
+      "metadata": {
+        "proteome": "Synthetic FHP conformance protein set",
+        "version": "1.0.0",
+        "sourceType": "database"
+      }
+    },
+    {
+      "id": "fasta-fhr3-non-blank-items",
+      "file": "valid/fasta-fhr3-non-blank-items.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V3"
+      ],
+      "description": "Non-blank genomeSynonym, instrument and identifier items and a non-blank legacy assemblySoftware string.",
+      "checksum": "PVgnSM7PzI/v+WhZk9hBjdmG27jDTeCxkPZ5qmdoQCw=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fasta-fhr3-zero-width-space",
+      "file": "valid/fasta-fhr3-zero-width-space.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V3"
+      ],
+      "description": "A genomeSynonym item that is one zero-width space (U+200B): not whitespace in Python or ECMA-262, so it is non-blank. Native implementations must use the same class, not their own trim (docs/SCHEMA-CHANGES-v1.0.md).",
+      "checksum": "/KZw9TedagYF7nJ50S6BiSjD2qfFlmux3mgwc5Mpwlw=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "fasta-fhr3-escaped-record-markers",
+      "file": "valid/fasta-fhr3-escaped-record-markers.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R11"
+      ],
+      "description": "An FHR 3.0 value with '@' and '>' written as \\x40 and \\x3E; it reads back with the real characters.",
+      "checksum": "uXX68QS9L2M3qhfQHkeSsOViomEAbKOmn6bOko2UoQE=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "documentation": "contact someone@example.org; contigs > 1000 bp"
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-escaped-record-markers",
+      "file": "valid/fhp-fasta-fhp2-escaped-record-markers.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "P1",
+        "R11"
+      ],
+      "description": "An FHP 2.0 value with '@' and '>' escaped; it reads back with the real characters.",
+      "checksum": "i3b0w0DdMGVjfMJXYKxMTuDsS0AVNqzW6awbof1G8+k=",
+      "metadata": {
+        "proteome": "Synthetic FHP conformance protein set",
+        "version": "1.0.0",
+        "sourceType": "predicted",
+        "documentation": "contact someone@example.org; contigs > 1000 bp"
+      }
+    },
+    {
+      "id": "fasta-fhr3-comment-record-markers",
+      "file": "valid/fasta-fhr3-comment-record-markers.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R11"
+      ],
+      "description": "An ordinary ';' comment line with '@' and '>' before the FHR 3.0 header: R11's error applies to FAIR-bioHeaders header lines only, so the file is valid (the comment stays a recommendation).",
+      "checksum": "P7LrgvaZOzDcw18dGV3J57udrOA0c2clLjpd2l+Ozu0=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked"
+      }
+    },
+    {
+      "id": "gfa-fhr3-raw-record-markers",
+      "file": "valid/gfa-fhr3-raw-record-markers.fhr.gfa",
+      "format": "gfa",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R11"
+      ],
+      "description": "A raw '@' and '>' in an FHR 3.0 GFA header: R11 applies to FASTA header lines only.",
+      "checksum": "cx017E1QNBr1EJtDQYAMDyBn60z8x/Jf4DL3jeJnoYE=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "documentation": "contact someone@example.org; contigs > 1000 bp"
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-raw-record-markers",
+      "file": "valid/fhgff3-fhgff3v2-raw-record-markers.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "R11"
+      ],
+      "description": "A raw '@' and '>' in an FHGFF3 2.0 header: R11 applies to FASTA header lines only.",
+      "checksum": "t0MKe0Djvt3NLHcGkg8zsVAAk+lRErlFhpPS/oX/UfA=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0",
+        "documentation": "contact someone@example.org; contigs > 1000 bp"
       }
     },
     {
@@ -3744,6 +4051,68 @@
       }
     },
     {
+      "id": "fasta-schema-raw-main-version-2-1-raw-record-markers",
+      "file": "valid/fasta-schema-raw-main-version-2-1-raw-record-markers.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V8",
+        "R11"
+      ],
+      "description": "raw-main stating '2.1' is read as FHR 2.1 (V8), so a raw '@' and '>' is valid with a warning (R11).",
+      "checksum": "F7Y4AtI2CcmMrp8sbNwopvBxvXpELbsEls0QupiEY0c=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "documentation": "contact someone@example.org; contigs > 1000 bp",
+        "schema": "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/main/fhr.json",
+        "schemaVersion": "2.1"
+      }
+    },
+    {
+      "id": "fasta-schema-other-value-version-2-1-raw-record-markers",
+      "file": "valid/fasta-schema-other-value-version-2-1-raw-record-markers.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V5",
+        "V8",
+        "R11"
+      ],
+      "description": "A V5 value stating '2.1' is read as FHR 2.1 (V8), so a raw '@' and '>' is valid with a warning (R11).",
+      "checksum": "tjkVIj2ae9Rs4LhshuQAHr3+dkfeler45Q+BsLyVcbM=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "documentation": "contact someone@example.org; contigs > 1000 bp",
+        "schema": "https://example.org/schemas/my-fhr-profile.json",
+        "schemaVersion": "2.1"
+      }
+    },
+    {
+      "id": "fasta-schema-raw-main-version-3-0",
+      "file": "valid/fasta-schema-raw-main-version-3-0.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V1"
+      ],
+      "description": "raw-main with schemaVersion '3.0' selects the current FHR schema (3.0).",
+      "checksum": "k+pgwb+gBIonhsJb6AhGovOt52U70+9CUHD9/33j/90=",
+      "metadata": {
+        "genome": "Synthetic FHR conformance genome",
+        "version": "1.0.0",
+        "masking": "not-masked",
+        "schema": "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/main/fhr.json",
+        "schemaVersion": "3.0"
+      }
+    },
+    {
       "id": "fasta-schema-raw-main-version-2-1",
       "file": "valid/fasta-schema-raw-main-version-2-1.fhr.fasta",
       "format": "fasta",
@@ -3752,7 +4121,7 @@
       "rules": [
         "V8"
       ],
-      "description": "raw-main with schemaVersion '2.1' is checked against v0.8.0, the last release of FHR 2 (deprecated, not invalid; readers warn).",
+      "description": "raw-main with schemaVersion '2.1' is checked against v0.8.0, the highest-numbered release of FHR 2 (deprecated, not invalid; readers warn).",
       "checksum": "caPY59m/5GoHrL9jOutg0Il2fM0uDvhKgWBB6iWE6aE=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
@@ -3783,20 +4152,69 @@
       }
     },
     {
-      "id": "fasta-schema-raw-main-version-3-0",
-      "file": "valid/fasta-schema-raw-main-version-3-0.fhr.fasta",
-      "format": "fasta",
+      "id": "fhp-fasta-schema-raw-main-version-1-0",
+      "file": "valid/fhp-fasta-schema-raw-main-version-1-0.fhp.fasta",
+      "format": "fhp-fasta",
       "compressed": false,
       "expected": "valid",
       "rules": [
-        "V1"
+        "V8"
       ],
-      "description": "raw-main with schemaVersion '3.0' selects the current FHR schema (3.0).",
-      "checksum": "k+pgwb+gBIonhsJb6AhGovOt52U70+9CUHD9/33j/90=",
+      "description": "FHP raw-main with schemaVersion '1.0' is checked against v0.8.0, the highest-numbered release of FHP 1.",
+      "checksum": "10EiSUuGR5n6m+xqaE1Ni6PfYmgxpnnqMtR0OpwkRu4=",
       "metadata": {
-        "genome": "Synthetic FHR conformance genome",
+        "proteome": "Synthetic FHP conformance protein set",
         "version": "1.0.0",
-        "masking": "not-masked"
+        "sourceType": "predicted"
+      }
+    },
+    {
+      "id": "fhgff3-schema-raw-main-version-1-0",
+      "file": "valid/fhgff3-schema-raw-main-version-1-0.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V8"
+      ],
+      "description": "FHGFF3 raw-main with schemaVersion '1.0' is checked against v0.8.0, the highest-numbered release of FHGFF3 1.",
+      "checksum": "tJR+7TzZA4hm6QN8sWcyufje3J3RYA0oN888uf7YPNg=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
+      }
+    },
+    {
+      "id": "fhp-fasta-schema-raw-main-version-1-1",
+      "file": "valid/fhp-fasta-schema-raw-main-version-1-1.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V8"
+      ],
+      "description": "FHP raw-main with schemaVersion '1.1' is checked against v0.8.0, the highest-numbered release of FHP 1.",
+      "checksum": "YKCeNWvSydvVsU7fgEI65AkgUBDVB8bbTApR9XV5ijU=",
+      "metadata": {
+        "proteome": "Synthetic FHP conformance protein set",
+        "version": "1.0.0",
+        "sourceType": "predicted"
+      }
+    },
+    {
+      "id": "fhgff3-schema-raw-main-version-1-1",
+      "file": "valid/fhgff3-schema-raw-main-version-1-1.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "V8"
+      ],
+      "description": "FHGFF3 raw-main with schemaVersion '1.1' is checked against v0.8.0, the highest-numbered release of FHGFF3 1.",
+      "checksum": "1WRd79ztmFLRVcBEixnPWpxRmuGQgP4Cm6vmx2drntk=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
       }
     },
     {
@@ -3808,7 +4226,7 @@
       "rules": [
         "V8"
       ],
-      "description": "FHP raw-main with schemaVersion '1.2' is checked against v0.8.0, the last release of FHP 1.",
+      "description": "FHP raw-main with schemaVersion '1.2' is checked against v0.8.0, the highest-numbered release of FHP 1.",
       "checksum": "41ju0nJ2khQhpAEh1gixb4/XGF0cKIIeU65uudgFBaE=",
       "metadata": {
         "proteome": "Synthetic FHP conformance protein set",
@@ -3825,7 +4243,7 @@
       "rules": [
         "V8"
       ],
-      "description": "FHGFF3 raw-main with schemaVersion '1.2' is checked against v0.8.0, the last release of FHGFF3 1.",
+      "description": "FHGFF3 raw-main with schemaVersion '1.2' is checked against v0.8.0, the highest-numbered release of FHGFF3 1.",
       "checksum": "R3UpC2i1ZHTI6fQ8OQ31jSbM025hIZePEK/mRE1YIDU=",
       "metadata": {
         "annotation": "Synthetic FHGFF3 conformance annotation",
@@ -3833,124 +4251,83 @@
       }
     },
     {
-      "id": "fhp-fasta-fhp2-minimal",
-      "file": "valid/fhp-fasta-fhp2-minimal.fhp.fasta",
-      "format": "fhp-fasta",
+      "id": "jsonld-fhr3-canonical",
+      "file": "valid/jsonld-fhr3-canonical.fhr.jsonld",
+      "format": "jsonld",
       "compressed": false,
       "expected": "valid",
       "rules": [
-        "P1",
+        "J1",
         "V3"
       ],
-      "description": "An FHP 2.0 record citing v1.0.0 with a canonical parent checksum.",
-      "checksum": "EBOOgaMyNtbWx13bCRQDoDHAayUVpe9j5Q0pTY/aflI=",
+      "description": "An FHR 3.0 record in canonical JSON-LD: the ROR author is an Organization, the ORCID author a Person, and taxon.uri the node IRI of the taxon.",
       "metadata": {
-        "proteome": "Synthetic FHP conformance protein set",
+        "schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+        "schemaVersion": "3.0",
+        "genome": "Synthetic FHR conformance genome",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "http://purl.obolibrary.org/obo/NCBITaxon_9606"
+        },
         "version": "1.0.0",
-        "sourceType": "predicted"
+        "metadataAuthor": [
+          {
+            "name": "Synthetic organization (placeholder)",
+            "nameType": "Organizational",
+            "uri": "https://ror.org/000000098"
+          }
+        ],
+        "assemblyAuthor": [
+          {
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "masking": "not-masked",
+        "documentation": "Synthetic FHR 3.0 conformance vector; not a real assembly.",
+        "checksum": "Z1p/siczUlN/N+lDB5Kg6vFRrztGErgLw9H4MfVfZeU="
       }
     },
     {
-      "id": "fhp-fasta-fhp2-taxon-itis",
-      "file": "valid/fhp-fasta-fhp2-taxon-itis.fhp.fasta",
-      "format": "fhp-fasta",
+      "id": "microdata-fhr3",
+      "file": "valid/microdata-fhr3.fhr.html",
+      "format": "microdata",
       "compressed": false,
       "expected": "valid",
       "rules": [
-        "P1"
-      ],
-      "description": "An FHP 2.0 taxon.uri in the ITIS form.",
-      "checksum": "iNQjflHcYtgpQtRIwW79jaU+hCz3KhPoA/XUKsjwkdU=",
-      "metadata": {
-        "proteome": "Synthetic FHP conformance protein set",
-        "version": "1.0.0",
-        "sourceType": "predicted"
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-database-source",
-      "file": "valid/fhp-fasta-fhp2-database-source.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "valid",
-      "rules": [
-        "P1"
-      ],
-      "description": "A database source with a non-blank name and an https url.",
-      "checksum": "EdJqKzG+zdlwnH5qk2qqzkRMfb4ZPY2zJiIQZlinU2c=",
-      "metadata": {
-        "proteome": "Synthetic FHP conformance protein set",
-        "version": "1.0.0",
-        "sourceType": "database"
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-escaped-record-markers",
-      "file": "valid/fhp-fasta-fhp2-escaped-record-markers.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "valid",
-      "rules": [
-        "P1",
-        "R11"
-      ],
-      "description": "An FHP 2.0 value with '@' and '>' escaped; it reads back with the real characters.",
-      "checksum": "YtEi2MtALHWzXIMN8K+9EPgu3G0XCbb/QWOn3c2h0EQ=",
-      "metadata": {
-        "proteome": "Synthetic FHP conformance protein set",
-        "version": "1.0.0",
-        "sourceType": "predicted",
-        "documentation": "contact someone@example.org; contigs > 1000 bp"
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-minimal",
-      "file": "valid/fhgff3-fhgff3v2-minimal.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "valid",
-      "rules": [
-        "G2",
+        "M4",
         "V3"
       ],
-      "description": "An FHGFF3 2.0 record citing v1.0.0 with a canonical genome checksum.",
-      "checksum": "UW7dhknNdKXdqakxW0zlzHMlhkNtn/CGiIrN6LMXZtc=",
+      "description": "An FHR 3.0 record in microdata with ORCID and ROR authors and an OBO taxon IRI.",
       "metadata": {
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "version": "1.0.0"
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-taxon-obo-purl",
-      "file": "valid/fhgff3-fhgff3v2-taxon-obo-purl.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "valid",
-      "rules": [
-        "G2"
-      ],
-      "description": "taxon.uri in the OBO PURL form with a matching ##species directive.",
-      "checksum": "B99ZaaE8ua8r/hCMOfTnuea98uhGzL92cdzbpwPu/pU=",
-      "metadata": {
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "version": "1.0.0"
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-raw-record-markers",
-      "file": "valid/fhgff3-fhgff3v2-raw-record-markers.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "valid",
-      "rules": [
-        "R11"
-      ],
-      "description": "A raw '@' and '>' in an FHGFF3 2.0 header: R11 applies to FASTA header lines only.",
-      "checksum": "uPBOjtIfsH0Mq4YLrrpKc4zVoKxgEYAq/GyQxiw4Y80=",
-      "metadata": {
-        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+        "schemaVersion": "3.0",
+        "genome": "Synthetic FHR conformance genome",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "http://purl.obolibrary.org/obo/NCBITaxon_9606"
+        },
         "version": "1.0.0",
-        "documentation": "contact someone@example.org; contigs > 1000 bp"
+        "metadataAuthor": [
+          {
+            "name": "Synthetic organization (placeholder)",
+            "nameType": "Organizational",
+            "uri": "https://ror.org/000000098"
+          }
+        ],
+        "assemblyAuthor": [
+          {
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "masking": "not-masked",
+        "documentation": "Synthetic FHR 3.0 conformance vector; not a real assembly.",
+        "checksum": "Z1p/siczUlN/N+lDB5Kg6vFRrztGErgLw9H4MfVfZeU="
       }
     },
     {
@@ -6600,31 +6977,75 @@
       "result": "unsupported-version"
     },
     {
-      "id": "fasta-fhr3-empty-metadata-author",
-      "file": "invalid/fasta-fhr3-empty-metadata-author.fhr.fasta",
-      "format": "fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "V3",
-      "reason": "FHR 3.0 (v1.0.0) requires at least one metadataAuthor."
-    },
-    {
-      "id": "gfa-fhr3-empty-metadata-author",
-      "file": "invalid/gfa-fhr3-empty-metadata-author.fhr.gfa",
-      "format": "gfa",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "V3",
-      "reason": "FHR 3.0 (v1.0.0) requires at least one metadataAuthor."
-    },
-    {
       "id": "fasta-fhr3-raw-record-markers",
       "file": "invalid/fasta-fhr3-raw-record-markers.fhr.fasta",
       "format": "fasta",
       "compressed": false,
       "expected": "invalid",
       "rule": "R11",
-      "reason": "A raw '@' and '>' on an FHR 3.0 FASTA header line: from FHR 3.0 R11 is an error, not a warning (the same value is valid in fasta-raw-record-markers, which states 2.0)."
+      "reason": "A raw '@' and '>' on an FHR 3.0 FASTA header line: from FHR 3.0 R11 is an error (the same value is valid with a warning in a record that states 2.x)."
+    },
+    {
+      "id": "fasta-fhr3-raw-greater-than",
+      "file": "invalid/fasta-fhr3-raw-greater-than.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "A raw '>' alone on an FHR 3.0 FASTA header line: from FHR 3.0 R11 is an error (the same value is valid with a warning in a record that states 2.x)."
+    },
+    {
+      "id": "fasta-fhr3-raw-at-sign",
+      "file": "invalid/fasta-fhr3-raw-at-sign.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "A raw '@' alone on an FHR 3.0 FASTA header line: from FHR 3.0 R11 is an error (the same value is valid with a warning in a record that states 2.x)."
+    },
+    {
+      "id": "fhp-fasta-fhp2-raw-record-markers",
+      "file": "invalid/fhp-fasta-fhp2-raw-record-markers.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "A raw '@' and '>' on an FHP 2.0 header line: from FHP 2.0 R11 is an error.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "contact someone@example.org; contigs > 1000 bp",
+        "checksum": "dFNgYUiAoUm3HRHHTjHWwOyeDY7G6fMznwO4mTdvJbY="
+      }
+    },
+    {
+      "id": "fasta-schema-raw-main-version-3-0-raw-record-markers",
+      "file": "invalid/fasta-schema-raw-main-version-3-0-raw-record-markers.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "raw-main with '3.0' selects the current FHR schema, and the stated version is 3.0, so a raw '@' and '>' is an R11 error."
     },
     {
       "id": "fasta-fhr3-blank-genome",
@@ -6633,25 +7054,16 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "genome is only spaces: required strings are non-blank. The v1.0.0 schema the record cites rejects it."
+      "reason": "genome is only spaces. The value is blank: the FHT 1.0 non-blank class rejects it. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
-      "id": "fasta-fhr3-blank-version",
-      "file": "invalid/fasta-fhr3-blank-version.fhr.fasta",
+      "id": "fasta-fhr3-empty-metadata-author",
+      "file": "invalid/fasta-fhr3-empty-metadata-author.fhr.fasta",
       "format": "fasta",
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "version is one ideographic space, which is whitespace in Python and ECMA-262. The v1.0.0 schema the record cites rejects it."
-    },
-    {
-      "id": "fasta-fhr3-empty-assembly-author",
-      "file": "invalid/fasta-fhr3-empty-assembly-author.fhr.fasta",
-      "format": "fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "V3",
-      "reason": "assemblyAuthor is an empty list. The v1.0.0 schema the record cites rejects it."
+      "reason": "metadataAuthor is an empty list. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-author-without-name",
@@ -6660,7 +7072,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "An assembly author without a name. The v1.0.0 schema the record cites rejects it."
+      "reason": "A metadata author without a name. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-blank-author-name",
@@ -6669,7 +7081,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "A metadata author whose name is a space. The v1.0.0 schema the record cites rejects it."
+      "reason": "A metadata author whose name is a space. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-taxon-without-uri",
@@ -6678,34 +7090,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "taxon has no uri; FHR 3.0 requires one. The v1.0.0 schema the record cites rejects it."
-    },
-    {
-      "id": "fasta-fhr3-taxon-blank-name",
-      "file": "invalid/fasta-fhr3-taxon-blank-name.fhr.fasta",
-      "format": "fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "V3",
-      "reason": "taxon.name is present but blank. The v1.0.0 schema the record cites rejects it."
-    },
-    {
-      "id": "fasta-fhr3-taxon-uri-other-form",
-      "file": "invalid/fasta-fhr3-taxon-uri-other-form.fhr.fasta",
-      "format": "fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "V3",
-      "reason": "An NCBI Taxonomy URL that is not one of the accepted forms. The v1.0.0 schema the record cites rejects it."
-    },
-    {
-      "id": "fasta-fhr3-taxon-uri-https-obo",
-      "file": "invalid/fasta-fhr3-taxon-uri-https-obo.fhr.fasta",
-      "format": "fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "V3",
-      "reason": "The OBO PURL is accepted in its canonical http form only. The v1.0.0 schema the record cites rejects it."
+      "reason": "taxon has no uri; the new majors require one. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-taxon-uri-leading-zero",
@@ -6714,7 +7099,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "A taxon number with a leading zero. The v1.0.0 schema the record cites rejects it."
+      "reason": "A taxon number with a leading zero. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-orcid-organizational",
@@ -6723,7 +7108,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "An Organizational author with an ORCID iD. The v1.0.0 schema the record cites rejects it."
+      "reason": "An Organizational author with an ORCID iD. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-ror-personal",
@@ -6732,7 +7117,763 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "A Personal author with a ROR identifier. The v1.0.0 schema the record cites rejects it."
+      "reason": "A Personal author with a ROR identifier. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-version",
+      "file": "invalid/fasta-fhr3-blank-version.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "version is one ideographic space (U+3000), whitespace in Python and ECMA-262. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "gfa-fhr3-blank-genome",
+      "file": "invalid/gfa-fhr3-blank-genome.fhr.gfa",
+      "format": "gfa",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "genome is only spaces. The value is blank: the FHT 1.0 non-blank class rejects it. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "gfa-fhr3-empty-metadata-author",
+      "file": "invalid/gfa-fhr3-empty-metadata-author.fhr.gfa",
+      "format": "gfa",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "metadataAuthor is an empty list. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fhp-fasta-fhp2-blank-proteome",
+      "file": "invalid/fhp-fasta-fhp2-blank-proteome.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "proteome is only spaces. The value is blank: the FHT 1.0 non-blank class rejects it. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "   ",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "i4jiMQ48IAawoGwYJtQQ+4+di9y/6aNWHLjuFEuauqw="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-empty-metadata-author",
+      "file": "invalid/fhp-fasta-fhp2-empty-metadata-author.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "metadataAuthor is an empty list. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "/XFeNcM2fXfvz/xBnDKumL1yov/NgS8CNKhOcMeEyek="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-author-without-name",
+      "file": "invalid/fhp-fasta-fhp2-author-without-name.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A metadata author without a name. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "nameType": "Personal",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "9ovTbLtKsEszK27TNWYBY/eGnqKgwL6cnWBEYkjHshc="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-blank-author-name",
+      "file": "invalid/fhp-fasta-fhp2-blank-author-name.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A metadata author whose name is a space. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": " "
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "Utur6jy82Pu4d9//p3P3HPqMIjUuYkAmqdK/bcpVDMM="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-taxon-without-uri",
+      "file": "invalid/fhp-fasta-fhp2-taxon-without-uri.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "taxon has no uri; the new majors require one. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "PKUz6ZA4H/jfnetBAlq0XcVEby4lU6c56whaV2IOIok="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-taxon-uri-leading-zero",
+      "file": "invalid/fhp-fasta-fhp2-taxon-uri-leading-zero.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A taxon number with a leading zero. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:09606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "cpXT2pnNea9lejx8qs4TGBIKuN3aofyrSMI8y6bpXhk="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-orcid-organizational",
+      "file": "invalid/fhp-fasta-fhp2-orcid-organizational.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "An Organizational author with an ORCID iD. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic organization (placeholder)",
+            "nameType": "Organizational",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "wdM3hYiOqMYhlYKQUuQ6WVbL8MkrAtShg3U5YbQB+Q4="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-ror-personal",
+      "file": "invalid/fhp-fasta-fhp2-ror-personal.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A Personal author with a ROR identifier. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
+            "uri": "https://ror.org/000000098"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "ddwyy/zsAbIC5A4CGrZetZiBPZhaN/DiOU23Oc0a8Q8="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-blank-version",
+      "file": "invalid/fhp-fasta-fhp2-blank-version.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "version is one ideographic space (U+3000), whitespace in Python and ECMA-262. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "\u3000",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "NR6kN/SShaPXyscDtMZQCzg+URysqIGMlpZUklKojDs="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-blank-annotation",
+      "file": "invalid/fhgff3-fhgff3v2-blank-annotation.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "annotation is only spaces. The value is blank: the FHT 1.0 non-blank class rejects it. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "   ",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "C7A3bNpgj0WAmieumtZes0KA1SlajT7S4y8V3nuFoDc="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-empty-metadata-author",
+      "file": "invalid/fhgff3-fhgff3v2-empty-metadata-author.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "metadataAuthor is an empty list. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "ftmZ7nWdHYp/nvDHEOOv5geoEiB73c6TFooox7i670g="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-author-without-name",
+      "file": "invalid/fhgff3-fhgff3v2-author-without-name.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A metadata author without a name. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "nameType": "Personal",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "e/epQeIdFIEXcTiHCCVu23LP5FZ7gmtSrriHKZEVcGM="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-blank-author-name",
+      "file": "invalid/fhgff3-fhgff3v2-blank-author-name.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A metadata author whose name is a space. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": " "
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "/DcNQ4Gfz5FxkVkXhczvTaRf9FPCrFR6Tmr5dr0YMas="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-without-uri",
+      "file": "invalid/fhgff3-fhgff3v2-taxon-without-uri.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "taxon has no uri; the new majors require one. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "cwwsel7ChrnOZiAkOLFjI+i9bX7JQVm0I3eUBMck+MM="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-uri-leading-zero",
+      "file": "invalid/fhgff3-fhgff3v2-taxon-uri-leading-zero.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A taxon number with a leading zero. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:09606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "rfhSILQ5M4XEsmTQ1mIxgWC0KeCXZM19QUzQt5IC2JE="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-orcid-organizational",
+      "file": "invalid/fhgff3-fhgff3v2-orcid-organizational.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "An Organizational author with an ORCID iD. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic organization (placeholder)",
+            "nameType": "Organizational",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "WSxTL3wizTD1JWeUuqWjUQy/wnmFit5ZuHoTrw3FWOU="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-ror-personal",
+      "file": "invalid/fhgff3-fhgff3v2-ror-personal.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A Personal author with a ROR identifier. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
+            "uri": "https://ror.org/000000098"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "mjmhLhxLeBF8Zf9GIaGEWlX1jeGjCSpSpI6O0UJIgDs="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-blank-version",
+      "file": "invalid/fhgff3-fhgff3v2-blank-version.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "version is one ideographic space (U+3000), whitespace in Python and ECMA-262. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "\u3000",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "fsEGhe429MfNcvonqQGIP1fQynDjE631AXcy4YEoZyY="
+      }
+    },
+    {
+      "id": "gfa-fhr3-link-javascript",
+      "file": "invalid/gfa-fhr3-link-javascript.fhr.gfa",
+      "format": "gfa",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: relatedLink in an FHR 3.0 GFA header. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-empty-assembly-author",
+      "file": "invalid/fasta-fhr3-empty-assembly-author.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "assemblyAuthor is an empty list. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-version-bom",
+      "file": "invalid/fasta-fhr3-blank-version-bom.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "version is the single character \\uFEFF (written escaped), which the non-blank class counts as blank. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-version-nbsp",
+      "file": "invalid/fasta-fhr3-blank-version-nbsp.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "version is the single character \\u00A0 (written escaped), which the non-blank class counts as blank. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-version-nel",
+      "file": "invalid/fasta-fhr3-blank-version-nel.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "version is the single character \\x85 (written escaped), which the non-blank class counts as blank. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-blank-name",
+      "file": "invalid/fasta-fhr3-taxon-blank-name.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "taxon.name is present but blank. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-uri-other-form",
+      "file": "invalid/fasta-fhr3-taxon-uri-other-form.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An NCBI Taxonomy URL that is not one of the accepted forms. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-uri-zero",
+      "file": "invalid/fasta-fhr3-taxon-uri-zero.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "Taxon number 0: taxids and TSNs start at 1. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-uri-upper-case-scheme",
+      "file": "invalid/fasta-fhr3-taxon-uri-upper-case-scheme.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "The taxon URL forms are exact, scheme letters included. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-uri-itis-leading-zero",
+      "file": "invalid/fasta-fhr3-taxon-uri-itis-leading-zero.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An ITIS TSN with a leading zero. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-uri-datasets-without-slash",
+      "file": "invalid/fasta-fhr3-taxon-uri-datasets-without-slash.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "The NCBI Datasets form is accepted with its trailing slash only. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-taxon-uri-trailing-newline",
+      "file": "invalid/fasta-fhr3-taxon-uri-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "taxon.uri ends with a line feed: ECMA-262's $ does not match before it (#264). The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-author-uri-other",
@@ -6741,25 +7882,79 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "An author uri that is neither an ORCID iD nor a ROR identifier. The v1.0.0 schema the record cites rejects it."
+      "reason": "An author uri that is neither an ORCID iD nor a ROR identifier. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
-      "id": "fasta-fhr3-link-javascript",
-      "file": "invalid/fasta-fhr3-link-javascript.fhr.fasta",
+      "id": "fasta-fhr3-author-uri-trailing-newline",
+      "file": "invalid/fasta-fhr3-author-uri-trailing-newline.fhr.fasta",
       "format": "fasta",
       "compressed": false,
       "expected": "invalid",
-      "rule": "R14",
-      "reason": "A javascript: relatedLink: from FHR 3.0 the link-scheme pattern makes it invalid (the same value is valid with a warning in fasta-link-scheme-warning, which states 2.0)."
+      "rule": "V3",
+      "reason": "An author uri that ends with a line feed (#264). The v1.0.0 FHR schema the record cites rejects it."
     },
     {
-      "id": "fasta-fhr3-link-empty-authority",
-      "file": "invalid/fasta-fhr3-link-empty-authority.fhr.fasta",
+      "id": "fasta-fhr3-author-without-name-assembly",
+      "file": "invalid/fasta-fhr3-author-without-name-assembly.fhr.fasta",
       "format": "fasta",
       "compressed": false,
       "expected": "invalid",
-      "rule": "R14",
-      "reason": "An https link with an empty authority: a URI, but from FHR 3.0 an http, https or ftp link names a host."
+      "rule": "V3",
+      "reason": "An assembly author without a name. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-genome-synonym",
+      "file": "invalid/fasta-fhr3-blank-genome-synonym.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "A genomeSynonym item that is a space. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-instrument",
+      "file": "invalid/fasta-fhr3-blank-instrument.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An instrument item that is a tab. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-identifier",
+      "file": "invalid/fasta-fhr3-blank-identifier.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An identifier item whose part after the prefix is a space. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-legacy-software",
+      "file": "invalid/fasta-fhr3-blank-legacy-software.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "A legacy assemblySoftware string that is a space. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-software-name",
+      "file": "invalid/fasta-fhr3-blank-software-name.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An assembly software whose name is a space. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-blank-command-line-option",
+      "file": "invalid/fasta-fhr3-blank-command-line-option.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "A commandLineOption item that is a space. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-version-2-1",
@@ -6768,7 +7963,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "The v1.0.0 FHR schema accepts only schemaVersion '3.0'; V8 never applies to a versioned URL."
+      "reason": "The v1.0.0 FHR schema accepts only schemaVersion '3.0'; V8 never applies to a versioned URL. The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-schema-other-value",
@@ -6777,7 +7972,811 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V5",
-      "reason": "Any other schema value is FHR; FHR 3.0 constrains schema to a FAIR-bioHeaders FHR URL, so a record that states 3.0 with it is invalid."
+      "reason": "Any other schema value is FHR (V5); FHR 3.0 constrains schema to a FAIR-bioHeaders FHR URL, so a record that states 3.0 with it is invalid. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-schema-trailing-newline",
+      "file": "invalid/fasta-fhr3-schema-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V5",
+      "reason": "schema ends with a line feed: it is not a release URL, so it is read as any other value (V5), which FHR 3.0's schema pattern rejects under ECMA-262 (#264). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-javascript",
+      "file": "invalid/fasta-fhr3-link-javascript.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: relatedLink (valid with a warning in fasta-link-scheme-warning, which states 2.0). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-empty-authority",
+      "file": "invalid/fasta-fhr3-link-empty-authority.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "An https link whose authority is empty. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-query-without-host",
+      "file": "invalid/fasta-fhr3-link-query-without-host.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "An http link that has a query but no host. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-port-without-host",
+      "file": "invalid/fasta-fhr3-link-port-without-host.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "An http link that has a port but no host. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-non-ascii",
+      "file": "invalid/fasta-fhr3-link-non-ascii.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link with a non-ASCII character; percent-encode or punycode it (fasta-fhr3-link-schemes holds the ASCII form). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-space",
+      "file": "invalid/fasta-fhr3-link-space.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link with a space. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-trailing-newline",
+      "file": "invalid/fasta-fhr3-link-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link that ends with a line feed (#264). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-accession-url-javascript",
+      "file": "invalid/fasta-fhr3-accession-url-javascript.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: accessionID.url. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-software-uri-javascript",
+      "file": "invalid/fasta-fhr3-software-uri-javascript.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: assemblySoftware uri. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-protocol-javascript",
+      "file": "invalid/fasta-fhr3-protocol-javascript.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: assemblyProtocol. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-bidi",
+      "file": "invalid/fasta-fhr3-link-bidi.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link with a right-to-left override (U+202E, written escaped). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-zero-width",
+      "file": "invalid/fasta-fhr3-link-zero-width.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link with a zero-width space (U+200B, written escaped). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fhp-fasta-fhp2-noncanonical-parent",
+      "file": "invalid/fhp-fasta-fhp2-noncanonical-parent.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema pattern. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "OtcMAQ8E2PYEqoQJsBkgjvZGWA7pQIuNzLMyRkStKhY="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-blank-software-name",
+      "file": "invalid/fhp-fasta-fhp2-blank-software-name.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A software whose name is a space. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "predictionSoftware": [
+          {
+            "name": " "
+          }
+        ],
+        "checksum": "qVvRrU5e3IQmC0jOQi+W7LFZF1bJxWJ9NEK3ag8qH54="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-blank-source-name",
+      "file": "invalid/fhp-fasta-fhp2-blank-source-name.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A source whose name is a space. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "source": [
+          {
+            "name": " "
+          }
+        ],
+        "checksum": "Gp8y6w4aIMGxg1H75jp9HAX+tV+Pm6PqcOBbheFm+II="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-taxon-uri-other-form",
+      "file": "invalid/fhp-fasta-fhp2-taxon-uri-other-form.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "A taxonomy URL outside the accepted forms (a UniProt mirror). The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://www.uniprot.org/taxonomy/9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "gBY9RT2mxeBOZXeObDLgZRu8bDwG94IeORt2L79K2gY="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-version-1-2",
+      "file": "invalid/fhp-fasta-fhp2-version-1-2.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "The v1.0.0 schema accepts only schemaVersion '2.0'. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "1.2",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "18v26JMFYM460lmL7xZHwhrFoq/R1Ahh/FUJFUoRCm4="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-software-uri-javascript",
+      "file": "invalid/fhp-fasta-fhp2-software-uri-javascript.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: software uri. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "predictionSoftware": [
+          {
+            "name": "synthetic-tool",
+            "uri": "javascript:void(0)"
+          }
+        ],
+        "checksum": "/Ksk6xMRPy4AjPRflLmNnYgkefPLCPntExlyE5CRzZ4="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-source-url-javascript",
+      "file": "invalid/fhp-fasta-fhp2-source-url-javascript.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: source url. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "source": [
+          {
+            "name": "Synthetic source (placeholder)",
+            "url": "javascript:void(0)"
+          }
+        ],
+        "checksum": "4O2WOnrznwLxCtZyeNU361D3fjK50Z9PxfxbT/RFh84="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-noncanonical-genome-checksum",
+      "file": "invalid/fhgff3-fhgff3v2-noncanonical-genome-checksum.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema pattern. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "PWgK8qMdsrNZ03xuKMH9faPFWBdfyS72NcMqJ8ZlYJ0="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-blank-software-name",
+      "file": "invalid/fhgff3-fhgff3v2-blank-software-name.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A software whose name is a space. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "annotationSoftware": [
+          {
+            "name": " "
+          }
+        ],
+        "checksum": "Zh4Y9ZrhFsCDB/O0NIOt/LKDHk1alRUTIh2ZN8LbbEM="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-blank-source-name",
+      "file": "invalid/fhgff3-fhgff3v2-blank-source-name.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A source whose name is a space. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "source": [
+          {
+            "name": " "
+          }
+        ],
+        "checksum": "d3kJ5r3zVchhvypfaicF+M6mNR2KjqbEwZflgTcshOE="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-uri-other-form",
+      "file": "invalid/fhgff3-fhgff3v2-taxon-uri-other-form.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A taxonomy URL outside the accepted forms (a UniProt mirror). The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://www.uniprot.org/taxonomy/9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "c8YE27pDF/Qn/QV77GeFbqbMnn6r+bRrSVtEbPCwXkU="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-version-1-2",
+      "file": "invalid/fhgff3-fhgff3v2-version-1-2.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "The v1.0.0 schema accepts only schemaVersion '2.0'. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "1.2",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "wYDsO3eahDf407NdrvFgdCDLGDFXwy7YMuDKAlNIH2E="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-software-uri-javascript",
+      "file": "invalid/fhgff3-fhgff3v2-software-uri-javascript.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: software uri. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "annotationSoftware": [
+          {
+            "name": "synthetic-tool",
+            "uri": "javascript:void(0)"
+          }
+        ],
+        "checksum": "zUmDn0AjHznbeS4Kea7oNgySo8TRxzaKmRCDZ4d16Dw="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-source-url-javascript",
+      "file": "invalid/fhgff3-fhgff3v2-source-url-javascript.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: source url. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "source": [
+          {
+            "name": "Synthetic source (placeholder)",
+            "url": "javascript:void(0)"
+          }
+        ],
+        "checksum": "Q8OxeUKPbVNmWh392ChqWaeF+EurBFLR2yKKaTBvgog="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-blank-identifier",
+      "file": "invalid/fhgff3-fhgff3v2-blank-identifier.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "An identifier item whose part after the prefix is an ideographic space. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "identifier": [
+          "ex:\u3000"
+        ],
+        "checksum": "plYw5sY8ONLe9tdO1LvOHSwR7+VNedZuLnrJJviv7KU="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-blank-command-line-option",
+      "file": "invalid/fhp-fasta-fhp2-blank-command-line-option.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "An empty commandLineOption item. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "predictionSoftware": [
+          {
+            "name": "synthetic-predictor",
+            "commandLineOption": [
+              ""
+            ]
+          }
+        ],
+        "checksum": "2SaKaMU8HAZLRLruH2nkWr3pfvOMqC5ceejrFPjy+RI="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-link-javascript",
+      "file": "invalid/fhp-fasta-fhp2-link-javascript.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: predictionProtocol. The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "predictionProtocol": "javascript:void(0)",
+        "checksum": "2HATu5OaiESLjpZ6Bpi0T0+Lz6aIwv/Y5Bsi5+c7rVI="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-link-javascript",
+      "file": "invalid/fhgff3-fhgff3v2-link-javascript.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A javascript: annotationProtocol. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "annotationProtocol": "javascript:void(0)",
+        "checksum": "mXvYF8lWf/MUif850lQYP5yjwa595hsetg4Zo+3llM4="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-noncanonical-checksum",
+      "file": "invalid/fhp-fasta-fhp2-noncanonical-checksum.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R4",
+      "reason": "The FHP 2.0 root checksum decodes to the right digest but sets an unused bit; invalid by R4 in every version and by the schema pattern from FHP 2.0."
     },
     {
       "id": "fasta-schema-raw-main-version-2-5",
@@ -6787,6 +8786,24 @@
       "expected": "invalid",
       "rule": "V8",
       "reason": "No release carries FHR 2.5, so V8 does not apply: raw-main selects the current schema (3.0), which rejects it."
+    },
+    {
+      "id": "fasta-schema-raw-main-version-string-1-0",
+      "file": "invalid/fasta-schema-raw-main-version-string-1-0.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V8",
+      "reason": "FHR 1 is the number 1, so no release carries the string '1.0', so V8 does not apply: raw-main selects the current schema (3.0), which rejects it."
+    },
+    {
+      "id": "fasta-schema-raw-main-version-2-01",
+      "file": "invalid/fasta-schema-raw-main-version-2-01.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V8",
+      "reason": "'2.01' is not a MAJOR.MINOR string (no leading zeros), so V8 does not apply: raw-main selects the current schema (3.0), which rejects it."
     },
     {
       "id": "fasta-schema-raw-main-version-2-1-invalid",
@@ -6807,674 +8824,71 @@
       "reason": "No release carries FHP 1.5: raw-main selects the current FHP schema (2.0), which rejects it."
     },
     {
-      "id": "fhp-fasta-fhp2-raw-record-markers",
-      "file": "invalid/fhp-fasta-fhp2-raw-record-markers.fhp.fasta",
-      "format": "fhp-fasta",
+      "id": "jsonld-fhr3-ror-personal",
+      "file": "invalid/jsonld-fhr3-ror-personal.fhr.jsonld",
+      "format": "jsonld",
       "compressed": false,
       "expected": "invalid",
-      "rule": "R11",
-      "reason": "A raw '@' and '>' on an FHP 2.0 header line: from FHP 2.0 R11 is an error."
-    },
-    {
-      "id": "fhp-fasta-fhp2-blank-proteome",
-      "file": "invalid/fhp-fasta-fhp2-blank-proteome.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "proteome is a tab. The v1.0.0 FHP schema rejects it.",
+      "rule": "J6",
+      "reason": "A Personal author with a ROR identifier: the metadata fails FHR 3.0.",
       "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "\t",
-        "sourceType": "predicted",
+        "schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+        "schemaVersion": "3.0",
+        "genome": "Synthetic FHR conformance genome",
         "taxon": {
           "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
+          "uri": "http://purl.obolibrary.org/obo/NCBITaxon_9606"
         },
         "version": "1.0.0",
         "metadataAuthor": [
           {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "n9gsD30jfeBfnobJjy4hFasNby2SiMNkYrY031FAle0="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-author-without-name",
-      "file": "invalid/fhp-fasta-fhp2-author-without-name.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "An author without a name. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "nameType": "Organizational"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "CsHiOh6pGRhI3YwkmyskyYkwqGsmG0nmzmmy/Jlau4g="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-taxon-without-uri",
-      "file": "invalid/fhp-fasta-fhp2-taxon-without-uri.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "taxon has no uri. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "OdsxRlItX65CJQCPnJLviqqud1S6SMnjwYXYrWaudEw="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-taxon-uri-other-form",
-      "file": "invalid/fhp-fasta-fhp2-taxon-uri-other-form.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "A taxonomy URL outside the accepted forms. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://www.uniprot.org/taxonomy/9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "efCe3WMQ2n1mt1B5w7xVPichnqj3z8X+amgJbtjlWH0="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-ror-personal",
-      "file": "invalid/fhp-fasta-fhp2-ror-personal.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "A Personal author with a ROR identifier. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Josiah Carberry",
+            "name": "Josiah Carberry (ORCID example iD)",
             "nameType": "Personal",
-            "uri": "https://ror.org/000000000"
+            "uri": "https://ror.org/000000098"
           }
         ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
+        "assemblyAuthor": [
           {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "FNhyXykQBwJhs/RowXyl/9xatSvi+GO8qJFydqIRhYw="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-noncanonical-parent",
-      "file": "invalid/fhp-fasta-fhp2-noncanonical-parent.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema pattern. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "sfgK1vdRz5y76lRCBagFXH15hxIsCOASuZjXCXJ05hQ="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-blank-source-name",
-      "file": "invalid/fhp-fasta-fhp2-blank-source-name.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "A source whose name is a space. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "mixed",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "source": [
-          {
-            "name": " "
-          }
-        ],
-        "checksum": "poxCIZFT8YVwDw3Wt8bebBbUlXQQm6ZZJaUAS61zSWg="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-empty-metadata-author",
-      "file": "invalid/fhp-fasta-fhp2-empty-metadata-author.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "metadataAuthor is an empty list. The v1.0.0 FHP schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "qyNaB81+VopusJ37YBMbUDPTQGBNrxtnZrZXcEmKOy4="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-link-javascript",
-      "file": "invalid/fhp-fasta-fhp2-link-javascript.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "R14",
-      "reason": "A javascript: predictionProtocol in FHP 2.0: the link-scheme pattern rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "2.0",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "predictionProtocol": "javascript:void(0)",
-        "checksum": "tVI1xsPBr02Y70ys7UIlF5FD1f6juJ57xI+/V6EpL6M="
-      }
-    },
-    {
-      "id": "fhp-fasta-fhp2-version-1-2",
-      "file": "invalid/fhp-fasta-fhp2-version-1-2.fhp.fasta",
-      "format": "fhp-fasta",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "P1",
-      "reason": "The v1.0.0 FHP schema accepts only schemaVersion '2.0'.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
-        "schemaVersion": "1.2",
-        "proteome": "Synthetic FHP conformance protein set",
-        "sourceType": "predicted",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-11",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "translatedFrom"
-          }
-        ],
-        "documentation": "Synthetic FHP 2.0 conformance vector.",
-        "checksum": "Xjc7mfwyAYJn3WFM6agfRAav4HrVfsQ4SBZKXyknZpU="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-blank-annotation",
-      "file": "invalid/fhgff3-fhgff3v2-blank-annotation.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "annotation is a space. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": " ",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "Bkbjj2QcKWd4WbyIsXAQ1zxRLppsC27DTKE2pUlLnzk="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-taxon-without-uri",
-      "file": "invalid/fhgff3-fhgff3v2-taxon-without-uri.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "taxon has no uri. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "Jeq7T8l/5BcOns0Z1a0LOTUCAJ6Qs6mv1764IX+lnKY="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-taxon-uri-other-form",
-      "file": "invalid/fhgff3-fhgff3v2-taxon-uri-other-form.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "A taxonomy URL outside the accepted forms. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://bioregistry.io/ncbitaxon:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "/jq8f1mk+WXy9K1e8a6Q7sv00mpNjJAY3q8Tmwvqmyc="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-orcid-organizational",
-      "file": "invalid/fhgff3-fhgff3v2-orcid-organizational.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "An Organizational author with an ORCID iD. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic organization (placeholder)",
-            "nameType": "Organizational",
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
             "uri": "https://orcid.org/0000-0002-1825-0097"
           }
         ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "E+SWGK4DH02iXwjF0qJiT+v0Z9iIYmQKIEUvgEXXO+U="
+        "dateCreated": "2026-12-20",
+        "masking": "not-masked",
+        "documentation": "Synthetic FHR 3.0 conformance vector; not a real assembly.",
+        "checksum": "Z1p/siczUlN/N+lDB5Kg6vFRrztGErgLw9H4MfVfZeU="
       }
     },
     {
-      "id": "fhgff3-fhgff3v2-noncanonical-genome-checksum",
-      "file": "invalid/fhgff3-fhgff3v2-noncanonical-genome-checksum.fhgff3.gff3",
-      "format": "fhgff3",
+      "id": "microdata-fhr3-empty-author",
+      "file": "invalid/microdata-fhr3-empty-author.fhr.html",
+      "format": "microdata",
       "compressed": false,
       "expected": "invalid",
-      "rule": "G2",
-      "reason": "A genome checksum that sets an unused base64 bit (R4), now a schema pattern. The v1.0.0 FHGFF3 schema rejects it.",
+      "rule": "M4",
+      "reason": "metadataAuthor is an empty list: the metadata fails FHR 3.0.",
       "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+        "schemaVersion": "3.0",
+        "genome": "Synthetic FHR conformance genome",
         "taxon": {
           "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "JnVzYUp1TPjbIvvllBHIVOFf5tbXxevejMS3znyhYSA="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-blank-software-name",
-      "file": "invalid/fhgff3-fhgff3v2-blank-software-name.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "An annotation software whose name is a space. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "annotationSoftware": [
-          {
-            "name": " "
-          }
-        ],
-        "checksum": "Hh5MbhlmZGuCdvjsF/A3lvC8Q5I8KA/k+0acNSXj5Y4="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-version-1-2",
-      "file": "invalid/fhgff3-fhgff3v2-version-1-2.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "The v1.0.0 FHGFF3 schema accepts only schemaVersion '2.0'. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "1.2",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "YYpzjwthRbcZYXlNI4fwIdKhl53Yktm+K84awCxn90s="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-empty-metadata-author",
-      "file": "invalid/fhgff3-fhgff3v2-empty-metadata-author.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "G2",
-      "reason": "metadataAuthor is an empty list. The v1.0.0 FHGFF3 schema rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
+          "uri": "http://purl.obolibrary.org/obo/NCBITaxon_9606"
         },
         "version": "1.0.0",
         "metadataAuthor": [],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
+        "assemblyAuthor": [
           {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
+            "uri": "https://orcid.org/0000-0002-1825-0097"
           }
         ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "checksum": "TwwzO6qwWR/7pkDYNXnMSfzUQSXoXGW5UfcZxorvV+Y="
-      }
-    },
-    {
-      "id": "fhgff3-fhgff3v2-link-javascript",
-      "file": "invalid/fhgff3-fhgff3v2-link-javascript.fhgff3.gff3",
-      "format": "fhgff3",
-      "compressed": false,
-      "expected": "invalid",
-      "rule": "R14",
-      "reason": "A javascript: annotationProtocol in FHGFF3 2.0: the link-scheme pattern rejects it.",
-      "metadata": {
-        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
-        "schemaVersion": "2.0",
-        "annotation": "Synthetic FHGFF3 conformance annotation",
-        "taxon": {
-          "name": "Homo sapiens",
-          "uri": "https://identifiers.org/taxonomy:9606"
-        },
-        "version": "1.0.0",
-        "metadataAuthor": [
-          {
-            "name": "Synthetic metadata author (placeholder)"
-          }
-        ],
-        "dateCreated": "2026-10-13",
-        "derivedFrom": [
-          {
-            "headerType": "FHR",
-            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-            "relationship": "annotates"
-          }
-        ],
-        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
-        "annotationProtocol": "javascript:void(0)",
-        "checksum": "lzbfwo0hqA+2cNmJCyCIMGhndrGegr+RS3LtsrCzaWk="
+        "dateCreated": "2026-12-20",
+        "masking": "not-masked",
+        "documentation": "Synthetic FHR 3.0 conformance vector; not a real assembly.",
+        "checksum": "Z1p/siczUlN/N+lDB5Kg6vFRrztGErgLw9H4MfVfZeU="
       }
     },
     {

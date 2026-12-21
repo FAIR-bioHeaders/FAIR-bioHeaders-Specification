@@ -7,16 +7,16 @@
 ;~  uri: https://identifiers.org/taxonomy:9606
 ;~version: '1.0.0'
 ;~metadataAuthor:
-;~- name: Josiah Carberry
+;~- name: Josiah Carberry (ORCID example iD)
 ;~  nameType: Personal
-;~  uri: https://ror.org/000000000
-;~dateCreated: '2026-10-11'
+;~  uri: https://ror.org/000000098
+;~dateCreated: '2026-12-20'
 ;~derivedFrom:
 ;~- headerType: FHR
 ;~  checksum: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 ;~  relationship: translatedFrom
 ;~documentation: 'Synthetic FHP 2.0 conformance vector.'
-;~checksum: FNhyXykQBwJhs/RowXyl/9xatSvi+GO8qJFydqIRhYw=
+;~checksum: ddwyy/zsAbIC5A4CGrZetZiBPZhaN/DiOU23Oc0a8Q8=
 >prot1 synthetic protein with a terminal stop
 MKTAYIAKQRQISFVKSHFSRQ*
 >prot2 synthetic protein with rare and ambiguous residues

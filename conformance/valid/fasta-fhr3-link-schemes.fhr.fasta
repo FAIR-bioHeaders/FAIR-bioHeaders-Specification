@@ -19,7 +19,9 @@
 ;~- 'doi:10.0000/synthetic'
 ;~- 'urn:example:synthetic'
 ;~- 'info:example/synthetic'
-;~checksum: SEuvNr3XJ9EXi4wfr8CyErrPgtBt9dOPtTDjm1dMrLI=
+;~- 'https://xn--x-9ia.example/caf%C3%A9'
+;~- 'http://[2001:db8::1]:8080/'
+;~checksum: HVp3U6stGC55hOfVWpo0IuDZW/LXxnjkha+bOP1a0z4=
 >Contig1 synthetic sequence
 ACGTACGTAC
 GGTTAACCAT

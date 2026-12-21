@@ -7,13 +7,13 @@
 ;~  uri: https://identifiers.org/taxonomy:9606
 ;~version: '1.0.0'
 ;~metadataAuthor: []
-;~dateCreated: '2026-10-11'
+;~dateCreated: '2026-12-20'
 ;~derivedFrom:
 ;~- headerType: FHR
 ;~  checksum: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 ;~  relationship: translatedFrom
 ;~documentation: 'Synthetic FHP 2.0 conformance vector.'
-;~checksum: qyNaB81+VopusJ37YBMbUDPTQGBNrxtnZrZXcEmKOy4=
+;~checksum: /XFeNcM2fXfvz/xBnDKumL1yov/NgS8CNKhOcMeEyek=
 >prot1 synthetic protein with a terminal stop
 MKTAYIAKQRQISFVKSHFSRQ*
 >prot2 synthetic protein with rare and ambiguous residues

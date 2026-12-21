@@ -11,7 +11,7 @@
 #~- name: Synthetic assembly author (placeholder)
 #~dateCreated: '2026-12-20'
 #~masking: not-masked
-#~documentation: contact someone@example.org; contigs > 1000 bp
-#~checksum: Gw9p1rNlxuERrcEiLWTTnH3jeb03HZvL5NfkEm7mIUk=
+#~documentation: 'contact someone@example.org; contigs > 1000 bp'
+#~checksum: cx017E1QNBr1EJtDQYAMDyBn60z8x/Jf4DL3jeJnoYE=
 H	VN:Z:1.0
 S	Contig1	ACGTACGTACGGTTAACCAT

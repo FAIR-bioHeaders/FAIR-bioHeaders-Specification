@@ -251,6 +251,89 @@ def fhr_checksum(data, kind):
     return value, base64.b64encode(sha.digest()).decode("ascii")
 
 
+# R11 keyed to the stated version (docs/FORMAT.md R11, docs/SCHEMA-VERSIONS.md "Format
+# and reading rules"): from these versions of the type the record selects, a raw ">" or
+# "@" on a FASTA header line (a ";~" line) is an error rather than a warning.
+R11_ERROR_FROM = {"FHR": (3, 0), "FHP": (2, 0)}
+ROOT_SCALAR = re.compile(rb"(schema|schemaVersion)[ \t]*:[ \t]*(.*?)[ \t]*")
+
+
+def _scalar(text):
+    """A root scalar as written: a quoted string unquoted, else None (not a string)."""
+    text = text.decode("utf-8", "replace")
+    if len(text) > 1 and text[0] == text[-1] == "'" and "'" not in text[1:-1]:
+        return text[1:-1]
+    if len(text) > 1 and text[0] == text[-1] == '"' and "\\" not in text[1:-1]:
+        return text[1:-1]
+    return text if text and not SCHEMA_VERSION.fullmatch(text) else None
+
+
+def r11_error(data, kind, registry=None):
+    """True when a FASTA header states a version from which R11 is an error and one of its
+    ";~" lines holds a raw ">" or "@". Standard library only.
+
+    The type is the one the record's schema selects (V1-V8, V5 is FHR); the stated
+    version must be a quoted "MAJOR.MINOR" string, compared major then minor. A version
+    that is not such a string (the number 3.0, "3") leaves R11 a warning. Ordinary ";"
+    comment lines are not FAIR-bioHeaders header lines and stay a recommendation.
+    """
+    if CONTAINERS.get(kind) != "fasta":
+        return False
+    prefix = PREFIXES[kind]
+    lines, values = [], {}
+    for start, end in split_lines(data):
+        line = data[start:end].rstrip(b"\r\n")
+        if line[:1] == b">":
+            break
+        if line.startswith(prefix):
+            text = line[len(prefix):]
+            lines.append(text)
+            found = ROOT_SCALAR.fullmatch(text)
+            if found:
+                values.setdefault(found.group(1).decode(), _scalar(found.group(2)))
+    version = values.get("schemaVersion")
+    match = SCHEMA_VERSION.fullmatch(version) if isinstance(version, str) else None
+    if match is None:
+        return False
+    header_type, _, _ = select_record({"schema": values.get("schema"),
+                                       "schemaVersion": version}, registry)
+    first = R11_ERROR_FROM.get(header_type)
+    stated = (int(match.group(1)), int(match.group(2)))
+    return (first is not None and stated >= first
+            and any(b">" in text or b"@" in text for text in lines))
+
+
+def check_r11(conformance, manifest):
+    """Every R11 invalid vector trips the version-keyed R11 error; no valid one does."""
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    problems = []
+    for vector in manifest["vectors"]:
+        if CONTAINERS.get(vector["format"]) != "fasta":
+            continue
+        error = r11_error(read_vector(conformance, vector), vector["format"], registry)
+        if vector["expected"] == "valid" and error:
+            problems.append(f"{vector['id']}: valid vector has a raw '>' or '@' on a header "
+                            "line of a version where R11 is an error")
+        elif vector["expected"] == "invalid" and vector["rule"] == "R11" and not error:
+            problems.append(f"{vector['id']}: R11 vector does not trip the R11 error")
+    return problems
+
+
+def cited_release(conformance, vector, registry=None):
+    """(header type, release) the vector's schema value selects, by stdlib parsing."""
+    if vector["format"] in PREFIXES:
+        prefix = PREFIXES[vector["format"]]
+        for line in read_vector(conformance, vector).splitlines():
+            if line.startswith(prefix):
+                found = ROOT_SCALAR.fullmatch(line[len(prefix):])
+                if found and found.group(1) == b"schema":
+                    value = found.group(2).decode("utf-8", "replace").strip("'\"")
+                    return select_schema(value, registry)[:2]
+        return None, None
+    value = vector.get("metadata", {}).get("schema")
+    return select_schema(value, registry)[:2]
+
+
 def read_vector(conformance, vector):
     data = (conformance / vector["file"]).read_bytes()
     if vector["compressed"]:
@@ -604,7 +687,7 @@ UNSUPPORTED = "Unsupported file extension"
 
 
 def check_converter(conformance, manifest, location, skip=(), require=(), unsupported=None,
-                    known_gaps=None):
+                    known_gaps=None, unsupported_releases=(), release_count=None):
     """Run the converter on every vector and return the disagreements.
 
     Process crashes, abnormal exit codes and silent failures never establish a
@@ -614,12 +697,21 @@ def check_converter(conformance, manifest, location, skip=(), require=(), unsupp
     reason: for those the wrong accept/reject outcome is expected instead, and
     the right one is a problem, so a fixed gap must be removed from the list.
 
+    ``unsupported_releases`` names releases the converter predates (for example a
+    release prepared on main). A vector that cites one must be reported as an
+    unsupported schema version, and its outcome is not compared; the count goes to
+    ``release_count``. A converter that does support such a release fails the check, so
+    the entry is removed with the pin bump. Any other "unsupported schema version"
+    rejection of a vector that does not expect one is a mismatch, never a pass.
+
     A converter that rejects every vector of a format with "Unsupported file
     extension" predates that format: its vectors are left out and the format is
     added to ``unsupported``, unless the format is in ``require``.
     """
     command = converter_commands(location)
     known_gaps = known_gaps or {}
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    release_count = release_count if release_count is not None else []
     ids = {vector["id"] for vector in manifest["vectors"]}
     problems = [f"{gap}: listed as a known gap but is not a vector" for gap in known_gaps
                 if gap not in ids]
@@ -668,8 +760,23 @@ def check_converter(conformance, manifest, location, skip=(), require=(), unsupp
             problems.append((vector["format"], f"{vector['id']}: converter does not support "
                              f"the {vector['format']} format"))
             continue
+        said_unsupported = UNSUPPORTED_VERSION in (result.stderr + result.stdout).lower()
+        release = (cited_release(conformance, vector, registry)[1]
+                   if unsupported_releases else None)
+        if release is not None and release in unsupported_releases:
+            if accepted or not said_unsupported:
+                problems.append(f"{vector['id']}: converter supports {release}; remove it from "
+                                "unsupportedReleases (and its known gaps)")
+            else:
+                release_count.append(vector["id"])
+            continue
+        if said_unsupported and not accepted and vector.get("result") != "unsupported-version" \
+                and vector["id"] not in known_gaps:
+            problems.append(f"{vector['id']}: converter reported an unsupported schema version, "
+                            f"which this vector does not expect ({vector['expected']})")
+            continue
         if vector.get("result") == "unsupported-version" and not accepted \
-                and UNSUPPORTED_VERSION not in (result.stderr + result.stdout).lower():
+                and not said_unsupported:
             detail = (result.stderr or result.stdout).strip().splitlines()
             problems.append(f"{vector['id']}: converter rejected it without an unsupported "
                             f"schema version message ({detail[-1] if detail else 'no output'})")
@@ -759,16 +866,20 @@ def main():
     steps.append(("released vector ids are vectors or retired",
                   lambda: check_released_ids(manifest)))
     steps.append(("checksums recomputed independently", lambda: check_checksums(conformance, manifest)))
+    steps.append(("R11 keyed to the stated version", lambda: check_r11(conformance, manifest)))
     if args.schema:
         steps.append(("valid metadata matches fhr.json (fhp.json for FHP)", lambda: check_schema(conformance, manifest)))
-    known_gaps = {}
+    known_gaps, unsupported_releases, release_count = {}, [], []
     if args.known_gaps:
-        known_gaps = json.loads(args.known_gaps.read_text(encoding="utf-8")).get("knownGaps", {})
+        pin = json.loads(args.known_gaps.read_text(encoding="utf-8"))
+        known_gaps = pin.get("knownGaps", {})
+        unsupported_releases = pin.get("unsupportedReleases", [])
     if args.converter:
         steps.append((f"converter ({args.converter}) agrees with the manifest",
                       lambda: check_converter(conformance, manifest, args.converter,
                                               args.skip_format, args.require_format,
-                                              unsupported, known_gaps)))
+                                              unsupported, known_gaps,
+                                              unsupported_releases, release_count)))
 
     failed = False
     for label, step in steps:
@@ -788,6 +899,9 @@ def main():
         reasons = [f"{fmt} not supported by this converter" for fmt in sorted(unsupported)]
         reasons += [f"{fmt} skipped" for fmt in sorted(set(args.skip_format) - unsupported)]
         note = f" ({skipped} vectors left out: {'; '.join(reasons)})"
+    if args.converter and release_count:
+        note += (f" ({len(release_count)} vectors cite a release the converter predates: "
+                 f"{', '.join(unsupported_releases)})")
     if args.converter and known_gaps:
         note += (f" ({len(known_gaps)} known converter gaps: "
                  f"{', '.join(sorted(known_gaps))})")
