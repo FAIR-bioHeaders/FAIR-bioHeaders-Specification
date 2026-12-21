@@ -9,7 +9,7 @@
   author; `taxon.uri` is required in one of six NCBI Taxonomy (identifiers.org, OBO PURL over
   http or https, NCBI Datasets, NCBI browser) or ITIS URL forms; author `uri` is an ORCID iD or a
   ROR identifier, matched to `nameType`; link fields carry the R14 pattern (printable ASCII, an
-  accepted scheme and a host); FHR `schema` is constrained to FAIR-bioHeaders FHR URLs;
+  accepted scheme and, after `//`, a first character that can start a host); FHR `schema` is constrained to FAIR-bioHeaders FHR URLs;
   root and `derivedFrom` checksums have the canonical base64 pattern (R4); FHR `vitalStats`
   descriptions use the R16 wording (#257); each contract's `$id` is its versioned w3id URL (#246).
   `schemas/versions.json` adds the v1.0.0 row under the pre-release exception
@@ -18,18 +18,20 @@
   `schemas/major-shared.yaml`. Migration, including parent-link order and material without a
   species taxid: docs/SCHEMA-CHANGES-v1.0.md.
 - R11 is an error on FASTA header lines (`;~`) of records that state FHR 3.0 or FHP 2.0 or later
-  and stays a warning for earlier or unreadable versions and a recommendation for comments; SCHEMA-VERSIONS states how a format rule is keyed to the stated version.
+  (any raw `>` or `@` byte, YAML block indicators and comments included) and stays a warning for
+  earlier or unreadable versions and a recommendation for `;` comments; SCHEMA-VERSIONS states how a format rule is keyed to the stated version.
   R14 and R15 name the new majors.
 - New selection rule V8: a raw-main citation, or for FHR any other value (V5), that states an
   earlier major is checked against the last release of that major (v0.8.0), with a deprecation
   warning, so existing raw-main files keep their outcome when raw-main moves to the new majors.
-- 138 new conformance vectors (461 in all) for the new constraints, R11, R14 and V8; no existing
+- 147 new conformance vectors (470 in all) for the new constraints, R11, R14 and V8; no existing
   vector changes. The pinned toolkit 0.12.0 does not register v1.0.0, which
   `conformance/toolkit-pin.json` lists under `unsupportedReleases`: the converter must report
   those vectors as an unsupported version, and any other unexpected unsupported-version answer
   is a mismatch. `check_conformance.py` checks R11 without a toolkit.
+- The new majors use no bare `.` and no `\S` in patterns (both differ between engines).
 - Scripts and tests validate contracts with the ECMA-262 pattern shim
-  (`check_conformance.schema_validator`); `validate_examples.py` rejects an example whose
+  (`check_conformance.schema_validator`, which now also gives `.` its ECMA meaning); `validate_examples.py` rejects an example whose
   selected type differs from `--schema`; tests that need a release tag fail in CI instead of
   skipping.
 - CEDAR generation reads the authoring release's contract bytes from its tag, and example,

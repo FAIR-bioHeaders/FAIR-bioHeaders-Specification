@@ -58,9 +58,10 @@ regular expressions treat as space.
 | 9 | FHR `schema` | `type: string` | FAIR-bioHeaders FHR URL pattern (as FHP and FHGFF3 already have) | `https://example.org/my-profile.json` with `"3.0"` | Cite `https://w3id.org/fair-bioheaders/fhr/v1.0.0`. A profile URL goes in `relatedLink`. |
 | 10 | root `checksum`; FHP/FHGFF3 `derivedFrom[].checksum` | `^[A-Za-z0-9+/]{43}=$` | `^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$` | a value ending in `B=` | Recompute it; a real SHA-512/256 checksum written by any standard base64 encoder already has this form (R4). |
 | 11 | `schemaVersion` | `"2.0"`, `"2.1"` (FHR); `"1.0"` to `"1.2"` (FHP, FHGFF3) | `"3.0"` (FHR); `"2.0"` (FHP, FHGFF3) | `"2.1"` with a v1.0.0 URL | State the new major with the v1.0.0 URL, or keep citing the earlier release. |
-| 12 | string list items: FHR `genomeSynonym`, `instrument`; every `commandLineOption`; `identifier` (after its `prefix:`); the legacy FHR `assemblySoftware` string | `type: string` (`identifier`: `^[A-Za-z0-9._-]+:.+$`) | non-blank | `genomeSynonym: [" "]`, `identifier: ["doi: "]`, `assemblySoftware: " "` | Remove the blank item or give it a value. |
+| 12 | string list items: FHR `genomeSynonym`, `instrument`; every `commandLineOption`; `identifier` (after its `prefix:`); the legacy FHR `assemblySoftware` string | `type: string` (`identifier`: `^[A-Za-z0-9._-]+:.+$`) | non-blank; an `identifier` item also holds no line terminator (`\n`, `\r`, U+2028, U+2029) | `genomeSynonym: [" "]`, `identifier: ["doi: "]`, `assemblySoftware: " "`, `identifier: ["doi:a\rb"]` | Remove the blank item or give it a value. |
 | 13 | `taxon.uri` number | `[0-9]+` | `[1-9][0-9]*`: no leading zero, never `0` | `https://identifiers.org/taxonomy:09606`, `...taxonomy:0` | Write the taxid or TSN without leading zeros. |
 | 14 | FHP/FHGFF3 `derivedFrom[].checksum` (also row 10) | 43 base64 characters and `=` | canonical encoding (R4) | a parent checksum ending in `B=` | Copy the parent file's checksum as it is now; a parent whose own header changed has a new checksum (see [Parent links](#parent-links-and-migration-order)). |
+| 15 | FHR/FHP/FHGFF3 `scholarlyArticle`; FHGFF3 `genomeReference.accession`, `featureCounts[].featureType` | `\S` in the pattern (`^10\.…/\S+$`, `^\S+$`) | the non-blank class instead of `\S` | `10.1000/x` followed by U+FEFF; a featureType ending in U+0085 | Remove the invisible character. `\S` means different things in Python and ECMA-262 (U+FEFF, U+0085, U+001C to U+001F); the class reads the same in both. |
 
 Link fields (row 8): `relatedLink` items, `accessionID.url`, FHR `assemblyProtocol` and
 `assemblySoftware[].uri`, FHP `predictionProtocol`, FHGFF3 `annotationProtocol`, a software `uri`
@@ -75,7 +76,10 @@ bidirectional formatting characters (RFC 3987 section 4.1) and invisible charact
 U+200B are all excluded; a non-ASCII character is written percent-encoded (RFC 3986) and a
 non-ASCII host in punycode. After `http://`, `https://` or `ftp://` the first character is a
 letter, a digit, `[` (an IP literal) or one of `_~%!$&'()*+,;=`, so it is never `/`, `?`, `#`,
-`:`, `@`, `.` or `-` and the URL has a host. [FORMAT.md](FORMAT.md) R14 states the same rule.
+`:`, `@`, `.` or `-`. This is a check on the first character of the authority, not a host
+parse: `http://?q`, `http://:80/` and `https:///x` are rejected, while `http://user@/p`,
+`http://x@`, `http://%` and `doi://x` still match. [FORMAT.md](FORMAT.md) R14 states the same
+rule.
 `format: uri` still applies as well. A toolkit that warns under R14 for FHR 2.x and FHP and
 FHGFF3 1.x should warn on exactly the values this pattern rejects.
 
@@ -121,7 +125,7 @@ broad node. The taxids were checked against NCBI Taxonomy on 2026-12-20.
 
 - R11 ([FORMAT.md](FORMAT.md)): a raw `>` or `@` on a FASTA header line (`;~`) is an error in a
   record that states FHR `"3.0"` or FHP `"2.0"` or later, and a warning in a record that states an
-  earlier version or one a reader cannot read as a quoted `"MAJOR.MINOR"` string. Ordinary `;`
+  earlier version or one a reader cannot read as a YAML string of the form `MAJOR.MINOR`. Ordinary `;`
   comment lines are never an error. GFA, GFF3 (FHGFF3) and FHT headers are not affected. Write
   the characters as `\x3E` and `\x40` in a double-quoted YAML scalar.
 - R14: enforced by the link pattern above from the new majors; a warning in earlier versions.
@@ -172,8 +176,10 @@ its parent: a validator that compares the two reports the link as `not matched`,
    to `'3.0'` (FHR) or `'2.0'` (FHP, FHGFF3), quoted in YAML.
 3. Fix what the table rejects: name at least one author, give every author a name, add
    `taxon.uri` in an accepted form, match author identifiers to `nameType`, remove blank list
-   items, replace links with other schemes or non-ASCII characters, and escape `>` and `@` in
-   FASTA header values.
+   items, and replace links with other schemes or non-ASCII characters. In FASTA headers (FHR,
+   FHP), R11 counts every `>` or `@` on a `;~` line: escape them in values as `\x3E` and
+   `\x40` in a double-quoted scalar, write a folded block (`>` or `>-`) as a literal block
+   (`|`) or a quoted scalar, and remove or escape the characters in YAML comments.
 4. For an FHP or FHGFF3 file, update each `derivedFrom[].checksum` to the parent's current
    checksum, after migrating the parent ([Parent links](#parent-links-and-migration-order)).
 5. Recompute the checksum: any change to the header changes it. With the toolkit,

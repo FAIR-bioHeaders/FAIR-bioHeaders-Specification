@@ -64,7 +64,7 @@ standard-library conformance checker passes with the new schemas on `main`.
 
 ### Edge cases
 
-- `schemaVersion` absent, not a string, or not a quoted `MAJOR.MINOR` string (the number `3.0`,
+- `schemaVersion` absent, not a string, or not a YAML string of the form `MAJOR.MINOR` (the number `3.0`,
   `"3"`): R11 stays a warning (no readable stated new major); the schema reports the version.
 - An ordinary `;` comment line with `>` or `@` before the first record: never an R11 error.
 - A record citing a v1.0.0 URL but stating `"2.1"`: the v1.0.0 schema rejects it (V2/V3);
@@ -79,7 +79,7 @@ standard-library conformance checker passes with the new schemas on `main`.
 
 - **FR-001** (item 1): R11 makes a raw `>`/`@` on a FASTA header line (`;~`) an error for
   records that state FHR 3.0 or later, or FHP 2.0 or later, keyed on the type V1-V8 select and
-  the quoted `MAJOR.MINOR` version compared numerically; a warning for earlier or unreadable
+  the `MAJOR.MINOR` version (a YAML string) compared numerically; a warning for earlier or unreadable
   versions; ordinary comments stay a recommendation.
 - **FR-002** (item 2): SCHEMA-VERSIONS states how a rule is keyed to the stated
   `schemaVersion`, and that such a change is classified with that version's major.
@@ -92,7 +92,7 @@ standard-library conformance checker passes with the new schemas on `main`.
   NCBI Taxonomy, including the https OBO PURL and the NCBI Datasets URL with its trailing slash,
   and one ITIS; ruling R-a), numbers from 1 without a leading zero.
 - **FR-005** (item 5): every `format: uri` field outside `taxon.uri` and author `uri` has the
-  R14 link-scheme pattern: printable ASCII only (ruling R-b) and a host after `//`.
+  R14 link-scheme pattern: printable ASCII only (ruling R-b) and a first character after `//` other than `/ ? # : @ . -` (not a host parse).
 - **FR-006** (item 6): author `uri` is an ORCID iD or a ROR identifier; `Personal` → ORCID
   only, `Organizational` → ROR only.
 - **FR-007** (item 7): FHR's `schema` has the FAIR-bioHeaders FHR URL pattern, as FHP's and

@@ -7,7 +7,7 @@
 
 Prepare release v1.0.0 on `main` under the `preRelease` exception: FHR `"3.0"`, FHP `"2.0"` and
 FHGFF3 `"2.0"` carry #330 items 1 to 10 (R11 keyed to the stated version, non-blank required
-values, a required `taxon.uri` from four fixed forms, the R14 link pattern, ORCID/ROR by
+values, a required `taxon.uri` from six fixed forms, the R14 link pattern, ORCID/ROR by
 `nameType`, FHR's `schema` pattern, canonical checksums, rule V8, R16 descriptions, versioned
 `$id`). FHT stays `"1.0"`; FHGM is not changed (carrier question C1 open on #330). Item 11
 (`bioheaders migrate`) is toolkit work.

@@ -120,7 +120,7 @@ for every `format: uri` link field outside `taxon.uri` and author `uri`:
 ^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$
 ```
 
-**Rationale**: it is R14 as written: the accepted schemes in any letter case, `//` and a host for
+**Rationale**: it is R14 as written: the accepted schemes in any letter case, `//` and a first authority character for
 `http`, `https` and `ftp`, and printable ASCII only. The first draft excluded a list of
 whitespace, control and bidirectional characters but let other invisible format characters
 (U+200B and similar) through, and accepted host-less URLs such as `http://?q` and `http://:80/`
@@ -133,8 +133,23 @@ Letter-case classes replace an inline `(?i)` flag, which ECMA-262 lacks.
 **Portability**: no lookaround and no `\u` escape, so the pattern compiles unchanged in ECMA-262
 (with and without the `u` flag, checked with Node.js 20), Python `re` and RE2. The parentheses
 and `[` inside the class are escaped so that the pattern also compiles with ECMA-262's `v` flag;
-the `v` flag is not the #264 floor, and three older patterns in the contracts (the canonical
-checksum class with an unescaped `/`, and two classes ending in `-`) do not compile with it.
+the `v` flag is not the #264 floor, and two older patterns in the contracts (the canonical
+checksum class with an unescaped `/`, and the SeqCol digest class ending in `-`) do not compile
+with it; the new identifier pattern escapes its `-` so that it does.
+
+## R-05a Engine-dependent shorthands (review finding N1, N7)
+
+**Decision**: the new majors use no bare `.` and no `\S`. The identifier pattern spells "any
+character but a line terminator" as `[^\n\r\u2028\u2029]`, ECMA-262's `.`; `scholarlyArticle`,
+FHGFF3 `genomeReference.accession` and `featureCounts[].featureType` use the non-blank class
+where they had `\S`. The released 2.x and 1.x schemas keep their bytes.
+
+**Rationale**: Python's `.` also matches `\r`, U+2028 and U+2029, and Java's excludes U+0085,
+so `doi:a\rb` was valid in Python and invalid in Node. `\S` differs on U+FEFF (whitespace only in
+ECMA-262) and U+0085 and U+001C to U+001F (whitespace only in Python). The explicit classes read
+the same everywhere. `check_conformance.schema_validator` now translates `.` to the ECMA meaning,
+and a Node test runs every working-tree contract pattern against probes for these differences,
+so a gate cannot hide such a difference again.
 It is deliberately coarser than a full RFC 3986 parser: `format: uri` still applies on top.
 
 **Alternative considered**: the native FHGM 0.1 contract's `link` pattern parses userinfo,
@@ -211,7 +226,7 @@ added to `CONTEXT_RELEASES` in the release-finalization commit, as for v0.8.0.
 
 **Decision**: the R11 error applies to `;~` header lines of FASTA files only; ordinary `;` comment
 lines stay a recommendation. It is keyed on the header type V1 to V8 select from `schema` and on
-the root `schemaVersion` read as a quoted `MAJOR.MINOR` string, compared numerically (major,
+the root `schemaVersion` read as a YAML string of the form `MAJOR.MINOR`, compared numerically (major,
 then minor). A version that cannot be read that way leaves R11 a warning.
 
 **Rationale**: comments are free text that FAIR-bioHeaders does not own; making them an error

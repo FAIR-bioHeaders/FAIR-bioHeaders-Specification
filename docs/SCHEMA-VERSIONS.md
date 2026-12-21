@@ -85,10 +85,11 @@ the new version invalid, so it ships with the major (or minor) that introduces t
 never as a patch. The first such rule is R11 from v1.0.0 ([FORMAT.md](FORMAT.md)): a raw `>` or
 `@` on a FASTA header line is an error in a record that states FHR `3.0` or later or FHP `2.0` or
 later, and remains a warning in a record that states an earlier version. It is keyed on the
-header type rules V1 to V8 select and on the root `schemaVersion` read as a quoted `MAJOR.MINOR`
-string, compared numerically (major, then minor); a version that cannot be read that way (the
+header type rules V1 to V8 select and on the root `schemaVersion` read as a YAML string of the
+form `MAJOR.MINOR`, compared numerically (major, then minor); a version that cannot be read that way (the
 number `3.0`, the string `"3"`) leaves R11 a warning. It applies to `;~` header lines only, never
-to ordinary `;` comments. Extension fields (R15)
+to ordinary `;` comments, and counts every `>` or `@` on such a line, YAML syntax (a folded
+`>-` block) and YAML comments included. Extension fields (R15)
 are keyed the same way within each major, as the minor rule above describes.
 
 In YAML headers write the version quoted: `schemaVersion: '2.0'`. Unquoted, `2.0` is the number
@@ -209,10 +210,12 @@ From FHR `3.0`, FHP `2.0` and FHGFF3 `2.0` a `pattern` on every link field enfor
 value is printable ASCII only (`!` to `~`; any other character is written percent-encoded, as
 RFC 3986 requires, or a host in its punycode form), so it contains no whitespace, control,
 bidirectional formatting or other invisible character; it starts with `http://`, `https://` or
-`ftp://` (scheme letters in any case) followed by a host whose first character is not `/`, `?`,
-`#`, `:`, `@`, `.` or `-`, or with `urn:`, `doi:` or `info:` followed by at least one character.
+`ftp://` (scheme letters in any case) followed by a character that is not `/`, `?`, `#`, `:`,
+`@`, `.` or `-`, or with `urn:`, `doi:` or `info:` followed by at least one character.
 `http://éx.org/` is therefore invalid in the new majors and `http://xn--x-9ia.org/` valid; the
-first character rule rejects `http://?q` and `http://:80/`. `taxon.uri` and author `uri` have
+first-character rule rejects `http://?q` and `http://:80/`. It is not a host parse:
+`http://user@/p`, `http://x@`, `http://%` and `doi://x` still match. Records that state FHR 2.x
+or FHP and FHGFF3 1.x keep the earlier warning definition (FORMAT.md R14). `taxon.uri` and author `uri` have
 their own, narrower patterns. The pattern rejects records valid under the earlier versions,
 so it belongs to the new majors only; records that state an earlier version keep the warning.
 
@@ -227,7 +230,11 @@ ORCID iD and one with `nameType: Organizational` only a ROR identifier. These ch
 syntactic: the schemas check neither ORCID or ROR check digits nor that the identifier exists. Schema descriptions follow
 the R16 wording ([FORMAT.md](FORMAT.md)), and each contract's `$id` is its versioned w3id URL,
 for example `https://w3id.org/fair-bioheaders/fhr/v1.0.0`; the bytes of earlier releases keep
-their legacy `$id`. The full list, with migration steps, is in
+their legacy `$id`. The URL names the first release that carries the contract's
+`schemaVersion`: a later release that repeats the contract, or a patch that edits it without a
+new `schemaVersion`, keeps that first-release `$id`. A `pattern` is the normative check of a
+value; `format` (`uri`, `date`) is asserted as well (see [`format` is asserted](#format-is-asserted)),
+but JSON Schema leaves `format` assertion optional, so no new-major rule depends on it. The full list, with migration steps, is in
 [SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md).
 
 ## Versions by release

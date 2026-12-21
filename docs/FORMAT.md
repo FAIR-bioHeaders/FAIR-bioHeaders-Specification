@@ -225,8 +225,13 @@ reader must agree on what the checksum line contains:
   - The error applies to FAIR-bioHeaders header lines (`;~`) only. Ordinary `;` comment
     lines before the first record should avoid the characters too, but in every version
     that is a recommendation, never an error.
+  - It is a rule on the raw line, not on the parsed values: any `>` or `@` byte on a `;~`
+    line counts, including YAML syntax and YAML comments. A folded block scalar (`>` or
+    `>-` after a key) and a comment such as `# ask someone@example.org` make an FHR 3.0
+    or FHP 2.0 file invalid. Write long text as a literal block (`|`) or a quoted scalar,
+    and remove the characters from comments or escape them in a double-quoted value.
   - The header type is the one rules V1 to V8 select from `schema`, and the stated
-    version is the root `schemaVersion` read as a quoted `MAJOR.MINOR` string (each part
+    version is the root `schemaVersion` read as a YAML string of the form `MAJOR.MINOR` (each part
     `0` or a number without a leading zero). Versions compare numerically, major first,
     then minor, so `"3.10"` is later than `"3.9"`.
   - A version a reader cannot read that way (the number `3.0`, the string `"3"`, a
@@ -297,14 +302,23 @@ reader must agree on what the checksum line contains:
   FHP and FHGFF3 `2.0` (v1.0.0) a schema `pattern` on every such field enforces this
   rule, so any other value makes the record invalid; `taxon.uri` and the author `uri`
   have narrower patterns of their own ([SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md)).
-  The pattern is exactly what this rule states, in ASCII: the value is printable ASCII
-  only (`!` to `~`; write any other character percent-encoded as RFC 3986 requires, or a
-  host in its punycode form), so whitespace, control, bidirectional formatting and
-  invisible characters are all excluded; it starts with `http://`, `https://` or `ftp://`
-  (scheme letters in any case) followed by a host whose first character is not `/`, `?`,
-  `#`, `:`, `@`, `.` or `-` (so `http://?q`, `http://:80/` and `https:///x` have no
-  host), or with `urn:`, `doi:` or `info:` followed by at least one character. Toolkits
-  that warn under R14 for FHR 2.x should warn on the same values the pattern rejects.
+  In the new majors the pattern is the rule: the value is printable ASCII only (`!` to
+  `~`; write any other character percent-encoded as RFC 3986 requires, or a host in its
+  punycode form), so whitespace, control, bidirectional formatting and invisible
+  characters are all excluded; it starts with `http://`, `https://` or `ftp://` (scheme
+  letters in any case) followed by a character that is not `/`, `?`, `#`, `:`, `@`, `.`
+  or `-`, or with `urn:`, `doi:` or `info:` followed by at least one character. The
+  character after `//` is checked, not the host: `http://?q`, `http://:80/` and
+  `https:///x` are rejected, but the pattern does not parse the authority, so values
+  such as `http://user@/p`, `http://x@`, `http://%` and `doi://x` still match it
+  (`format: uri` catches some of them). The pattern does not depend on `format`: JSON
+  Schema leaves `format` assertion optional, and although this specification requires
+  it ([SCHEMA-VERSIONS.md](SCHEMA-VERSIONS.md#format-is-asserted)), the pattern alone
+  states R14. For records that state FHR 2.x or FHP and
+  FHGFF3 1.x the warning keeps the definition in the previous paragraph (whitespace,
+  controls and bidirectional characters excluded, a URL scheme needing `//` and a
+  first character other than `/`), which the reference JSON-LD writer implements; a
+  validator may also warn on the other values the 3.0 pattern rejects.
   Writers of
   linked-data forms do not write it as a link: a JSON-LD or schema.org export
   writer refuses the record
