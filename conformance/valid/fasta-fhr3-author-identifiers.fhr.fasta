@@ -1,0 +1,25 @@
+;~schema: https://w3id.org/fair-bioheaders/fhr/v1.0.0
+;~schemaVersion: '3.0'
+;~genome: Synthetic FHR conformance genome
+;~taxon:
+;~  name: Homo sapiens
+;~  uri: https://identifiers.org/taxonomy:9606
+;~version: '1.0.0'
+;~metadataAuthor:
+;~- name: Josiah Carberry
+;~  nameType: Personal
+;~  uri: https://orcid.org/0000-0002-1825-0097
+;~- name: Synthetic organization (placeholder)
+;~  nameType: Organizational
+;~  uri: https://ror.org/000000000
+;~- name: Synthetic author without nameType (placeholder)
+;~  uri: https://ror.org/000000000
+;~assemblyAuthor:
+;~- name: Synthetic assembly author (placeholder)
+;~dateCreated: '2026-12-20'
+;~masking: not-masked
+;~documentation: 'Synthetic FHR 3.0 conformance vector; not a real assembly.'
+;~checksum: fPHycct0oeyNlPTcdQq1qr0ONV7rdReQ/4b2Z5MJgio=
+>Contig1 synthetic sequence
+ACGTACGTAC
+GGTTAACCAT

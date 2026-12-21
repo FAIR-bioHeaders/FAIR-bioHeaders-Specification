@@ -1,0 +1,20 @@
+;~schema: https://w3id.org/fair-bioheaders/fhp/v1.0.0
+;~schemaVersion: '2.0'
+;~proteome: Synthetic FHP conformance protein set
+;~sourceType: database
+;~taxon:
+;~  name: Homo sapiens
+;~  uri: https://identifiers.org/taxonomy:9606
+;~version: '1.0.0'
+;~metadataAuthor:
+;~- name: Synthetic metadata author (placeholder)
+;~dateCreated: '2026-10-11'
+;~documentation: 'Synthetic FHP 2.0 conformance vector.'
+;~source:
+;~- name: Synthetic protein database (placeholder)
+;~  url: https://example.org/synthetic-db
+;~checksum: EdJqKzG+zdlwnH5qk2qqzkRMfb4ZPY2zJiIQZlinU2c=
+>prot1 synthetic protein with a terminal stop
+MKTAYIAKQRQISFVKSHFSRQ*
+>prot2 synthetic protein with rare and ambiguous residues
+MUOBZJXmkta-yi*AKQR

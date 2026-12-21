@@ -1,0 +1,19 @@
+##gff-version 3
+#~schema: https://w3id.org/fair-bioheaders/fhgff3/v1.0.0
+#~schemaVersion: '2.0'
+#~annotation: Synthetic FHGFF3 conformance annotation
+#~taxon:
+#~  name: Homo sapiens
+#~version: '1.0.0'
+#~metadataAuthor:
+#~- name: Synthetic metadata author (placeholder)
+#~dateCreated: '2026-10-13'
+#~derivedFrom:
+#~- headerType: FHR
+#~  checksum: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+#~  relationship: annotates
+#~documentation: 'Synthetic FHGFF3 2.0 conformance vector.'
+#~checksum: Jeq7T8l/5BcOns0Z1a0LOTUCAJ6Qs6mv1764IX+lnKY=
+ctg1	synthetic	gene	1	20	.	+	.	ID=gene1
+ctg1	synthetic	mRNA	1	20	.	+	.	ID=mrna1;Parent=gene1
+ctg1	synthetic	CDS	1	18	.	+	0	ID=cds1;Parent=mrna1

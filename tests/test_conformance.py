@@ -200,8 +200,8 @@ class ConformanceTests(unittest.TestCase):
         """specs/006-protein-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhp-fasta")
         self.assertEqual(self.manifest["fhpSpecification"], "docs/FHP.md")
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 16)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 27)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 21)  # 5 FHP 2.0 and V8 vectors (#330)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 39)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith(".fhp.fasta")
                             or vector["file"].endswith(".fhp.fasta.gz"), vector["file"])
@@ -223,10 +223,14 @@ class ConformanceTests(unittest.TestCase):
         from jsonschema import Draft202012Validator, FormatChecker
 
         vectors = feature_vectors(self.manifest)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_conformance
         for family, prefix, rule in (("fhp", "fhp-fasta", "P1"),
                                       ("fhgff3", "fhgff3", "G2")):
+            # The last 1.x contract (v0.8.0): the working tree holds the 2.0 contract
+            # prepared by specs/016, which accepts only schemaVersion "2.0".
             validator = Draft202012Validator(
-                json.loads((ROOT / f"{family}.json").read_text()),
+                check_conformance.load_schema("v0.8.0", f"{family}.json"),
                 format_checker=FormatChecker())
             for minor in ("1.0", "1.1"):
                 name = f"{prefix}-busco-lineage-dotted-version-{minor.replace('.', '-')}"
@@ -351,7 +355,10 @@ class ConformanceTests(unittest.TestCase):
             (raw.format("FHR-Specification", "fhr.json"), "1", ("FHR", "main")),
             (raw.format("FHR-Specification", "fhr.json"), True, ("FHR", "main")),
             (raw.format("FHR-Specification", "fhr.json"), 2, ("FHR", "main")),
-            (raw.format("FHR-Specification", "fhr.json"), "2.0", ("FHR", "main")),
+            # V8 (specs/016): raw-main with a version of an earlier major reads the last
+            # release of that major; the current major reads main.
+            (raw.format("FHR-Specification", "fhr.json"), "2.0", ("FHR", "v0.8.0")),
+            (raw.format("FHR-Specification", "fhr.json"), "3.0", ("FHR", "main")),
             (raw.format("FHR-Specification", "fhp.json"), 1, ("FHP", "main")),
             ("https://w3id.org/fair-bioheaders/fhr/v0.4.0", 1, ("FHR", "v0.4.0")),
             ("https://example.org/fhr.json", 1, ("FHR", "main")),
@@ -365,8 +372,8 @@ class ConformanceTests(unittest.TestCase):
         """specs/007-gff3-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhgff3")
         self.assertEqual(self.manifest["fhgff3Specification"], "docs/FHGFF3.md")
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 20)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 26)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 24)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 35)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith((".fhgff3.gff3", ".fhgff3.gff3.gz")),
                             vector["file"])
@@ -464,7 +471,7 @@ class ConformanceTests(unittest.TestCase):
         self.assertNotIn("jsonld-", skipped.stderr)
         self.assertIn("microdata-type-mismatch", skipped.stderr)
         # These fake converters have no fhr-gff3-validate, so FHGFF3 is also left out.
-        self.assertIn("(84 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(97 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld skipped)", skipped.stdout)
 
     def test_converter_without_a_format_is_skipped_unless_required(self):
@@ -496,7 +503,7 @@ class ConformanceTests(unittest.TestCase):
             script.chmod(0o755)
         lenient = self.check("--skip-regeneration", "--converter", bin_directory)
         self.assertEqual(lenient.returncode, 0, lenient.stderr)
-        self.assertIn("(84 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(97 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld not supported by this converter)",
                       lenient.stdout)
 
@@ -603,7 +610,7 @@ class ConformanceTests(unittest.TestCase):
         self.assertEqual(len(vectors), 38)
         self.assertIn("notApplicable", self.manifest["rules"]["J7"])
         self.assertIn("notApplicable", self.manifest["rules"]["J8"])
-        self.assertIn("notApplicable", self.manifest["rules"]["R14"])
+        self.assertNotIn("notApplicable", self.manifest["rules"]["R14"])  # invalid from FHR 3.0
         # J3: only the FHR context alone, at the top level.
         self.assertEqual(
             sorted(v["id"] for v in vectors.values()

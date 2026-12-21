@@ -6,6 +6,25 @@
   "knownGaps": {
     "fhp-fasta-pattern-trailing-newline-canonical-parent": "Python re: $ also matches before a final line feed, so the ECMA-262 pattern ^...$ accepts a value that ends with one; the toolkit's jsonschema pattern check needs ECMA-262 $ semantics.",
     "jsonld-direction-value": "JSONLD.md J5 (clarified): a value with @direction is invalid like a language-tagged one; 0.12.0 rejects @language but drops a lone @direction.",
-    "microdata-itemref": "MICRODATA.md M1 (clarified): itemref is not supported and makes the document invalid; 0.12.0 ignores the attribute."
+    "microdata-itemref": "MICRODATA.md M1 (clarified): itemref is not supported and makes the document invalid; 0.12.0 ignores the attribute.",
+    "fasta-fhr3-minimal": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "gfa-fhr3-minimal": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "gfa-fhr3-raw-record-markers": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-escaped-record-markers": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-taxon-obo-purl": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-taxon-ncbi-browser": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-taxon-itis": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-taxon-uri-only": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-author-identifiers": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-link-schemes": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-fhr3-extension-field": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fasta-schema-raw-main-version-3-0": "v1.0.0 (#330) moves raw-main to FHR 3.0; 0.12.0's current schema is v0.6.0 (FHR 2.1), so it rejects schemaVersion '3.0'. Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhp-fasta-fhp2-minimal": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhp-fasta-fhp2-taxon-itis": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhp-fasta-fhp2-database-source": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhp-fasta-fhp2-escaped-record-markers": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhgff3-fhgff3v2-minimal": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhgff3-fhgff3v2-taxon-obo-purl": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0.",
+    "fhgff3-fhgff3v2-raw-record-markers": "Cites the prepared v1.0.0 release (FHR 3.0, FHP 2.0, FHGFF3 2.0, #330), which 0.12.0 does not register, so it reports unsupported-version (V4). Remove when the pin moves to a toolkit that bundles v1.0.0."
   }
 }

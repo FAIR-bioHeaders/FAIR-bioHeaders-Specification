@@ -55,7 +55,7 @@ RULE_DOCUMENTS = ("docs/FORMAT.md", "docs/MICRODATA.md", "docs/JSONLD.md", "docs
 SCHEMAS = {"fhp-fasta": "fhp.json", "fhgff3": "fhgff3.json"}
 # Invalid vectors whose rule names the schema their metadata must fail.
 SCHEMA_RULES = {"P1": "fhp.json", "P2": "fhr.json", "G2": "fhgff3.json", "G3": "fhr.json"}
-# Schema selection (docs/SCHEMA-VERSIONS.md V1-V6) and the version registry.
+# Schema selection (docs/SCHEMA-VERSIONS.md V1-V8) and the version registry.
 REGISTRY_PATH = ROOT / "schemas" / "versions.json"
 # Either repository name (#108): FAIR-bioHeaders-Specification, or FHR-Specification
 # as it was called before; the old URLs stay supported aliases. The ref may have
@@ -103,15 +103,60 @@ def is_fhr1_version(version):
     return isinstance(version, (int, float)) and not isinstance(version, bool) and version == 1
 
 
+# V8: a "MAJOR.MINOR" string, as schemaVersion is written from FHR 2.0.
+SCHEMA_VERSION = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+
+
+def release_key(release):
+    """Order release tags by their numbers (v0.10.0 after v0.9.0)."""
+    return tuple(int(part) for part in release[1:].split("."))
+
+
+def earlier_major_release(header_type, version, registry=None):
+    """V8: the release whose contract a record stating ``version`` of an earlier major
+    of ``header_type`` is read against when it selects the current contract, or None.
+
+    That is the latest release whose contract for the type has the stated major and a
+    minor at least the stated one (FHR "2.0" and "2.1", FHP and FHGFF3 "1.0" to "1.2":
+    v0.8.0). A version of the current major, a later one, one that no release carries
+    ("2.5") and anything that is not a "MAJOR.MINOR" string give None.
+    """
+    registry = registry or json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    match = SCHEMA_VERSION.fullmatch(version) if isinstance(version, str) else None
+    current = registry["releases"].get(registry["current"], {}).get(header_type)
+    if match is None or not isinstance(current, str):
+        return None
+    major, minor = int(match.group(1)), int(match.group(2))
+    if major >= int(current.split(".")[0]):
+        return None
+    candidates = []
+    for release, row in registry["releases"].items():
+        stated = row.get(header_type)
+        if release == registry.get("preRelease") or not isinstance(stated, str):
+            continue
+        row_major, row_minor = (int(part) for part in stated.split("."))
+        if row_major == major and row_minor >= minor:
+            candidates.append(release)
+    return max(candidates, key=release_key) if candidates else None
+
+
 def select_record(metadata, registry=None):
     """Like select_schema for a record's ``schema``, with rule V6: a raw-main fhr.json URL
-    and schemaVersion the number 1 select the v0.3.1 FHR schema."""
+    and schemaVersion the number 1 select the v0.3.1 FHR schema; and rule V8: a value
+    that selects the current contract (V1 raw-main, or V5 for FHR) with a schemaVersion
+    of an earlier major selects the last release of that major."""
     registry = registry or json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     value = metadata.get("schema") if isinstance(metadata, dict) else None
     raw = RAW_SCHEMA.fullmatch(value) if isinstance(value, str) else None
     if raw and raw.groups() == ("main", "fhr") and is_fhr1_version(metadata.get("schemaVersion")):
         return "FHR", FHR1_RELEASE, registry["files"]["FHR"]
-    return select_schema(value, registry)
+    header_type, release, name = select_schema(value, registry)
+    if release == "main":
+        earlier = earlier_major_release(header_type, metadata.get("schemaVersion")
+                                        if isinstance(metadata, dict) else None, registry)
+        if earlier is not None:
+            return header_type, earlier, name
+    return header_type, release, name
 
 
 def load_schema(release, name, registry=None):
@@ -446,13 +491,19 @@ def check_schema(conformance, manifest):
             if not same_json(load_yaml(text), vector["metadata"]):
                 problems.append(f"{vector['id']}: parsed metadata differs from the manifest")
             schema = SCHEMA_RULES[vector["rule"]]
-            if not list(validators[schema].iter_errors(vector["metadata"])):
+            # The schema the record selects, when it selects one of the type the rule
+            # names (V1-V8): a record that cites an older release fails that release.
+            _, _, selected_name = select_record(vector["metadata"])
+            validator = (selected_validator(vector["metadata"])
+                         if selected_name == schema else None) or validators[schema]
+            if not list(validator.iter_errors(vector["metadata"])):
                 problems.append(f"{vector['id']}: metadata unexpectedly matches {schema}")
             continue
         if vector["format"] in PREFIXES and vector["expected"] == "invalid" \
-                and vector["rule"] == "R15":
-            # Extension fields (docs/FORMAT.md R15): the header must fail the schema
-            # its record selects, whether that is the current or an older release's.
+                and vector["rule"] in {"R14", "R15"}:
+            # Extension fields (docs/FORMAT.md R15) and, from FHR 3.0 and FHP and FHGFF3
+            # 2.0, link schemes (R14): the header must fail the schema its record
+            # selects, whether that is the current or an older release's.
             metadata = header_metadata(vector)
             validator = selected_validator(metadata)
             if validator is None:
