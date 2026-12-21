@@ -14,37 +14,53 @@ which requires one character outside the union of the characters Python `str.iss
 and ECMA-262 `\s` treat as whitespace.
 
 **Rationale**: #330 item 3 names the FHT 1.0 pattern. An unanchored character class has no `$`, so
-the #264 trailing-line-feed difference cannot arise, and it needs no lookaround (RE2-portable).
-`minLength: 1` keeps the empty string's error message plain. Checked with Python 3.13 and Node.js
-(with and without the `u` flag): `"   "`, `"\t"`, `"\u3000"`, `"\ufeff"` are rejected, `"a"`,
-`" a "` and `"\u200b"` (zero-width space, not whitespace in either dialect) are accepted.
+the #264 trailing-line-feed difference cannot arise, and it needs no lookaround. It is written
+with `\uXXXX` escapes, which ECMA-262, Python `re` and the JSON Schema dialects accept but RE2
+does not (RE2 spells them `\x{XXXX}`); an RE2-based validator must translate the escapes, as it
+already must for FHT 1.0, so no RE2 portability is claimed for this class. `minLength: 1` keeps
+the empty string's error message plain. Checked with Python 3.13 and Node.js (with and without
+the `u` flag): `"   "`, `"\t"`, `"\u3000"`, `"\ufeff"`, `"\u00a0"`, `"\u0085"` are rejected,
+`"a"`, `" a "` and `"\u200b"` (zero-width space, not whitespace in either dialect) are accepted;
+conformance vectors pin the last four (`fasta-fhr3-blank-version-*`,
+`fasta-fhr3-zero-width-space`).
+
+**Native implementations**: a validator that does not run the pattern must use exactly this
+class, not its language's trim. Rust's `char::is_whitespace` (Unicode White_Space) includes
+U+0085 and U+00A0, as the class does, but excludes U+001C to U+001F and U+FEFF, which the class
+treats as blank (Python `str.isspace` counts U+001C to U+001F, ECMA-262 counts U+FEFF); Java's
+`String.isBlank` and .NET's `string.IsNullOrWhiteSpace` differ again. The vectors above are the
+test.
 
 **Alternatives**: `minLength: 1` only (accepts `" "`, which #330 rules out); `^\S` (rejects a
 leading space in an otherwise good value and differs between dialects on `\ufeff`).
 
-## R-02 Which values are non-blank (*for review*)
+## R-02 Which values are non-blank (*decided*, maintainer ruling R-c of 2026-12-20)
 
 **Decision**: the required strings (`genome`/`proteome`/`annotation`, `version`), every author
 `name` (now required), the `name` of FHR `assemblySoftware` objects, FHP/FHGFF3 `Software` and
-`Source` objects (already required), and `taxon.name` when present. Other optional strings
-(`documentation`, `masking` aside, which has its own enum pattern, and similar) are not
-constrained.
+`Source` objects (already required), `taxon.name` when present, every item of a list of strings
+(`genomeSynonym`, `instrument`, `commandLineOption`, and `identifier` after its `prefix:`), and
+the legacy FHR `assemblySoftware` string. Other optional scalar strings (`documentation`,
+`funding` and similar) are not constrained.
 
 **Rationale**: #330 item 3 asks for non-blank *required* values; a required object's required
 `name` is the same case. `taxon.name` is the field the INSDC review compares (A.d, SA.T2); a
 blank one would be a required-looking empty value. Constraining every optional string would
 reject records for values nobody reads and widens the break without a use case (constitution II).
-The legacy FHR `assemblySoftware` string form is left unchanged: it is deprecated in favour of the
-object form and #330 does not mention it.
+The review of PR #331 asked about list items and the legacy string form; the maintainers ruled
+that a blank item is as empty as a blank required value (R-c), so both are non-blank too.
 
 ## R-03 Accepted `taxon.uri` forms
 
-**Decision**: four fixed forms, number `[1-9][0-9]*`:
+**Decision** (revised by maintainer ruling R-a of 2026-12-20): six fixed forms, number
+`[1-9][0-9]*`:
 
 | System | Form |
 | --- | --- |
 | NCBI Taxonomy | `https://identifiers.org/taxonomy:<taxid>` |
 | NCBI Taxonomy | `http://purl.obolibrary.org/obo/NCBITaxon_<taxid>` |
+| NCBI Taxonomy | `https://purl.obolibrary.org/obo/NCBITaxon_<taxid>` |
+| NCBI Taxonomy | `https://www.ncbi.nlm.nih.gov/datasets/taxonomy/<taxid>/` (trailing slash required) |
 | NCBI Taxonomy | `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>` |
 | ITIS | `https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>` |
 
@@ -54,7 +70,11 @@ object form and #330 does not mention it.
 - #330 item 4 names the OBO NCBITaxon PURL. Its canonical IRI is the `http` form: the NCBITaxon
   ontology, the OBO Foundry and the Bioregistry `ncbitaxon` entry (`uri_format`) all write
   `http://purl.obolibrary.org/obo/NCBITaxon_<id>`. Linked-data consumers compare IRIs as strings,
-  so accepting `https` as well would admit two IRIs for one term.
+  so the first draft accepted only `http`. The maintainers ruled (R-a) to accept the `https`
+  PURL as well, because writers copy it from browsers and it resolves (it redirects, 303, to the
+  NCBI Datasets page, checked 2026-12-20), and the NCBI Datasets taxonomy URL, which is NCBI's
+  current record page. The Datasets form is fixed with its trailing slash, the form NCBI serves
+  (HTTP 200), so one taxon has one spelling in that form.
 - The NCBI Taxonomy browser URL is what NCBI itself links to and what FHGFF3.md already listed as
   a form whose numeric id is compared with `##species`.
 - ITIS: identifiers.org has no ITIS namespace (checked against the identifiers.org registry API,
@@ -65,7 +85,7 @@ object form and #330 does not mention it.
 - The system is in the URL: NCBI taxids and ITIS TSNs are unrelated number spaces (`9606` is
   Homo sapiens in NCBI; Homo sapiens is TSN `180092`).
 
-**Rejected**: `https://purl.obolibrary.org/obo/NCBITaxon_` (see above); `bioregistry.io` and
+**Rejected**: `bioregistry.io` and
 `n2t.net` resolver URLs (resolvers, not identifiers of record); `purl.uniprot.org/taxonomy/` and
 `www.uniprot.org/taxonomy/` (UniProt mirrors of NCBI ids, not the authority); the ENA browser
 URL (a mirror); CURIEs such as `NCBITaxon:9606` (not URLs, and `format: uri` applies);
@@ -93,23 +113,35 @@ generator adds it in post-processing.
 
 ## R-05 Link-scheme pattern (R14)
 
-**Decision**: one pattern for every `format: uri` link field outside `taxon.uri` and author `uri`:
+**Decision** (revised after the PR #331 review, maintainer ruling R-b of 2026-12-20): one pattern
+for every `format: uri` link field outside `taxon.uri` and author `uri`:
 
 ```text
-^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/X]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^X])[^X]*$
-X = \x00-\x20\x7f-\xa0\u1680\u2000-\u200a\u200e\u200f\u2028-\u202f\u205f\u2066-\u2069\u3000\ufeff
+^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$
 ```
 
-**Rationale**: it is R14 as written: the accepted schemes in any letter case, `//` and a
-non-empty authority for `http`, `https` and `ftp`, and no whitespace, control or bidirectional
-formatting character (RFC 3987 section 4.1) anywhere. Letter-case classes replace an inline `(?i)`
-flag, which ECMA-262 lacks. No lookaround, so RE2-based validators can compile it (#264 ruling).
+**Rationale**: it is R14 as written: the accepted schemes in any letter case, `//` and a host for
+`http`, `https` and `ftp`, and printable ASCII only. The first draft excluded a list of
+whitespace, control and bidirectional characters but let other invisible format characters
+(U+200B and similar) through, and accepted host-less URLs such as `http://?q` and `http://:80/`
+because only `/` was excluded after `//`. ASCII-only (R-b) closes the first gap with no list to
+maintain: a non-ASCII character is percent-encoded (RFC 3986) and a host written in punycode,
+which is how such links are transmitted anyway. The first authority character is now a letter,
+a digit, `[` (IP literal) or an RFC 3986 sub-delimiter, `_`, `~` or `%`, never `/ ? # : @ . -`.
+Letter-case classes replace an inline `(?i)` flag, which ECMA-262 lacks.
+
+**Portability**: no lookaround and no `\u` escape, so the pattern compiles unchanged in ECMA-262
+(with and without the `u` flag, checked with Node.js 20), Python `re` and RE2. The parentheses
+and `[` inside the class are escaped so that the pattern also compiles with ECMA-262's `v` flag;
+the `v` flag is not the #264 floor, and three older patterns in the contracts (the canonical
+checksum class with an unescaped `/`, and two classes ending in `-`) do not compile with it.
 It is deliberately coarser than a full RFC 3986 parser: `format: uri` still applies on top.
 
-**Alternative noted for review**: the native FHGM 0.1 contract's `link` pattern parses userinfo,
+**Alternative considered**: the native FHGM 0.1 contract's `link` pattern parses userinfo,
 IPv6 literals and ports and ends in a `(?![\s\S])` lookahead. Reusing it would align the family
 but bring a lookahead into the three core contracts, which the #264 ruling avoids; it also checks
-the `urn:`/`doi:`/`info:` forms only by prefix.
+the `urn:`/`doi:`/`info:` forms only by prefix. The maintainers ruled (R-d) that the family
+converges on the lookaround-free pattern above; FHGM adopts it at its next revision, not now.
 
 ## R-06 Rule V8 (*for review*: covering V5 values)
 
@@ -132,15 +164,24 @@ to versioned URLs too (they already select their release, V2/V3).
 
 ## R-07 Toolkit CI
 
-**Decision**: keep the pin at the released `fair-bioheaders` 0.12.0 and record each valid vector
-that cites v1.0.0 (and the raw-main `'3.0'` vector) in `conformance/toolkit-pin.json` `knownGaps`.
+**Decision** (revised after the PR #331 review, M5): keep the pin at the released
+`fair-bioheaders` 0.12.0 and list v1.0.0 in `conformance/toolkit-pin.json` `unsupportedReleases`.
+Every vector that cites v1.0.0 must then be reported as an unsupported schema version, and its
+outcome is not compared; the checker prints how many vectors that covers. Any other
+unsupported-version rejection of a vector that does not expect one is a mismatch unless the
+vector is in `knownGaps` (today only the raw-main `'3.0'` vector, which 0.12.0 reads against FHR
+2.1). The first draft listed each v1.0.0 vector in `knownGaps`, which counted a blanket
+"unsupported" answer as agreement for invalid vectors and hid it.
 
 **Rationale**: no released toolkit registers v1.0.0, and the spec-015 precedent (pinning a toolkit
 commit, R-05 there) needs a toolkit branch that does not exist yet. 0.12.0 reports the v1.0.0
 citations as unsupported-version (V4), so the invalid new-major vectors "agree" only for that
 reason; the V8 vectors agree because 0.12.0's current schema is still FHR 2.1. The known-gap
-mechanism fails as soon as a toolkit gets a listed vector right, which forces the entries out
-with the pin bump. Verified locally: `check_conformance.py --converter <0.12.0 venv>
+mechanism fails as soon as a toolkit gets a listed vector right, and `unsupportedReleases` fails
+as soon as the toolkit accepts or judges a v1.0.0 vector instead of reporting it unsupported, so
+both entries come out with the pin bump. R11 is checked independently of any toolkit: the
+standard-library run of `check_conformance.py` scans the `;~` lines of every FASTA vector and
+requires the R11 error exactly where the stated version makes it one. Verified locally: `check_conformance.py --converter <0.12.0 venv>
 --known-gaps conformance/toolkit-pin.json` passes with the CI flags.
 
 ## R-08 Authoring release, examples, CEDAR and profiles
@@ -148,7 +189,9 @@ with the pin bump. Verified locally: `check_conformance.py --converter <0.12.0 v
 **Decision**: `authoringRelease` stays v0.6.0; examples, `llms.txt` and CEDAR templates keep the
 v0.6.0 contracts. CEDAR generation reads the authoring release's bytes from its tag; example,
 MIxS and NPP projection checks validate against the contract each record cites. Draft profiles
-are rebased on FHR 3.0.
+are rebased on FHR 3.0; their taxon and accession classes subclass `IdentifiedTaxon` and
+`LinkedAccessionID`. The `prepared/` example directories cite v1.0.0 so that examples exercise
+the working-tree contracts too (review finding L8).
 
 **Rationale**: #244: examples must not cite a release before a toolkit registers it. Until now
 the scripts assumed the working-tree schema equals the authoring release; with v1.0.0 on main it
@@ -158,6 +201,22 @@ working-tree `fhr.json`; their fixtures move to v1.0.0/`'3.0'` and stay drafts.
 ## R-09 `$id`
 
 **Decision**: each new contract's `$id` is `https://w3id.org/fair-bioheaders/<type>/v1.0.0`
-(#246), taken from `schemas/versions.json` `current` by the generator. Released bytes keep their
+(#246). The generator takes it from the earliest release row in `schemas/versions.json` that
+carries the contract's `schemaVersion` (review finding L1), so a later release that repeats the
+same contract bytes does not rename it. Released bytes keep their
 legacy `$id` (`scripts/check_contract_identity.py`). The JSON-LD context is unchanged; v1.0.0 is
 added to `CONTEXT_RELEASES` in the release-finalization commit, as for v0.8.0.
+
+## R-10 R11 scope (review finding M6)
+
+**Decision**: the R11 error applies to `;~` header lines of FASTA files only; ordinary `;` comment
+lines stay a recommendation. It is keyed on the header type V1 to V8 select from `schema` and on
+the root `schemaVersion` read as a quoted `MAJOR.MINOR` string, compared numerically (major,
+then minor). A version that cannot be read that way leaves R11 a warning.
+
+**Rationale**: comments are free text that FAIR-bioHeaders does not own; making them an error
+would invalidate files over content no FHR reader parses, while header lines are the metadata
+the version describes. Keying on the selected type (not the URL text) keeps V5 and V8 records
+consistent: a V5 value stating `'2.1'` is FHR 2.1 for every rule. An unreadable version has no
+stated major, so the rule cannot claim the new one; schema validation reports the version. FHGFF3
+has no FASTA header lines, so R11 has no effect on it; FHT 1.0 likewise.

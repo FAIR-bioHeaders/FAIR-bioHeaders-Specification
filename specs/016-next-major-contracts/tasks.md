@@ -37,6 +37,22 @@
   cases; vector counts; V8 selection; labels
 - [X] T015 Run the gates in [plan.md](plan.md#gates)
 
+## Phase 5: Review of PR #331 (maintainer rulings R-a to R-e, 2026-12-20)
+
+- [X] T016 Link pattern: printable ASCII and a host after `//` (M1, M2, R-b); docs and vectors
+- [X] T017 Non-blank list items, `identifier` local part and legacy software string (M3, R-c)
+- [X] T018 LinkML models express the contract (`schemas/major*.yaml`); the generator checks it
+  (M4); `check_linkml.py` and AGENTS.md wording
+- [X] T019 `unsupportedReleases` in the toolkit pin and a standard-library R11 check (M5, M6)
+- [X] T020 R11 scope: `;~` lines only, numeric version, unreadable version stays a warning (M6)
+- [X] T021 Migration note: parent links, rows 12 to 14, material without a species taxid, FHGM
+  limitation, FHT divergence (M7, L10); stale README/JSON-LD/export text (M8)
+- [X] T022 `$id` from the first release of each version (L1); V8 wording (L2); taxon forms (R-a)
+- [X] T023 Vectors: trailing line feeds, non-blank class, checksum-valid ROR, JSON-LD and
+  microdata, more FHP/FHGFF3/GFA cases (L3, L5, L6, L7); ECMA shim in scripts and tests (L3)
+- [X] T024 `validate_examples.py` type check and `prepared/` examples (L8); tag-dependent tests
+  fail in CI (L9)
+
 ## Not in this feature
 
 - `bioheaders migrate` and V8/R11 in the toolkit (#330 item 11, FAIR-bioHeaders-Tools)

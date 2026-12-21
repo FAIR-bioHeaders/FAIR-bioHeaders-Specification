@@ -156,7 +156,7 @@ not make the file invalid.
 
 | Header value | Native line | Comparison |
 | --- | --- | --- |
-| `taxon.uri` | `##species` | The numeric NCBI Taxonomy ID, whatever the URL form (`identifiers.org/taxonomy:9606`, NCBI's `wwwtax.cgi?id=9606`, the OBO PURL `NCBITaxon_9606`). An ITIS `taxon.uri` (allowed from FHGFF3 2.0) has no NCBI taxid, so it is not compared |
+| `taxon.uri` | `##species` | The numeric NCBI Taxonomy ID, whatever the URL form (`identifiers.org/taxonomy:9606`, NCBI's `wwwtax.cgi?id=9606` or `datasets/taxonomy/9606/`, the OBO PURL `NCBITaxon_9606` over `http` or `https`). An ITIS `taxon.uri` (allowed from FHGFF3 2.0) has no NCBI taxid, so it is not compared |
 | `genomeReference.accession`, or the `annotates` item's `accessionID.name` | `#!genome-build-accession` | Exact, version included; a `NCBI_Assembly:`-style prefix is ignored |
 | `genomeReference.assemblyName` | `##genome-build`, `#!genome-build` | Exact, against the build name (the last word of the line) |
 

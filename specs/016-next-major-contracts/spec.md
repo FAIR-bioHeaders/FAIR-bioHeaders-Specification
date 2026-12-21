@@ -64,8 +64,9 @@ standard-library conformance checker passes with the new schemas on `main`.
 
 ### Edge cases
 
-- `schemaVersion` absent or not a string: the record is invalid under every schema; R11 is
-  then a warning (no stated new major).
+- `schemaVersion` absent, not a string, or not a quoted `MAJOR.MINOR` string (the number `3.0`,
+  `"3"`): R11 stays a warning (no readable stated new major); the schema reports the version.
+- An ordinary `;` comment line with `>` or `@` before the first record: never an R11 error.
 - A record citing a v1.0.0 URL but stating `"2.1"`: the v1.0.0 schema rejects it (V2/V3);
   V8 does not apply to versioned URLs.
 - Raw-main with a version no release carries (`"2.5"`, `"3.1"`): V8 does not apply; V1 reads
@@ -76,18 +77,22 @@ standard-library conformance checker passes with the new schemas on `main`.
 
 ## Requirements
 
-- **FR-001** (item 1): R11 makes a raw `>`/`@` on a FASTA header line an error for records
-  that state FHR 3.0 or later, or FHP 2.0 or later; a warning for earlier versions.
+- **FR-001** (item 1): R11 makes a raw `>`/`@` on a FASTA header line (`;~`) an error for
+  records that state FHR 3.0 or later, or FHP 2.0 or later, keyed on the type V1-V8 select and
+  the quoted `MAJOR.MINOR` version compared numerically; a warning for earlier or unreadable
+  versions; ordinary comments stay a recommendation.
 - **FR-002** (item 2): SCHEMA-VERSIONS states how a rule is keyed to the stated
   `schemaVersion`, and that such a change is classified with that version's major.
 - **FR-003** (item 3): required strings (`genome`/`proteome`/`annotation`, `version`), author
-  `name`, the `name` of software and source objects, and `taxon.name` when present, have
-  `minLength: 1` and the FHT 1.0 non-blank pattern; `metadataAuthor` and `assemblyAuthor` have
+  `name`, the `name` of software and source objects, `taxon.name` when present, every string
+  list item (`identifier` after its prefix) and the legacy FHR `assemblySoftware` string
+  (ruling R-c) have `minLength: 1` and the FHT 1.0 non-blank pattern; `metadataAuthor` and `assemblyAuthor` have
   `minItems: 1`; author `name` is required.
-- **FR-004** (item 4): `taxon.uri` is required and matches one of four fixed URL forms (three
-  NCBI Taxonomy, one ITIS), numbers without a leading zero.
+- **FR-004** (item 4): `taxon.uri` is required and matches one of six fixed URL forms (five
+  NCBI Taxonomy, including the https OBO PURL and the NCBI Datasets URL with its trailing slash,
+  and one ITIS; ruling R-a), numbers from 1 without a leading zero.
 - **FR-005** (item 5): every `format: uri` field outside `taxon.uri` and author `uri` has the
-  R14 link-scheme pattern.
+  R14 link-scheme pattern: printable ASCII only (ruling R-b) and a host after `//`.
 - **FR-006** (item 6): author `uri` is an ORCID iD or a ROR identifier; `Personal` → ORCID
   only, `Organizational` → ROR only.
 - **FR-007** (item 7): FHR's `schema` has the FAIR-bioHeaders FHR URL pattern, as FHP's and

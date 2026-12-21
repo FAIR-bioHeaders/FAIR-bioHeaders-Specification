@@ -35,7 +35,7 @@ values, a required `taxon.uri` from four fixed forms, the R14 link pattern, ORCI
   changelog entry. Records that state an earlier version keep their outcome (V2, V3, V8).
 - III (bytes): checksum rules unchanged; no released file, vector or tag is rewritten; examples
   keep citing v0.6.0 (#244).
-- IV (no invented metadata): vector identifiers are placeholders (`ror.org/000000000`, ORCID's
+- IV (no invented metadata): vector identifiers are placeholders (`ror.org/000000098`, with valid check digits; ORCID's
   documented example iD, Homo sapiens taxon numbers from NCBI and ITIS).
 - V (minimal): no new field or dependency; constraints only on values that are already required
   or already documented as required.

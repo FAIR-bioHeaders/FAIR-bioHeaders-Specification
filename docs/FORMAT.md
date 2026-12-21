@@ -219,10 +219,24 @@ reader must agree on what the checksum line contains:
   that states FHR `schemaVersion` `"3.0"` or later, or FHP `"2.0"` or later (v1.0.0,
   [#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)),
   a raw `>` or `@` on a FASTA header line makes the file invalid. In a record that states
-  an earlier version, or no version a reader can read, it stays valid and validators warn
+  an earlier version it stays valid and validators warn
   ([SCHEMA-VERSIONS.md](SCHEMA-VERSIONS.md#format-and-reading-rules): the rule is keyed to
-  the stated version, not to the release a reader implements). Ordinary `;` comment lines before the
-  first record should avoid the characters too. Like R6, this keeps header lines
+  the stated version, not to the release a reader implements). Exactly:
+  - The error applies to FAIR-bioHeaders header lines (`;~`) only. Ordinary `;` comment
+    lines before the first record should avoid the characters too, but in every version
+    that is a recommendation, never an error.
+  - The header type is the one rules V1 to V8 select from `schema`, and the stated
+    version is the root `schemaVersion` read as a quoted `MAJOR.MINOR` string (each part
+    `0` or a number without a leading zero). Versions compare numerically, major first,
+    then minor, so `"3.10"` is later than `"3.9"`.
+  - A version a reader cannot read that way (the number `3.0`, the string `"3"`, a
+    missing `schemaVersion`) never makes R11 an error: R11 stays a warning, and schema
+    validation reports the version itself.
+  - FHGFF3 has no FASTA header lines (an embedded `##FASTA` section carries no FHR
+    lines), so R11 has no effect on it in any version; FHT 1.0 headers are not FASTA
+    headers either.
+
+  Like R6, this keeps header lines
   readable the same way by FASTA tools and YAML readers: R6 excludes characters that
   YAML treats as line breaks, R11 those that FASTA readers treat as record starts.
   The checksum value (R5) is base64 and never contains either. GFA and GFF3 headers
@@ -282,7 +296,16 @@ reader must agree on what the checksum line contains:
   FHP and FHGFF3 1.0, 1.1 and 1.2), but validators warn about it. From FHR `3.0` and
   FHP and FHGFF3 `2.0` (v1.0.0) a schema `pattern` on every such field enforces this
   rule, so any other value makes the record invalid; `taxon.uri` and the author `uri`
-  have narrower patterns of their own ([SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md)). Writers of
+  have narrower patterns of their own ([SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md)).
+  The pattern is exactly what this rule states, in ASCII: the value is printable ASCII
+  only (`!` to `~`; write any other character percent-encoded as RFC 3986 requires, or a
+  host in its punycode form), so whitespace, control, bidirectional formatting and
+  invisible characters are all excluded; it starts with `http://`, `https://` or `ftp://`
+  (scheme letters in any case) followed by a host whose first character is not `/`, `?`,
+  `#`, `:`, `@`, `.` or `-` (so `http://?q`, `http://:80/` and `https:///x` have no
+  host), or with `urn:`, `doi:` or `info:` followed by at least one character. Toolkits
+  that warn under R14 for FHR 2.x should warn on the same values the pattern rejects.
+  Writers of
   linked-data forms do not write it as a link: a JSON-LD or schema.org export
   writer refuses the record
   ([JSONLD.md](JSONLD.md) J7, [SCHEMAORG-EXPORT.md](SCHEMAORG-EXPORT.md) X5). A
