@@ -46,8 +46,8 @@ enforces that record's 1.0/1.1 undotted pattern; citing a newer release alone
 does not opt a record into newer fields. These vectors supplement the immutable
 291-vector v0.6.0 suite; existing vectors retain their bytes and outcomes.
 
-The next majors prepared for v1.0.0 (FHR 3.0, FHP 2.0, FHGFF3 2.0; #330, spec 016) add 121
-vectors (31 valid, 90 invalid) whose ids contain `fhr3`, `fhp2` or `fhgff3v2`, plus the V8 and
+The next majors prepared for v1.0.0 (FHR 3.0, FHP 2.0, FHGFF3 2.0; #330, spec 016) add 130
+vectors (32 valid, 98 invalid) whose ids contain `fhr3`, `fhp2` or `fhgff3v2`, plus the V8 and
 R11 selection vectors. They cite `https://w3id.org/fair-bioheaders/<type>/v1.0.0` (a few cite
 raw-main with `'3.0'`). Each new constraint has an invalid vector per type that carries it:
 blank required strings, names and list items (`genomeSynonym`, `instrument`, `identifier`,
@@ -56,7 +56,9 @@ name, a missing or unaccepted `taxon.uri` (another NCBI URL, a leading zero, tax
 upper-case scheme, the Datasets URL without its slash, a UniProt or Bioregistry URL), ORCID and
 ROR identifiers on the wrong `nameType`, other author identifiers, links (R14: other schemes,
 no host as in `http://?q` and `http://:80/`, non-ASCII, a space, a bidirectional override, a
-zero-width space, on every link field), noncanonical checksums, FHR's `schema` and a v1.0.0
+zero-width space, a trailing carriage return or U+2028, which Java's `$` accepts, on every
+link field), an identifier with a carriage return and a DOI or FHGFF3 `featureType` ending in
+U+FEFF or U+0085 (which `.` and `\S` would let through in some engines), noncanonical checksums, FHR's `schema` and a v1.0.0
 citation with an earlier `schemaVersion`. The `-trailing-newline` vectors end `taxon.uri`, a
 link, an author `uri` and `schema` with a line feed, which ECMA-262's `$` rejects (#264). The
 `fasta-fhr3-blank-version-*` and `fasta-fhr3-zero-width-space` vectors pin the non-blank class
@@ -66,7 +68,9 @@ form, a Personal author with ORCID's example iD and an Organizational author wit
 identifiers syntactically only), every accepted link scheme, a punycode host with a
 percent-encoded path, and an extension field; `jsonld-fhr3-canonical` and `microdata-fhr3` show
 the ROR author typed `Organization` and the OBO taxon IRI. R11: `fasta-fhr3-raw-greater-than`
-and `fasta-fhr3-raw-at-sign` carry one character each, `fasta-fhr3-comment-record-markers` shows
+and `fasta-fhr3-raw-at-sign` carry one character each; R11 counts the raw line, so
+`fasta-fhr3-folded-scalar-indicator` (a `>-` block scalar), `fasta-fhr3-comment-at-sign` and
+`fhp-fasta-fhp2-comment-at-sign` (a YAML comment with `@`) are invalid too; `fasta-fhr3-comment-record-markers` shows
 that an ordinary `;` comment is never an R11 error, `fasta-schema-raw-main-version-3-0-raw-record-markers`
 is invalid, and `fasta-schema-raw-main-version-2-1-raw-record-markers` and
 `fasta-schema-other-value-version-2-1-raw-record-markers` are FHR 2.1 by V8 and valid. V8:

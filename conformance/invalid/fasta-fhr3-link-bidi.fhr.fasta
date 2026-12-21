@@ -13,9 +13,8 @@
 ;~masking: not-masked
 ;~documentation: 'Synthetic FHR 3.0 conformance vector; not a real assembly.'
 ;~relatedLink:
-- "https://example.org/\u202Egnp.exe"
-;~- 'https://example.org/‮gnp.exe'
-;~checksum: wT9hdcVNTpDj1zkD/INSfSD8fAVhHH8TcBZd6LBkJnw=
+;~- "https://example.org/\u202Egnp.exe"
+;~checksum: Gp+gLdfGn66xie7Bdutd6chG+3ddIk37ibqgc9OOwYM=
 >Contig1 synthetic sequence
 ACGTACGTAC
 GGTTAACCAT

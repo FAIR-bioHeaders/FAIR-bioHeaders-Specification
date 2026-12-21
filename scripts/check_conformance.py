@@ -255,12 +255,18 @@ def fhr_checksum(data, kind):
 # and reading rules"): from these versions of the type the record selects, a raw ">" or
 # "@" on a FASTA header line (a ";~" line) is an error rather than a warning.
 R11_ERROR_FROM = {"FHR": (3, 0), "FHP": (2, 0)}
-ROOT_SCALAR = re.compile(rb"(schema|schemaVersion)[ \t]*:[ \t]*(.*?)[ \t]*")
+# A root "schema" or "schemaVersion" key (quoted or not) on one header line, and its value.
+ROOT_SCALAR = re.compile(rb"([\"']?)(schema|schemaVersion)\1[ \t]*:[ \t]*(.*?)[ \t]*")
+TRAILING_COMMENT = re.compile(r"""^('[^']*'|"[^"\\]*"|[^'"#][^#]*?)[ \t]+#.*$""")
 
 
 def _scalar(text):
-    """A root scalar as written: a quoted string unquoted, else None (not a string)."""
+    """A root scalar as written, without a trailing YAML comment: a quoted string
+    unquoted, a plain value that YAML reads as a string kept, else None (not a string)."""
     text = text.decode("utf-8", "replace")
+    found = TRAILING_COMMENT.fullmatch(text)
+    if found:
+        text = found.group(1).rstrip()
     if len(text) > 1 and text[0] == text[-1] == "'" and "'" not in text[1:-1]:
         return text[1:-1]
     if len(text) > 1 and text[0] == text[-1] == '"' and "\\" not in text[1:-1]:
@@ -269,13 +275,19 @@ def _scalar(text):
 
 
 def r11_error(data, kind, registry=None):
-    """True when a FASTA header states a version from which R11 is an error and one of its
-    ";~" lines holds a raw ">" or "@". Standard library only.
+    """Whether a FASTA header makes R11 an error: True when it states a version from
+    which R11 is an error and one of its ";~" lines holds a raw ">" or "@" (any byte,
+    YAML syntax and comments included); False when not; None when line parsing cannot
+    tell. Standard library only.
 
-    The type is the one the record's schema selects (V1-V8, V5 is FHR); the stated
-    version must be a quoted "MAJOR.MINOR" string, compared major then minor. A version
-    that is not such a string (the number 3.0, "3") leaves R11 a warning. Ordinary ";"
-    comment lines are not FAIR-bioHeaders header lines and stay a recommendation.
+    Bound: this reads one root key per line (block-style YAML, the form the vectors
+    use). The type is the one the record's schema selects (V1-V8, V5 is FHR); the stated
+    version must be a YAML string of the form "MAJOR.MINOR", compared major then minor.
+    A version that is not such a string (the number 3.0, "3") leaves R11 a warning.
+    Ordinary ";" comment lines are not FAIR-bioHeaders header lines and stay a
+    recommendation. A header with a raw ">" or "@" whose schemaVersion is not on a
+    line of its own (a flow mapping, for example, or no schemaVersion line at all)
+    returns None, so the caller reports it rather than passing it.
     """
     if CONTAINERS.get(kind) != "fasta":
         return False
@@ -290,8 +302,13 @@ def r11_error(data, kind, registry=None):
             lines.append(text)
             found = ROOT_SCALAR.fullmatch(text)
             if found:
-                values.setdefault(found.group(1).decode(), _scalar(found.group(2)))
-    version = values.get("schemaVersion")
+                values.setdefault(found.group(2).decode(), _scalar(found.group(3)))
+    raw = any(b">" in text or b"@" in text for text in lines)
+    if not raw:
+        return False
+    if "schemaVersion" not in values:
+        return None
+    version = values["schemaVersion"]
     match = SCHEMA_VERSION.fullmatch(version) if isinstance(version, str) else None
     if match is None:
         return False
@@ -299,19 +316,22 @@ def r11_error(data, kind, registry=None):
                                        "schemaVersion": version}, registry)
     first = R11_ERROR_FROM.get(header_type)
     stated = (int(match.group(1)), int(match.group(2)))
-    return (first is not None and stated >= first
-            and any(b">" in text or b"@" in text for text in lines))
+    return first is not None and stated >= first
 
 
 def check_r11(conformance, manifest):
-    """Every R11 invalid vector trips the version-keyed R11 error; no valid one does."""
+    """Every R11 invalid vector trips the version-keyed R11 error; no valid one does; a
+    vector the line reader cannot decide (see r11_error) is a problem, not a pass."""
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     problems = []
     for vector in manifest["vectors"]:
         if CONTAINERS.get(vector["format"]) != "fasta":
             continue
         error = r11_error(read_vector(conformance, vector), vector["format"], registry)
-        if vector["expected"] == "valid" and error:
+        if error is None:
+            problems.append(f"{vector['id']}: has a raw '>' or '@' on a header line but no "
+                            "schemaVersion line the R11 check can read")
+        elif vector["expected"] == "valid" and error:
             problems.append(f"{vector['id']}: valid vector has a raw '>' or '@' on a header "
                             "line of a version where R11 is an error")
         elif vector["expected"] == "invalid" and vector["rule"] == "R11" and not error:
@@ -326,8 +346,8 @@ def cited_release(conformance, vector, registry=None):
         for line in read_vector(conformance, vector).splitlines():
             if line.startswith(prefix):
                 found = ROOT_SCALAR.fullmatch(line[len(prefix):])
-                if found and found.group(1) == b"schema":
-                    value = found.group(2).decode("utf-8", "replace").strip("'\"")
+                if found and found.group(2) == b"schema":
+                    value = found.group(3).decode("utf-8", "replace").strip("'\"")
                     return select_schema(value, registry)[:2]
         return None, None
     value = vector.get("metadata", {}).get("schema")
@@ -435,6 +455,9 @@ def check_released_ids(manifest, released=None):
     return problems
 
 
+ECMA_DOT = "[^\\n\\r\\u2028\\u2029]"
+
+
 def ecma_pattern(pattern):
     """A bounded Python translation of an ECMA-262 ``pattern`` (JSON Schema).
 
@@ -443,8 +466,10 @@ def ecma_pattern(pattern):
     ``$`` outside a character class becomes ``\\Z``. ECMA empty classes match
     nothing (``[]``) or any character (``[^]``); Python treats a leading ``]``
     as a literal class member instead. Match the toolkit adapter's handling.
-    This is not a full ECMA engine: shorthand whitespace sets and other
-    documented dialect differences remain outside this correction.
+    ECMA's ``.`` (outside a class) matches any character but ``\n``, ``\r``,
+    U+2028 and U+2029; Python's also matches the last three, so it becomes that
+    explicit class. This is not a full ECMA engine: shorthand whitespace sets and
+    other documented dialect differences remain outside this correction.
     """
     out, escaped, in_class = [], False, False
     index = 0
@@ -473,6 +498,8 @@ def ecma_pattern(pattern):
             in_class = True
         elif char == "$":
             out.append("\\Z")
+        elif char == ".":
+            out.append(ECMA_DOT)
         else:
             out.append(char)
         index += 1

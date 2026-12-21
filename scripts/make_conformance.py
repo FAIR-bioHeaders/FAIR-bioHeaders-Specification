@@ -2541,11 +2541,23 @@ def flow_empty_lists(record):
 
 def next_lines(kind, record, override=None, before=(), after=()):
     """Header lines for ``record`` in a ``kind`` file. ``override`` maps a top-level key
-    to the YAML line written for it (an escaped scalar); ``before``/``after`` are other
-    lines before the first and after the last header line."""
+    to the YAML written for it (an escaped scalar, or several lines joined by "\n"),
+    which replaces the key's line and its block (indented or "- " lines);
+    ``before``/``after`` are other lines before the first and after the last header
+    line."""
     lines = flow_empty_lists(record)
     for key, text in (override or {}).items():
-        lines = [text if line.startswith(f"{key}:") else line for line in lines]
+        replaced, skipping = [], False
+        for line in lines:
+            if line.startswith(f"{key}:"):
+                replaced.extend(text.split("\n"))
+                skipping = True
+            elif skipping and line.startswith(("- ", "  ")):
+                continue
+            else:
+                replaced.append(line)
+                skipping = False
+        lines = replaced
     head = header(kind, lines + [None])
     if kind == "fhgff3":
         return ([Line(GFF3_VERSION)] + [Line(text) for text in before] + head
@@ -2646,6 +2658,7 @@ def build_next_major():
                "literal with a port.")
     next_valid("fasta-fhr3-link-fields", "fasta", next_record(
         fhr, accessionID={"name": "SYNTHETIC_ASSEMBLY.1", "url": "https://example.org/accession"},
+        scholarlyArticle="10.1000/synthetic",
         assemblyProtocol="https://example.org/protocol",
         assemblySoftware=[{"name": "synthetic-assembler", "uri": "https://example.org/software",
                            "commandLineOption": ["-t", "2"]}]), ["R14"],
@@ -2846,10 +2859,46 @@ def build_next_major():
             ("link-bidi", "https://example.org/\\u202Egnp.exe", "A link with a right-to-left "
              "override (U+202E, written escaped)."),
             ("link-zero-width", "https://example.org/a\\u200Bb", "A link with a zero-width space "
-             "(U+200B, written escaped).")):
+             "(U+200B, written escaped)."),
+            ("link-trailing-carriage-return", "https://example.org/synthetic\\r", "A link that "
+             "ends with a carriage return (written escaped); Java's $ matches before it."),
+            ("link-trailing-line-separator", "https://example.org/synthetic\\u2028", "A link "
+             "that ends with U+2028 (written escaped); Java's $ matches before it.")):
         rejected(f"fasta-fhr3-{name}", "fasta",
                  {"relatedLink": [text.encode().decode("unicode_escape")]}, reason, rule="R14",
                  override={"relatedLink": f'relatedLink:\n- "{text}"'})
+    # Values whose outcome the engines' "." and "\\S" would make differ (#331 N1, N7).
+    rejected("fasta-fhr3-identifier-carriage-return", "fasta", {"identifier": ["doi:a\rb"]},
+             "An identifier item with a carriage return (written escaped): no line "
+             "terminator is allowed, whatever an engine's \".\" matches.",
+             override={"identifier": 'identifier:\n- "doi:a\\rb"'})
+    rejected("fasta-fhr3-scholarly-article-bom", "fasta",
+             {"scholarlyArticle": "10.1000/synthetic\ufeff"},
+             "A DOI that ends with U+FEFF (written escaped): blank in the non-blank class, "
+             "though Python's \\S matches it.",
+             override={"scholarlyArticle": 'scholarlyArticle: "10.1000/synthetic\\uFEFF"'})
+    rejected("fhgff3-fhgff3v2-feature-type-nel", "fhgff3",
+             {"featureCounts": [{"featureType": "gene\x85", "count": 1}]},
+             "A featureType that ends with U+0085 (written escaped): blank in the non-blank "
+             "class, though ECMA-262's \\S matches it.",
+             override={"featureCounts": 'featureCounts:\n- featureType: "gene\\x85"\n  count: 1'})
+    next_valid("fhgff3-fhgff3v2-feature-counts", "fhgff3",
+               next_record(gff, featureCounts=[{"featureType": "gene", "count": 1},
+                                               {"featureType": "SO:0000704", "count": 1}]),
+               ["G2"], "featureCounts with an SO term name and an SO accession.")
+    # R11 counts every '>' or '@' on a header line, YAML syntax and comments included.
+    next_invalid("fasta-fhr3-folded-scalar-indicator", "fasta", fhr, "R11",
+                 "documentation written as a YAML folded block scalar ('>-'): the indicator "
+                 "is a raw '>' on an FHR 3.0 header line. Use '|' or a quoted scalar.",
+                 override={"documentation": "documentation: >-\n  Synthetic FHR 3.0 "
+                           "conformance vector; not a real assembly."})
+    next_invalid("fasta-fhr3-comment-at-sign", "fasta", fhr, "R11",
+                 "A YAML comment with '@' on an FHR 3.0 header line: R11 counts the raw line, "
+                 "comments included.",
+                 override={"version": f"version: '{VERSION}'  # ask someone@example.org"})
+    next_invalid("fhp-fasta-fhp2-comment-at-sign", "fhp-fasta", fhp, "R11",
+                 "A YAML comment with '@' on an FHP 2.0 header line.",
+                 override={"version": f"version: '{VERSION}'  # ask someone@example.org"})
     # FHP 2.0 and FHGFF3 2.0 specific objects.
     parent_b = "B" * 43 + "="
     for kind, prefix, base, software in (("fhp-fasta", "fhp-fasta-fhp2", fhp, "predictionSoftware"),

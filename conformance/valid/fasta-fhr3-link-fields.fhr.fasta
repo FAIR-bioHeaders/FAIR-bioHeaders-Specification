@@ -15,6 +15,7 @@
 ;~accessionID:
 ;~  name: SYNTHETIC_ASSEMBLY.1
 ;~  url: https://example.org/accession
+;~scholarlyArticle: '10.1000/synthetic'
 ;~assemblyProtocol: https://example.org/protocol
 ;~assemblySoftware:
 ;~- name: synthetic-assembler
@@ -22,7 +23,7 @@
 ;~  commandLineOption:
 ;~  - '-t'
 ;~  - '2'
-;~checksum: 9guqC0QTcVAXONEIYxZiObfpron3XW5KkWs44CoUCqs=
+;~checksum: 11eFp/NVvdxmLl0xwgLr4SqLAXYItHzwOHy4vQSu4XY=
 >Contig1 synthetic sequence
 ACGTACGTAC
 GGTTAACCAT

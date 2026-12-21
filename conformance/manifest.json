@@ -3885,7 +3885,7 @@
         "R14"
       ],
       "description": "accessionID.url, assemblyProtocol and an assemblySoftware uri with accepted links.",
-      "checksum": "9guqC0QTcVAXONEIYxZiObfpron3XW5KkWs44CoUCqs=",
+      "checksum": "11eFp/NVvdxmLl0xwgLr4SqLAXYItHzwOHy4vQSu4XY=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
         "version": "1.0.0",
@@ -3937,7 +3937,7 @@
         "V3"
       ],
       "description": "A genomeSynonym item that is one zero-width space (U+200B): not whitespace in Python or ECMA-262, so it is non-blank. Native implementations must use the same class, not their own trim (docs/SCHEMA-CHANGES-v1.0.md).",
-      "checksum": "/KZw9TedagYF7nJ50S6BiSjD2qfFlmux3mgwc5Mpwlw=",
+      "checksum": "0yGVS9rsnRda1Mbs2+gEJBZgrvDsbzOdZOH8rQR80Xs=",
       "metadata": {
         "genome": "Synthetic FHR conformance genome",
         "version": "1.0.0",
@@ -4110,6 +4110,22 @@
         "masking": "not-masked",
         "schema": "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/main/fhr.json",
         "schemaVersion": "3.0"
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-feature-counts",
+      "file": "valid/fhgff3-fhgff3v2-feature-counts.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "valid",
+      "rules": [
+        "G2"
+      ],
+      "description": "featureCounts with an SO term name and an SO accession.",
+      "checksum": "m2mgNQWan518ilXmzbp/x1Eu78T4W8q704rHYTQTkCQ=",
+      "metadata": {
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "version": "1.0.0"
       }
     },
     {
@@ -8090,6 +8106,135 @@
       "expected": "invalid",
       "rule": "R14",
       "reason": "A link with a zero-width space (U+200B, written escaped). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-trailing-carriage-return",
+      "file": "invalid/fasta-fhr3-link-trailing-carriage-return.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link that ends with a carriage return (written escaped); Java's $ matches before it. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-link-trailing-line-separator",
+      "file": "invalid/fasta-fhr3-link-trailing-line-separator.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R14",
+      "reason": "A link that ends with U+2028 (written escaped); Java's $ matches before it. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-identifier-carriage-return",
+      "file": "invalid/fasta-fhr3-identifier-carriage-return.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An identifier item with a carriage return (written escaped): no line terminator is allowed, whatever an engine's \".\" matches. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-scholarly-article-bom",
+      "file": "invalid/fasta-fhr3-scholarly-article-bom.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "A DOI that ends with U+FEFF (written escaped): blank in the non-blank class, though Python's \\S matches it. The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fhgff3-fhgff3v2-feature-type-nel",
+      "file": "invalid/fhgff3-fhgff3v2-feature-type-nel.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "A featureType that ends with U+0085 (written escaped): blank in the non-blank class, though ECMA-262's \\S matches it. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "featureCounts": [
+          {
+            "featureType": "gene\u0085",
+            "count": 1
+          }
+        ],
+        "checksum": "KwJ9OQE8q4JkNLMi40v9kYn/B6E8G4tk/iZ0ClA+/gg="
+      }
+    },
+    {
+      "id": "fasta-fhr3-folded-scalar-indicator",
+      "file": "invalid/fasta-fhr3-folded-scalar-indicator.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "documentation written as a YAML folded block scalar ('>-'): the indicator is a raw '>' on an FHR 3.0 header line. Use '|' or a quoted scalar."
+    },
+    {
+      "id": "fasta-fhr3-comment-at-sign",
+      "file": "invalid/fasta-fhr3-comment-at-sign.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "A YAML comment with '@' on an FHR 3.0 header line: R11 counts the raw line, comments included."
+    },
+    {
+      "id": "fhp-fasta-fhp2-comment-at-sign",
+      "file": "invalid/fhp-fasta-fhp2-comment-at-sign.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "R11",
+      "reason": "A YAML comment with '@' on an FHP 2.0 header line.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "xJPuVdV0HJxX4v03c8t2l/lqXXMUAWvUjwmgXeAt1i0="
+      }
     },
     {
       "id": "fhp-fasta-fhp2-noncanonical-parent",
