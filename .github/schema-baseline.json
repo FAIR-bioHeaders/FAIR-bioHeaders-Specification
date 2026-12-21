@@ -100,8 +100,9 @@
           "type": "string"
         },
         "url": {
+          "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
-          "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$",
+          "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
         }
       },
@@ -116,14 +117,16 @@
       "type": "array"
     },
     "assemblyProtocol": {
-      "description": "URI of the assembly protocol or workflow documentation.",
+      "description": "URI of the assembly protocol or workflow documentation. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "format": "uri",
-      "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$",
+      "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
       "type": "string"
     },
     "assemblySoftware": {
       "anyOf": [
         {
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
           "type": "string"
         },
         {
@@ -132,6 +135,8 @@
             "properties": {
               "commandLineOption": {
                 "items": {
+                  "minLength": 1,
+                  "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
                   "type": "string"
                 },
                 "type": "array"
@@ -142,8 +147,9 @@
                 "type": "string"
               },
               "uri": {
+                "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
                 "format": "uri",
-                "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$",
+                "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
                 "type": "string"
               },
               "version": {
@@ -185,6 +191,8 @@
     "genomeSynonym": {
       "description": "Other common names of the genome",
       "items": {
+        "minLength": 1,
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
         "type": "string"
       },
       "type": "array"
@@ -192,7 +200,7 @@
     "identifier": {
       "description": "Identifiers of the genome as prefix:accession (CURIE-like)",
       "items": {
-        "pattern": "^[A-Za-z0-9._-]+:.+$",
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$",
         "type": "string"
       },
       "type": "array"
@@ -200,6 +208,8 @@
     "instrument": {
       "description": "Physical tools and instruments used in the creation of the genome assembly",
       "items": {
+        "minLength": 1,
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
         "type": "string"
       },
       "type": "array"
@@ -218,10 +228,10 @@
       "type": "array"
     },
     "relatedLink": {
-      "description": "Related URLS to the genome",
+      "description": "Related URLS to the genome. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "items": {
         "format": "uri",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
         "type": "string"
       },
       "type": "array"
@@ -265,9 +275,9 @@
           "type": "string"
         },
         "uri": {
-          "description": "Required taxonomy identifier: an NCBI Taxonomy taxid as https://identifiers.org/taxonomy:<taxid>, http://purl.obolibrary.org/obo/NCBITaxon_<taxid> or https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>, or an ITIS TSN as https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>. The URL form names the system; NCBI taxids and ITIS TSNs are different numbers.",
+          "description": "Required taxonomy identifier: an NCBI Taxonomy taxid as https://identifiers.org/taxonomy:<taxid>, http://purl.obolibrary.org/obo/NCBITaxon_<taxid> (or https), https://www.ncbi.nlm.nih.gov/datasets/taxonomy/<taxid>/ or https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>, or an ITIS TSN as https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>. The URL form names the system; NCBI taxids and ITIS TSNs are different numbers.",
           "format": "uri",
-          "pattern": "^(?:https://identifiers\\.org/taxonomy:|http://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*$",
+          "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$",
           "type": "string"
         }
       },

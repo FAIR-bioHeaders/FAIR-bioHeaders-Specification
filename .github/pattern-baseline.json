@@ -13,32 +13,32 @@
     {
       "path": "fhgff3.json",
       "label": "released FHGFF3 contract",
-      "patternEntries": 37
+      "patternEntries": 38
     },
     {
       "path": "fhgff3_linkml.yml",
       "label": "FHGFF3 LinkML model",
-      "patternEntries": 3
+      "patternEntries": 9
     },
     {
       "path": "fhp.json",
       "label": "released FHP contract",
-      "patternEntries": 34
+      "patternEntries": 35
     },
     {
       "path": "fhp_linkml.yml",
       "label": "FHP LinkML model",
-      "patternEntries": 1
+      "patternEntries": 7
     },
     {
       "path": "fhr.json",
       "label": "released FHR contract",
-      "patternEntries": 21
+      "patternEntries": 25
     },
     {
       "path": "fhr_linkml.yml",
       "label": "FHR LinkML model",
-      "patternEntries": 2
+      "patternEntries": 14
     },
     {
       "path": "fht.json",
@@ -61,6 +61,16 @@
       "patternEntries": 7
     },
     {
+      "path": "schemas/major-shared.yaml",
+      "label": "shared-object subclasses of the v1.0.0 majors (FHP 2.0, FHGFF3 2.0)",
+      "patternEntries": 5
+    },
+    {
+      "path": "schemas/major.yaml",
+      "label": "core subclasses of the v1.0.0 majors (FHR 3.0, FHP 2.0, FHGFF3 2.0)",
+      "patternEntries": 6
+    },
+    {
       "path": "schemas/shared.yaml",
       "label": "shared type-independent slot model",
       "patternEntries": 1
@@ -71,7 +81,7 @@
       "patternEntries": 0
     }
   ],
-  "governedFileDigest": "sha256:301c2e59a76d88e2e65193013cad1e7e6327b4c604210a0309799c02316140e0",
+  "governedFileDigest": "sha256:cb18e33d1a41dfd85a3ba64607e7de3b79498fe4955cea4c3cdf2f3935fd33d0",
   "excludedFiles": [
     {
       "path": "fhr_mappings.yml",
@@ -85,36 +95,16 @@
   "files": {
     "fhgff3.json": [
       {
-        "pointer": "/$defs/AccessionID/properties/url/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pointer": "/$defs/CanonicalDerivedFrom/properties/checksum/pattern",
+        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
-        "pointer": "/$defs/Author/allOf/0/then/properties/uri/pattern",
-        "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
-      },
-      {
-        "pointer": "/$defs/Author/allOf/1/then/properties/uri/pattern",
-        "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
-      },
-      {
-        "pointer": "/$defs/Author/properties/name/pattern",
-        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
-      },
-      {
-        "pointer": "/$defs/Author/properties/uri/pattern",
-        "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$"
+        "pointer": "/$defs/CanonicalDerivedFrom/properties/seqcol_id/pattern",
+        "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
         "pointer": "/$defs/Completeness/properties/lineageDataset/pattern",
         "pattern": "^[a-z0-9_]+_odb[0-9]+(\\.[0-9]+)*$"
-      },
-      {
-        "pointer": "/$defs/DerivedFrom/properties/checksum/pattern",
-        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
-      },
-      {
-        "pointer": "/$defs/DerivedFrom/properties/seqcol_id/pattern",
-        "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/annotation/pattern",
@@ -122,7 +112,7 @@
       },
       {
         "pointer": "/$defs/FHGFF3/properties/annotationProtocol/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/checksum/pattern",
@@ -130,11 +120,11 @@
       },
       {
         "pointer": "/$defs/FHGFF3/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.+$"
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/relatedLink/items/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/schema/pattern",
@@ -169,28 +159,52 @@
         "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
-        "pointer": "/$defs/Software/properties/name/pattern",
+        "pointer": "/$defs/IdentifiedTaxon/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
-        "pointer": "/$defs/Software/properties/uri/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pointer": "/$defs/IdentifiedTaxon/properties/uri/pattern",
+        "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
       },
       {
-        "pointer": "/$defs/Source/properties/name/pattern",
+        "pointer": "/$defs/LinkedAccessionID/properties/url/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/allOf/0/then/properties/uri/pattern",
+        "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/allOf/1/then/properties/uri/pattern",
+        "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
-        "pointer": "/$defs/Source/properties/url/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pointer": "/$defs/NamedAuthor/properties/uri/pattern",
+        "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$"
       },
       {
-        "pointer": "/$defs/Taxon/properties/name/pattern",
+        "pointer": "/$defs/NamedSoftware/properties/commandLineOption/items/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
-        "pointer": "/$defs/Taxon/properties/uri/pattern",
-        "pattern": "^(?:https://identifiers\\.org/taxonomy:|http://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*$"
+        "pointer": "/$defs/NamedSoftware/properties/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedSoftware/properties/uri/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/$defs/NamedSource/properties/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedSource/properties/url/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/annotation/pattern",
@@ -198,7 +212,7 @@
       },
       {
         "pointer": "/properties/annotationProtocol/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/checksum/pattern",
@@ -206,11 +220,11 @@
       },
       {
         "pointer": "/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.+$"
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
       },
       {
         "pointer": "/properties/relatedLink/items/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/schema/pattern",
@@ -235,8 +249,24 @@
     ],
     "fhgff3_linkml.yml": [
       {
+        "pointer": "/classes/FHGFF3/slot_usage/checksum/pattern",
+        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+      },
+      {
+        "pointer": "/classes/FHGFF3/slot_usage/identifier/pattern",
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+      },
+      {
+        "pointer": "/classes/FHGFF3/slot_usage/relatedLink/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
         "pointer": "/classes/FHGFF3/slot_usage/schema/pattern",
         "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhgff3\\.json|https://w3id\\.org/fair-bioheaders/fhgff3/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$"
+      },
+      {
+        "pointer": "/classes/FHGFF3/slot_usage/version/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
         "pointer": "/classes/FeatureCount/attributes/featureType/pattern",
@@ -245,40 +275,28 @@
       {
         "pointer": "/classes/GenomeReference/attributes/accession/pattern",
         "pattern": "^\\S+$"
+      },
+      {
+        "pointer": "/slots/annotation/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/slots/annotationProtocol/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       }
     ],
     "fhp.json": [
       {
-        "pointer": "/$defs/AccessionID/properties/url/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pointer": "/$defs/CanonicalDerivedFrom/properties/checksum/pattern",
+        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
-        "pointer": "/$defs/Author/allOf/0/then/properties/uri/pattern",
-        "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
-      },
-      {
-        "pointer": "/$defs/Author/allOf/1/then/properties/uri/pattern",
-        "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
-      },
-      {
-        "pointer": "/$defs/Author/properties/name/pattern",
-        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
-      },
-      {
-        "pointer": "/$defs/Author/properties/uri/pattern",
-        "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$"
+        "pointer": "/$defs/CanonicalDerivedFrom/properties/seqcol_id/pattern",
+        "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
         "pointer": "/$defs/Completeness/properties/lineageDataset/pattern",
         "pattern": "^[a-z0-9_]+_odb[0-9]+(\\.[0-9]+)*$"
-      },
-      {
-        "pointer": "/$defs/DerivedFrom/properties/checksum/pattern",
-        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
-      },
-      {
-        "pointer": "/$defs/DerivedFrom/properties/seqcol_id/pattern",
-        "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
         "pointer": "/$defs/FHP/properties/checksum/pattern",
@@ -286,11 +304,11 @@
       },
       {
         "pointer": "/$defs/FHP/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.+$"
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
       },
       {
         "pointer": "/$defs/FHP/properties/predictionProtocol/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/$defs/FHP/properties/proteome/pattern",
@@ -298,7 +316,7 @@
       },
       {
         "pointer": "/$defs/FHP/properties/relatedLink/items/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/$defs/FHP/properties/schema/pattern",
@@ -321,28 +339,52 @@
         "pattern": "\n"
       },
       {
-        "pointer": "/$defs/Software/properties/name/pattern",
+        "pointer": "/$defs/IdentifiedTaxon/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
-        "pointer": "/$defs/Software/properties/uri/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pointer": "/$defs/IdentifiedTaxon/properties/uri/pattern",
+        "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
       },
       {
-        "pointer": "/$defs/Source/properties/name/pattern",
+        "pointer": "/$defs/LinkedAccessionID/properties/url/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/allOf/0/then/properties/uri/pattern",
+        "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/allOf/1/then/properties/uri/pattern",
+        "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
-        "pointer": "/$defs/Source/properties/url/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pointer": "/$defs/NamedAuthor/properties/uri/pattern",
+        "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$"
       },
       {
-        "pointer": "/$defs/Taxon/properties/name/pattern",
+        "pointer": "/$defs/NamedSoftware/properties/commandLineOption/items/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
-        "pointer": "/$defs/Taxon/properties/uri/pattern",
-        "pattern": "^(?:https://identifiers\\.org/taxonomy:|http://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*$"
+        "pointer": "/$defs/NamedSoftware/properties/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedSoftware/properties/uri/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/$defs/NamedSource/properties/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedSource/properties/url/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/checksum/pattern",
@@ -350,11 +392,11 @@
       },
       {
         "pointer": "/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.+$"
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
       },
       {
         "pointer": "/properties/predictionProtocol/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/proteome/pattern",
@@ -362,7 +404,7 @@
       },
       {
         "pointer": "/properties/relatedLink/items/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/schema/pattern",
@@ -387,8 +429,32 @@
     ],
     "fhp_linkml.yml": [
       {
+        "pointer": "/classes/FHP/slot_usage/checksum/pattern",
+        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+      },
+      {
+        "pointer": "/classes/FHP/slot_usage/identifier/pattern",
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+      },
+      {
+        "pointer": "/classes/FHP/slot_usage/relatedLink/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
         "pointer": "/classes/FHP/slot_usage/schema/pattern",
         "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhp\\.json|https://w3id\\.org/fair-bioheaders/fhp/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$"
+      },
+      {
+        "pointer": "/classes/FHP/slot_usage/version/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/slots/predictionProtocol/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/slots/proteome/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       }
     ],
     "fhr.json": [
@@ -414,11 +480,19 @@
       },
       {
         "pointer": "/properties/accessionID/properties/url/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/assemblyProtocol/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/properties/assemblySoftware/anyOf/0/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/properties/assemblySoftware/anyOf/1/items/properties/commandLineOption/items/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
         "pointer": "/properties/assemblySoftware/anyOf/1/items/properties/name/pattern",
@@ -426,15 +500,23 @@
       },
       {
         "pointer": "/properties/assemblySoftware/anyOf/1/items/properties/uri/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/genome/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/properties/genomeSynonym/items/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
         "pointer": "/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.+$"
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+      },
+      {
+        "pointer": "/properties/instrument/items/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
         "pointer": "/properties/masking/pattern",
@@ -442,7 +524,7 @@
       },
       {
         "pointer": "/properties/relatedLink/items/pattern",
-        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff])[^\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f\\u205f\\u2066-\\u2069\\u3000\\ufeff]*$"
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/properties/schema/pattern",
@@ -466,7 +548,7 @@
       },
       {
         "pointer": "/properties/taxon/properties/uri/pattern",
-        "pattern": "^(?:https://identifiers\\.org/taxonomy:|http://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*$"
+        "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
       },
       {
         "pointer": "/properties/version/pattern",
@@ -479,8 +561,56 @@
     ],
     "fhr_linkml.yml": [
       {
+        "pointer": "/classes/AssemblySoftware/attributes/commandLineOption/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/AssemblySoftware/attributes/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/AssemblySoftware/attributes/uri/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/classes/FHR/slot_usage/checksum/pattern",
+        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+      },
+      {
+        "pointer": "/classes/FHR/slot_usage/identifier/pattern",
+        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+      },
+      {
+        "pointer": "/classes/FHR/slot_usage/relatedLink/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
         "pointer": "/classes/FHR/slot_usage/schema/pattern",
         "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhr\\.json|https://w3id\\.org/fair-bioheaders/fhr/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$"
+      },
+      {
+        "pointer": "/classes/FHR/slot_usage/version/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/slots/assemblyProtocol/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/slots/assemblySoftware/any_of/0/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/slots/genome/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/slots/genomeSynonym/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/slots/instrument/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
         "pointer": "/slots/masking/pattern",
@@ -775,6 +905,54 @@
         "pattern": "^[A-Za-z0-9+/]{43}=$"
       }
     ],
+    "schemas/major-shared.yaml": [
+      {
+        "pointer": "/classes/NamedSoftware/slot_usage/commandLineOption/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/NamedSoftware/slot_usage/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/NamedSoftware/slot_usage/uri/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/classes/NamedSource/slot_usage/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/NamedSource/slot_usage/url/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      }
+    ],
+    "schemas/major.yaml": [
+      {
+        "pointer": "/classes/CanonicalDerivedFrom/slot_usage/checksum/pattern",
+        "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+      },
+      {
+        "pointer": "/classes/IdentifiedTaxon/slot_usage/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/IdentifiedTaxon/slot_usage/uri/pattern",
+        "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
+      },
+      {
+        "pointer": "/classes/LinkedAccessionID/slot_usage/url/pattern",
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/classes/NamedAuthor/slot_usage/name/pattern",
+        "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/classes/NamedAuthor/slot_usage/uri/pattern",
+        "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$"
+      }
+    ],
     "schemas/shared.yaml": [
       {
         "pointer": "/classes/Completeness/attributes/lineageDataset/pattern",
@@ -783,9 +961,9 @@
     ],
     "schemas/versions.json": []
   },
-  "patternEntries": 169,
-  "distinctPatternStrings": 28,
-  "entriesEndingInDollar": 99,
-  "patternCount": 169,
-  "digest": "sha256:290d82dd168261a67f41f40764cabcb8f6d27e63540a42d314a7321184dd41ab"
+  "patternEntries": 210,
+  "distinctPatternStrings": 29,
+  "entriesEndingInDollar": 118,
+  "patternCount": 210,
+  "digest": "sha256:0f25d023a593a096c166985c55db05c69e6b3a6c5a45c1fe0041b0e4160e8e26"
 }

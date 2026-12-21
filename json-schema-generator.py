@@ -9,6 +9,7 @@ import argparse
 import copy
 import json
 from pathlib import Path
+import re
 
 from linkml.generators.jsonschemagen import JsonSchemaGenerator
 from linkml_runtime import SchemaView
@@ -17,7 +18,23 @@ ROOT = Path(__file__).resolve().parent
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 # The release that publishes the contracts generated here (schemas/versions.json
 # "current"); it names their versioned $id (#246).
-RELEASE = json.loads((ROOT / "schemas" / "versions.json").read_text(encoding="utf-8"))["current"]
+REGISTRY = json.loads((ROOT / "schemas" / "versions.json").read_text(encoding="utf-8"))
+
+
+def _release_key(release):
+    return tuple(int(part) for part in release.lstrip("v").split("."))
+
+
+def first_release(header_type, schema_version):
+    """The earliest release whose row carries ``schema_version`` for ``header_type``: the
+    release that publishes the contract, and so its versioned identity (#246), as for
+    FHT 1.0 (v0.7.0). Later releases that repeat the row do not change it."""
+    releases = [release for release, row in REGISTRY["releases"].items()
+                if row.get(header_type) == schema_version]
+    if not releases:
+        raise ValueError(f"schemas/versions.json has no release with {header_type} "
+                         f"{schema_version!r}")
+    return min(releases, key=_release_key)
 # Core string slots whose exact length LinkML cannot express.
 EXACT_LENGTHS = {"checksum": 44, "seqcol_id": 32}
 # FHGFF3 genome link (specs/007-gff3-header research D-03). LinkML cannot say
@@ -192,13 +209,16 @@ def apply_lineage_rules(generated, *root_names):
 
 
 # The majors of specs/016 (FHR 3.0, FHP 2.0, FHGFF3 2.0; #330 items 3-8). The LinkML
-# models carry each type's schemaVersion and schema URL; the value constraints the
-# majors add are added here, after generation, as FHT 1.0 adds its own
-# (drafts/fht/upstream/json-schema-generator.py). Most of them fall on the nested
-# objects (Taxon, Author, AccessionID, DerivedFrom, Software, Source) of
-# schemas/core.yaml and schemas/shared.yaml, which the published FHT 1.0 contract
-# also imports, so those modules must not change; one table here keeps the whole
-# set of major rules reviewable in one place.
+# models express every constraint LinkML can: the root slot_usage of each model and the
+# type-local subclasses of schemas/major.yaml and schemas/major-shared.yaml
+# (IdentifiedTaxon, NamedAuthor, LinkedAccessionID, CanonicalDerivedFrom,
+# NamedSoftware, NamedSource), which exist because schemas/core.yaml and
+# schemas/shared.yaml are also imported by the published FHT 1.0 contract and must not
+# change. This post-processing adds only what LinkML cannot express, as FHT 1.0 does
+# (drafts/fht/upstream/json-schema-generator.py): minLength 1 beside every non-blank
+# pattern, the nameType/uri coupling of an author (if/then), and descriptions. It then
+# checks that the generated schema carries the whole set, so the models and this table
+# cannot drift apart silently.
 #
 # "Contains a non-blank character", the class FHT 1.0 uses: the union of the
 # whitespace of Python's re and of ECMA-262, so that a value is blank in one dialect
@@ -208,37 +228,37 @@ NON_BLANK_CLASS = (
     "\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
 )
 NON_BLANK = {"minLength": 1, "pattern": NON_BLANK_CLASS}
-# docs/FORMAT.md R14 as a pattern: http, https or ftp (any letter case) with "//" and
-# a host, or a urn:, doi: or info: identifier with something after the colon, and no
-# whitespace (both dialects'), control character (C0, DEL, C1) or bidirectional
-# formatting character (RFC 3987 section 4.1, and the isolates U+2066-U+2069)
-# anywhere. The excluded set is the one scripts/make_jsonld.py's URI_FORM uses.
-LINK_EXCLUDED = (
-    "\\x00-\\x20\\x7f-\\xa0\\u1680\\u2000-\\u200a\\u200e\\u200f\\u2028-\\u202f"
-    "\\u205f\\u2066-\\u2069\\u3000\\ufeff"
-)
+# docs/FORMAT.md R14 as a pattern (#330 item 5, maintainer rulings of 2026-12-20):
+# printable ASCII only ("!" to "~"; non-ASCII is percent-encoded, RFC 3986), and
+# either http, https or ftp (any letter case) with "//" and a first authority
+# character that is a letter, a digit, "[" (an IP literal) or one of _~%!$&'()*+,;=
+# (so not / ? # : @ . -), or urn:, doi: or info: with at least one character after
+# the colon. No lookaround and no \u escape, so the pattern reads the same in
+# ECMA-262 (with or without the u or v flag), Python re and RE2.
 LINK_PATTERN = (
-    "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[^/" + LINK_EXCLUDED + "]"
-    "|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[^" + LINK_EXCLUDED + "])"
-    "[^" + LINK_EXCLUDED + "]*$"
+    "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]"
+    "|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
 )
 LINK_DESCRIPTION = (
     " The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp "
-    "with // and a host, or a urn:, doi: or info: identifier."
+    "with // and a host, or a urn:, doi: or info: identifier, in printable ASCII "
+    "(percent-encode anything else)."
 )
-# taxon.uri (#189): an NCBI Taxonomy identifier in one of three URL forms, or an ITIS
-# TSN in the ITIS report URL form. The number has no leading zero.
+# taxon.uri (#189, #330 item 4): an NCBI Taxonomy taxid in one of five URL forms, or
+# an ITIS TSN in the ITIS report URL form. The number has no leading zero.
 TAXON_URI_PATTERN = (
-    "^(?:https://identifiers\\.org/taxonomy:"
-    "|http://purl\\.obolibrary\\.org/obo/NCBITaxon_"
+    "^(?:(?:https://identifiers\\.org/taxonomy:"
+    "|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_"
     "|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id="
     "|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value="
-    ")[1-9][0-9]*$"
+    ")[1-9][0-9]*"
+    "|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
 )
 TAXON_URI_DESCRIPTION = (
     "Required taxonomy identifier: an NCBI Taxonomy taxid as "
     "https://identifiers.org/taxonomy:<taxid>, "
-    "http://purl.obolibrary.org/obo/NCBITaxon_<taxid> or "
+    "http://purl.obolibrary.org/obo/NCBITaxon_<taxid> (or https), "
+    "https://www.ncbi.nlm.nih.gov/datasets/taxonomy/<taxid>/ or "
     "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>, or an ITIS TSN as "
     "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>. "
     "The URL form names the system; NCBI taxids and ITIS TSNs are different numbers."
@@ -268,68 +288,163 @@ AUTHOR_RULES = [
 # Canonical padded base64 of 32 bytes (docs/FORMAT.md R4): the two unused bits are
 # zero, so the character before "=" is one of AEIMQUYcgkosw048 (#258 option 2).
 CANONICAL_CHECKSUM_PATTERN = "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
+# An identifier item (prefix:local) whose local part is non-blank (ruling R-c); the
+# earlier versions accept "doi: " because ".+" matches a space.
+IDENTIFIER_PATTERN = "^[A-Za-z0-9._-]+:.*" + NON_BLANK_CLASS + ".*$"
 # Root slots that are required strings, per header type (#330 item 3).
 SUBJECT = {"FHR": "genome", "FHP": "proteome", "FHGFF3": "annotation"}
 # Root slots whose value is a link (R14), per header type; relatedLink is a list.
 ROOT_LINKS = {"FHR": ("assemblyProtocol",), "FHP": ("predictionProtocol",),
               "FHGFF3": ("annotationProtocol",)}
-# Nested objects: (definition, slot) pairs that are links, and objects whose
-# required name must be non-blank.
-NESTED_LINKS = (("AccessionID", "url"), ("AssemblySoftware", "uri"), ("Software", "uri"),
-                ("Source", "url"))
-NAMED_OBJECTS = ("Author", "AssemblySoftware", "Software", "Source")
+# Root string lists whose items are non-blank (maintainer ruling R-c), per header type.
+ROOT_STRING_LISTS = {"FHR": ("genomeSynonym", "instrument"), "FHP": (), "FHGFF3": ()}
+# Nested objects of the majors: (definition, slot) pairs that are links, objects whose
+# required name must be non-blank, and the core objects they replace in each contract.
+NESTED_LINKS = (("LinkedAccessionID", "url"), ("AssemblySoftware", "uri"),
+                ("NamedSoftware", "uri"), ("NamedSource", "url"))
+NAMED_OBJECTS = ("NamedAuthor", "AssemblySoftware", "NamedSoftware", "NamedSource")
+REPLACED_CORE_OBJECTS = ("Taxon", "Author", "AccessionID", "DerivedFrom", "Software",
+                         "Source")
 
 
 def _add_description(node, text):
     """Append ``text`` (which starts with a space) to the node's description."""
     current = node.get("description", "").rstrip(".")
+    if text.strip() in current:
+        return
     node["description"] = (current + "." + text) if current else text.strip()
 
 
+def _non_blank_lengths(node):
+    """minLength 1 beside every non-blank pattern (LinkML has no string length)."""
+    if isinstance(node, dict):
+        if node.get("pattern") == NON_BLANK_CLASS:
+            node["minLength"] = 1
+        for value in node.values():
+            _non_blank_lengths(value)
+    elif isinstance(node, list):
+        for value in node:
+            _non_blank_lengths(value)
+
+
+def _references(node, found):
+    if isinstance(node, dict):
+        if isinstance(node.get("$ref"), str):
+            found.add(node["$ref"].rsplit("/", 1)[-1])
+        for value in node.values():
+            _references(value, found)
+    elif isinstance(node, list):
+        for value in node:
+            _references(value, found)
+    return found
+
+
+def _expect(condition, message):
+    if not condition:
+        raise ValueError(f"LinkML model and specs/016 major rules disagree: {message}")
+
+
+def _check(node, key, value, where):
+    _expect(node.get(key) == value, f"{where}: {key} is {node.get(key)!r}, expected {value!r}")
+
+
+def _check_ref(definitions, node, expected, where):
+    """``node`` refers to ``expected`` or to a profile subclass of it: a definition
+    with every property and required slot of ``expected``, each pattern kept or
+    narrowed (a profile may replace a pattern with its own, never drop one)."""
+    name = node.get("$ref", "").rsplit("/", 1)[-1]
+    if name == expected:
+        return
+    base, found = definitions[expected], definitions.get(name, {})
+    _expect(name not in REPLACED_CORE_OBJECTS and found
+            and set(base.get("required", [])) <= set(found.get("required", []))
+            and all(slot in found.get("properties", {})
+                    and ("pattern" not in value or "pattern" in found["properties"][slot])
+                    for slot, value in base.get("properties", {}).items()),
+            f"{where}: $ref is {node.get('$ref')!r}, expected #/$defs/{expected} or a "
+            "profile subclass of it")
+
+
 def apply_major_rules(generated, header_type, *root_names):
-    """The constraints of the specs/016 majors (#330 items 3 to 8) on a generated
-    FHR 3.0, FHP 2.0 or FHGFF3 2.0 schema and on any profile subclass root."""
+    """Complete and check the constraints of the specs/016 majors (#330 items 3 to 8)
+    on a generated FHR 3.0, FHP 2.0 or FHGFF3 2.0 schema and on any profile subclass
+    root (see the comment above)."""
+    _non_blank_lengths(generated)
+    definitions = generated["$defs"]
     for node in _nodes(generated, root_names):
         properties = node.get("properties", {})
         if SUBJECT[header_type] not in properties:
             continue
         for name in (SUBJECT[header_type], "version"):
-            properties[name].update(copy.deepcopy(NON_BLANK))
+            for key, value in NON_BLANK.items():
+                _check(properties[name], key, value, name)
         for name in ("metadataAuthor", "assemblyAuthor"):
             if name in properties:
-                properties[name]["minItems"] = 1
+                _check(properties[name], "minItems", 1, name)
+                _check_ref(definitions, properties[name]["items"], "NamedAuthor", name)
+        for name in ROOT_STRING_LISTS[header_type]:
+            for key, value in NON_BLANK.items():
+                _check(properties[name]["items"], key, value, name)
+        identifier = properties["identifier"]["items"].get("pattern", "")
+        # A profile may narrow the pattern; any narrowing must still reject blanks.
+        _expect(identifier == IDENTIFIER_PATTERN or (
+            identifier and not any(re.search(identifier.replace("$", "\\Z"), probe)
+                                   for probe in ("x: ", "x:\u3000", "x:"))),
+                f"identifier: items pattern is {identifier!r}, expected {IDENTIFIER_PATTERN!r}")
+        if "assemblySoftware" in properties:
+            legacy = next(option for option in properties["assemblySoftware"]["anyOf"]
+                          if option.get("type") == "string")
+            for key, value in NON_BLANK.items():
+                _check(legacy, key, value, "assemblySoftware (string form)")
         for name in ROOT_LINKS[header_type]:
-            properties[name]["pattern"] = LINK_PATTERN
+            _check(properties[name], "pattern", LINK_PATTERN, name)
             _add_description(properties[name], LINK_DESCRIPTION)
-        if "relatedLink" in properties:
-            properties["relatedLink"]["items"]["pattern"] = LINK_PATTERN
-            _add_description(properties["relatedLink"], LINK_DESCRIPTION)
-        properties["checksum"]["pattern"] = CANONICAL_CHECKSUM_PATTERN
-    definitions = generated["$defs"]
-    taxon = definitions["Taxon"]
-    taxon["required"] = ["uri"]
-    taxon["properties"]["name"].update(copy.deepcopy(NON_BLANK))
-    taxon["properties"]["uri"].update(pattern=TAXON_URI_PATTERN,
-                                      description=TAXON_URI_DESCRIPTION)
+        _check(properties["relatedLink"]["items"], "pattern", LINK_PATTERN, "relatedLink")
+        _add_description(properties["relatedLink"], LINK_DESCRIPTION)
+        _check(properties["checksum"], "pattern", CANONICAL_CHECKSUM_PATTERN, "checksum")
+        _check_ref(definitions, properties["taxon"], "IdentifiedTaxon", "taxon")
+        _check_ref(definitions, properties["accessionID"], "LinkedAccessionID", "accessionID")
+        if "derivedFrom" in properties:
+            _check_ref(definitions, properties["derivedFrom"]["items"],
+                       "CanonicalDerivedFrom", "derivedFrom")
+    taxon = definitions["IdentifiedTaxon"]
+    _check(taxon, "required", ["uri"], "IdentifiedTaxon")
+    _check(taxon["properties"]["uri"], "pattern", TAXON_URI_PATTERN, "taxon.uri")
+    for key, value in NON_BLANK.items():
+        _check(taxon["properties"]["name"], key, value, "taxon.name")
+    taxon["properties"]["uri"]["description"] = TAXON_URI_DESCRIPTION
     for name in NAMED_OBJECTS:
         if name in definitions:
-            item = definitions[name]
-            item["required"] = sorted(set(item.get("required", [])) | {"name"})
-            item["properties"]["name"].update(copy.deepcopy(NON_BLANK))
-    author = definitions["Author"]
-    author["properties"]["uri"].update(
-        pattern=AGENT_URI_PATTERN,
-        description="ORCID iD of a person or ROR identifier of an organization; with "
-                    "nameType Personal only an ORCID iD, with Organizational only a ROR "
-                    "identifier")
+            _expect("name" in definitions[name].get("required", []), f"{name}.name required")
+            for key, value in NON_BLANK.items():
+                _check(definitions[name]["properties"]["name"], key, value, f"{name}.name")
+            options = definitions[name]["properties"].get("commandLineOption")
+            if options:
+                for key, value in NON_BLANK.items():
+                    _check(options["items"], key, value, f"{name}.commandLineOption")
+    author = definitions["NamedAuthor"]
+    _check(author["properties"]["uri"], "pattern", AGENT_URI_PATTERN, "author uri")
+    author["properties"]["uri"]["description"] = (
+        "ORCID iD of a person or ROR identifier of an organization; with nameType "
+        "Personal only an ORCID iD, with Organizational only a ROR identifier")
     author["allOf"] = copy.deepcopy(AUTHOR_RULES)
     for name, slot in NESTED_LINKS:
         if name in definitions:
-            definitions[name]["properties"][slot]["pattern"] = LINK_PATTERN
+            _check(definitions[name]["properties"][slot], "pattern", LINK_PATTERN,
+                   f"{name}.{slot}")
             _add_description(definitions[name]["properties"][slot], LINK_DESCRIPTION)
-    if "DerivedFrom" in definitions:
-        definitions["DerivedFrom"]["properties"]["checksum"]["pattern"] = (
-            CANONICAL_CHECKSUM_PATTERN)
+    if "CanonicalDerivedFrom" in definitions:
+        _check(definitions["CanonicalDerivedFrom"]["properties"]["checksum"], "pattern",
+               CANONICAL_CHECKSUM_PATTERN, "derivedFrom checksum")
+    # The core objects the subclasses replace are no longer referenced; leave them out
+    # so that no unconstrained copy is published beside the constrained one.
+    removed = True
+    while removed:
+        used = _references(generated, set())
+        removed = [name for name in REPLACED_CORE_OBJECTS
+                   if name in definitions and name not in used]
+        for name in removed:
+            del definitions[name]
     return generated
 
 
@@ -396,7 +511,10 @@ def _generate_type(linkml, name, published):
     generated = generate_from(ROOT / linkml, legacy_open=False)
     # A new contract has a stable versioned identity (#246, references/README.md):
     # the w3id URL of the release that publishes it, as FHT 1.0 has.
-    generated["$id"] = f"https://w3id.org/fair-bioheaders/{name.lower()}/{RELEASE}"
+    version = generated["properties"]["schemaVersion"]
+    stated = (version.get("enum") or [version.get("const")])[-1]
+    generated["$id"] = (f"https://w3id.org/fair-bioheaders/{name.lower()}/"
+                        f"{first_release(name, stated)}")
     generated["title"] = name
     # Generator annotations vary with the installed LinkML runtime, not with the
     # model; leave them out so the schema is reproducible.

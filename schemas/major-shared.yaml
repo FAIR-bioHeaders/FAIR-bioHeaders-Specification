@@ -1,0 +1,35 @@
+id: https://w3id.org/fhr/major-shared
+name: FAIRBioHeadersMajorShared
+description: >-
+  Type-local subclasses of the shared software and source objects for FHP 2.0
+  and FHGFF3 2.0 (specs/016, #330); schemas/shared.yaml stays as FHT 1.0
+  imports it. See schemas/major.yaml. The id is provisional, like the core's.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  sdo: http://schema.org/
+  fhr: https://w3id.org/fair-bioheaders/terms#
+default_prefix: fhr
+default_range: string
+imports:
+- linkml:types
+classes:
+  NamedSoftware:
+    description: Software with a non-blank name, its version and options
+    is_a: Software
+    class_uri: sdo:SoftwareApplication
+    slot_usage:
+      name:
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+      uri:
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
+      commandLineOption:
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+  NamedSource:
+    description: A source of sequences with a non-blank name
+    is_a: Source
+    class_uri: fhr:Source
+    slot_usage:
+      name:
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
+      url:
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'

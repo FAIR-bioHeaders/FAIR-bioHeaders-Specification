@@ -18,11 +18,14 @@ imports:
 - linkml:types
 - schemas/core
 - schemas/shared
+- schemas/major
+- schemas/major-shared
 slots:
   proteome:
     description: Name of the protein set
     slot_uri: sdo:name
     required: true
+    pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   sourceType:
     description: >-
       Where the sequences came from: predicted (a gene-prediction or annotation
@@ -34,7 +37,7 @@ slots:
     description: >-
       Sources of the sequences that are not FAIR-bioHeaders files, as asserted
       by the producer; never verified by checksum
-    range: Source
+    range: NamedSource
     multivalued: true
     inlined_as_list: true
   geneticCode:
@@ -54,12 +57,13 @@ slots:
     range: IsoformPolicy
   predictionSoftware:
     description: Software that produced the gene models or translations
-    range: Software
+    range: NamedSoftware
     multivalued: true
     inlined_as_list: true
   predictionProtocol:
     description: Prediction or annotation protocol or workflow reference URI
     range: uri
+    pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
   sequenceStats:
     description: Counts describing the protein set, as asserted by the producer
     range: SequenceStats
@@ -114,20 +118,32 @@ classes:
         - "2.0"
       version:
         description: Version of the protein set
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
       metadataAuthor:
         description: Authors of the FHP instance
+        range: NamedAuthor
+        minimum_cardinality: 1
+      taxon:
+        range: IdentifiedTaxon
+      checksum:
+        pattern: ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$
+      derivedFrom:
+        range: CanonicalDerivedFrom
       dateCreated:
         description: Date the protein set was created
       accessionID:
         description: Accession of the protein set
+        range: LinkedAccessionID
       scholarlyArticle:
         description: Scholarly article where the protein set was published
       documentation:
         description: Documentation about the protein set
       identifier:
         description: Identifiers of the protein set
+        pattern: '^[A-Za-z0-9._-]+:.*[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff].*$'
       relatedLink:
         description: Related URLs to the protein set
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
       reuseConditions:
         description: Reuse conditions or license for the protein set
   SequenceStats:

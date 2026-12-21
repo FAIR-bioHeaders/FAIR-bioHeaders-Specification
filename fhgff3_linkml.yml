@@ -20,11 +20,14 @@ imports:
 - linkml:types
 - schemas/core
 - schemas/shared
+- schemas/major
+- schemas/major-shared
 slots:
   annotation:
     description: Name of the annotation
     slot_uri: sdo:name
     required: true
+    pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   genomeReference:
     description: >-
       The annotated genome given by its assembly accession and sequence
@@ -37,17 +40,18 @@ slots:
       Sources of the annotation that are not FAIR-bioHeaders files, such as
       an annotation release or evidence set, as asserted by the producer; never
       verified by checksum
-    range: Source
+    range: NamedSource
     multivalued: true
     inlined_as_list: true
   annotationSoftware:
     description: Software that produced or processed the annotation
-    range: Software
+    range: NamedSoftware
     multivalued: true
     inlined_as_list: true
   annotationProtocol:
     description: Annotation protocol or workflow reference URI
     range: uri
+    pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
   soVersion:
     description: >-
       Sequence Ontology release used for the feature types, as its data-version
@@ -106,24 +110,35 @@ classes:
         - "2.0"
       version:
         description: Version of the annotation
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
       metadataAuthor:
         description: Authors of the FHGFF3 instance
+        range: NamedAuthor
+        minimum_cardinality: 1
+      taxon:
+        range: IdentifiedTaxon
+      checksum:
+        pattern: ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$
       dateCreated:
         description: Date the annotation was created
       derivedFrom:
         description: >-
           Parent FAIR-bioHeaders files, by checksum. An item with header type
           FHR and relationship annotates is the annotated genome (at most one)
+        range: CanonicalDerivedFrom
       accessionID:
         description: Accession of the annotation
+        range: LinkedAccessionID
       scholarlyArticle:
         description: Scholarly article where the annotation was published
       documentation:
         description: Documentation about the annotation
       identifier:
         description: Identifiers of the annotation
+        pattern: '^[A-Za-z0-9._-]+:.*[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff].*$'
       relatedLink:
         description: Related URLs to the annotation
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
       reuseConditions:
         description: Reuse conditions or license for the annotation
   GenomeReference:

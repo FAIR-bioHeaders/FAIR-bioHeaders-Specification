@@ -15,26 +15,31 @@ default_range: string
 imports:
 - linkml:types
 - schemas/core
+- schemas/major
 slots:
   genome:
     description: Name of the genome
     slot_uri: sdo:name
     required: true
+    pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   genomeSynonym:
     description: Other common names of the genome
     slot_uri: sdo:alternateName
     multivalued: true
+    pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   assemblyAuthor:
     description: Assemblers of the genome
     slot_uri: sdo:creator
-    range: Author
+    range: NamedAuthor
     multivalued: true
     inlined_as_list: true
     required: true
+    minimum_cardinality: 1
   instrument:
     description: Physical tools and instruments used in the creation of the genome
       assembly
     multivalued: true
+    pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   masking:
     description: Masking applied to the genome assembly
     pattern: ^(not-masked|hard-masked|soft-masked|repeat-masked|unknown)$
@@ -48,12 +53,14 @@ slots:
     - MIXS:0000090
     range: uri
     description: Assembly protocol or workflow reference URI.
+    pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
   assemblySoftware:
     related_mappings:
     - MIXS:0000058
     description: Assembly software provenance or a legacy name.
     any_of:
     - range: string
+      pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
     - range: AssemblySoftware
       multivalued: true
       inlined_as_list: true
@@ -103,20 +110,30 @@ classes:
         - "3.0"
       version:
         description: Version number of the genome
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
       metadataAuthor:
         description: Authors of the FHR instance
+        range: NamedAuthor
+        minimum_cardinality: 1
+      taxon:
+        range: IdentifiedTaxon
+      checksum:
+        pattern: ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$
       dateCreated:
         description: Date the genome assembly was created
       accessionID:
         description: Genome assembly accession
+        range: LinkedAccessionID
       scholarlyArticle:
         description: Scholarly article where the genome was published
       documentation:
         description: Documentation about the genome
       identifier:
         description: Identifiers of the genome
+        pattern: '^[A-Za-z0-9._-]+:.*[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff].*$'
       relatedLink:
         description: Related URLs to the genome
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
       reuseConditions:
         description: Reuse conditions or license for the genome
   VitalStats:
@@ -218,10 +235,12 @@ classes:
         description: Name of the assembly software
         slot_uri: sdo:name
         required: true
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
       uri:
         description: URI of the assembly software
         slot_uri: sdo:url
         range: uri
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
       version:
         description: Version of the assembly software
         slot_uri: sdo:softwareVersion
@@ -229,6 +248,7 @@ classes:
         description: Command-line options given to the assembly software, in order
         multivalued: true
         list_elements_ordered: true
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   MIGSProjection:
     description: Partial MIxS/MIGS projection; not a complete checklist record.
     attributes:
