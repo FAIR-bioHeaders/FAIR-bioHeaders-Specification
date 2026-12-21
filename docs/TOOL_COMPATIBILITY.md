@@ -12,7 +12,7 @@ described in their own sections below, and every FASTA reader tested is listed o
 ## Summary counts
 
 Counted from the [inventory table](#inventory-of-fasta-readers-all-rounds), one row per tool or
-library; upstream status as of 2026-11-30, updated for bowtie2, ClipKIT and salmon on 2026-12-09.
+library; upstream status as of 2026-11-30, updated for bowtie2, ClipKIT and salmon on 2026-12-09 and for skani, GTDB-Tk, kb-python, Polypolish and trimAl on 2026-12-21.
 `python scripts/tool_survey/inventory_counts.py --check` recomputes these numbers from the table
 and fails if they differ.
 
@@ -25,10 +25,10 @@ and fails if they differ.
 | Failed: exit-0 failure | 5 |
 | Failed: silent wrong output | 10 |
 | Failing tools with an accepted upstream change | 24 |
-| Failing tools with an open issue or PR | 24 |
-| Failing tools whose upstream declined | 5 |
+| Failing tools with an open issue or PR | 26 |
+| Failing tools whose upstream declined | 7 |
 | Failing only via htslib faidx | 6 |
-| Failing tools not contacted | 21 |
+| Failing tools not contacted | 17 |
 | GFA- and GFF3-only tools tested (all work) | 12 |
 | All tools and libraries tested | 129 |
 
@@ -949,10 +949,10 @@ pages on 2026-11-30.
 | gfastats | 1.3.11 | [2026-11-27](#round-8-2026-11-27) | silent wrong output | **Open** ([vgl-hub/gfastats#58](https://github.com/vgl-hub/gfastats/pull/58), [vgl-hub/gfalibs#15](https://github.com/vgl-hub/gfalibs/pull/15)) | Reports 0 scaffolds, exit 0 |
 | MUMmer 3.23 | 3.23 | [2026-11-27](#round-8-2026-11-27) | silent wrong output | *Not contacted* | Superseded by MUMmer4. `mummer` shifts reference positions by the header length |
 | dRep | 4.0.3 (skani 0.4.0) | [2026-11-27](#round-8-2026-11-27) | silent wrong output | **Accepted**: released in 4.0.4 (2026-11-30) ([MrOlm/drep#315](https://github.com/MrOlm/drep/issues/315), [#316](https://github.com/MrOlm/drep/pull/316)) | A genome skani skips was clustered on its own without a warning. 4.0.4 reports it; comparing headed genomes still needs skani |
-| skani | 0.4.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Open** ([bluenote-1577/skani#60](https://github.com/bluenote-1577/skani/issues/60)) | Skips headed files with a warning; exit 0 when other inputs remain |
+| skani | 0.4.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Declined** 2026-12-02 ([bluenote-1577/skani#60](https://github.com/bluenote-1577/skani/issues/60), still open) | Skips headed files with a warning; exit 0 when other inputs remain |
 | fastANI | 1.34 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
 | pyani | 0.2.13.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | Repository archived. Biopython `fasta` |
-| GTDB-Tk | 2.8.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | With `--force` it exits 0 and drops the genome |
+| GTDB-Tk | 2.8.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Declined** 2026-12-21 ([Ecogenomics/GTDBTk#742](https://github.com/Ecogenomics/GTDBTk/issues/742)); the next release will warn when skani skips a genome | With `--force` it exits 0 and drops the genome |
 | CheckM | 1.4.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 | abricate | 1.4.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | |
 | mlst | 2.35.0 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** via any2fasta ([tseemann/any2fasta#43](https://github.com/tseemann/any2fasta/issues/43)) | |
@@ -962,11 +962,11 @@ pages on 2026-11-30.
 | Inspector | 1.3.1 | [2026-11-27](#round-8-2026-11-27) | works unchanged | — | |
 | assembly-stats | 1.0.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 | Racon | 1.5.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | bioparser |
-| Polypolish | 0.7.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| Polypolish | 0.7.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** ([rrwick/Polypolish#38](https://github.com/rrwick/Polypolish/pull/38)) | |
 | Pilon | 1.24 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | Bundles an htsjdk older than 6.0.0 |
-| kb-python | 0.31.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | *Not contacted* | |
+| kb-python | 0.31.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Open** ([pachterlab/kb_python#320](https://github.com/pachterlab/kb_python/pull/320)) | |
 | FastTree | 2.2.0 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
-| trimAl | 1.5.1 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
+| trimAl | 1.5.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Open** ([inab/trimal#131](https://github.com/inab/trimal/pull/131)) | |
 | ClipKIT | 2.14.0 | [2026-11-27](#round-8-2026-11-27) | exit-0 failure | **Accepted**: released in 2.16.3 (2026-12-01) ([JLSteenwyk/ClipKIT#95](https://github.com/JLSteenwyk/ClipKIT/pull/95)); 2.17.0 (2026-12-02) also exits 1 when the input cannot be read ([#97](https://github.com/JLSteenwyk/ClipKIT/pull/97)) | Biopython `fasta` |
 | MashMap | 3.1.3 | [2026-11-27](#round-8-2026-11-27) | fails | *Not contacted* | |
 | wfmash | 0.24.1 | [2026-11-27](#round-8-2026-11-27) | fails | **Via htslib faidx** ([samtools/htslib#2106](https://github.com/samtools/htslib/pull/2106)) | Needs a `.fai`; works with one that skips the header |
@@ -1006,7 +1006,7 @@ double-quoted YAML (`\x40`, `\x3E`), which reads back as the same metadata; the 
 
 Status as of 2026-11-30 (refreshed against upstream issues, PRs, tags, releases and registries on
 2026-11-30), with the bowtie2, salmon and ClipKIT rows and the rows added at the end of the table
-checked on 2026-12-09, and the rows for nextclade, vsearch, Kalign, BlobToolKit, pangolin, HyPhy and BUSCO checked on 2026-12-17; FAIR-bioHeaders-Specification#121 is the live tracker.
+checked on 2026-12-09, and the rows for nextclade, vsearch, Kalign, BlobToolKit, pangolin, HyPhy and BUSCO checked on 2026-12-17, and the rows for skani, GTDB-Tk, kb_python, Polypolish, trimAl, Kleborate, Panaroo and PPanGGOLiN checked on 2026-12-21; FAIR-bioHeaders-Specification#121 is the live tracker.
 
 Each proposal asks for the same narrow rule: skip lines starting with `;` **before the first `>`**,
 the original Pearson FASTA comment form and FHR rule R10. A `;` line anywhere else keeps its
@@ -1061,8 +1061,12 @@ current meaning, so no file that a tool reads today is read differently.
 | trinityrnaseq/trinityrnaseq | Trinity `PerlLib/Fasta_reader.pm` (`TrinityStats.pl` and other utilities): the header becomes an extra transcript (silent) | PR trinityrnaseq/trinityrnaseq#1485 (2026-11-24; port of the TransDecoder 7.0.0 fix) | **Released in Trinity v2.16.4 (2026-11-25)**: merged into `devel` and listed in the v2.16.4 release notes |
 | deweylab/RSEM | `rsem-prepare-reference` (`synthesisRef.cpp`, `extractRef.cpp`) | PR deweylab/RSEM#243 (2026-11-28) | Open |
 | vgl-hub/gfastats, vgl-hub/gfalibs | gfastats reports 0 scaffolds with exit 0 (silent) | PR vgl-hub/gfastats#58 and PR vgl-hub/gfalibs#15 (2026-11-28) | Open |
-| bluenote-1577/skani | skani skips headed genomes with a warning (exit 0 when other inputs remain); dRep then misclusters them | Issue bluenote-1577/skani#60 (2026-11-29; branch offered as a PR) | Open |
+| bluenote-1577/skani | skani skips headed genomes with a warning (exit 0 when other inputs remain); dRep then misclusters them | Issue bluenote-1577/skani#60 (2026-11-29; branch offered as a PR) | **Declined 2026-12-02**; issue still open |
 | MrOlm/drep | dRep clustered genomes that skani skipped on their own, with no warning (silent) | Issue MrOlm/drep#315 and PR MrOlm/drep#316 (2026-11-29) | **Released in dRep 4.0.4 (2026-11-30)**: merged through MrOlm/drep#317; dRep now reports genomes missing from skani's results and does not count `;` lines in genome length and N50. Comparing headed genomes still needs skani to read them (bluenote-1577/skani#60) |
+| Ecogenomics/GTDBTk | GTDB-Tk `identify` (own FASTA reader): fails; with `--force` it exits 0 and leaves the genome out, because skani skips it | Issue Ecogenomics/GTDBTk#742 (2026-12-03; patch offered) | **Declined 2026-12-21** for `;` support (skani still skips such files); the next release will warn when skani skips a genome |
+| pachterlab/kb_python | `kb ref`: genome FASTA with leading `;` lines fails, exit 0 | PR pachterlab/kb_python#320 (2026-12-02) | Open |
+| rrwick/Polypolish | Polypolish FASTA input: "is not correctly formatted", exit 1 | PR rrwick/Polypolish#38 (2026-12-18) | Open |
+| inab/trimal | trimAl 1.5 and 2.0 RC: "Alignment not loaded", exit 255 | PR inab/trimal#131 (2026-12-20) | Open |
 | malonge/RagTag | RagTag with a headed query: pysam `FastaFile` error, exit 0 with no output | Issue malonge/RagTag#215 (2026-11-30; branch offered as a PR) | Open |
 | EvidentialGene | `tr2aacds4.pl` (`cdna_bestorf.pl`): the header becomes a record named `none` | Report with a one-line patch on the project's discussion group (2026-11-27); the project has no issue tracker | Declined 2026-11-27 |
 | galaxyproject/galaxy | Galaxy datatypes | PR galaxyproject/galaxy#24967 (a new `pearson_fasta` datatype for FASTA with a leading `;` block) | **Merged 2026-11-24** for Galaxy 27.0 (not released). It adds a datatype; it does not change how Galaxy reads other FASTA files, and it is not counted in the inventory |
@@ -1078,6 +1082,9 @@ current meaning, so no file that a tool reads today is read differently.
 | genomehubs/blobtoolkit | BlobToolKit FASTA reading: the `groupby` reader gets out of phase, then `RuntimeError` | PR genomehubs/blobtoolkit#288 (2026-12-11) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
 | cov-lineages/pangolin | pangolin FASTA input: Biopython 1.85 and later `fasta` raises an error; the fix uses `fasta-pearson` | PR cov-lineages/pangolin#585 (2026-12-12) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
 | veg/hyphy | HyPhy alignment input: "format not recognized" (the reader fell through to PHYLIP) | PR veg/hyphy#2053 (2026-12-14) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| klebgenomics/Kleborate | Kleborate `load_fasta()`: text before the first `>` is added to the first contig, giving wrong contig statistics and a false ambiguous-bases QC warning (silent) | PR klebgenomics/Kleborate#145 (2026-12-21) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| gtonkinhill/panaroo | Panaroo gene refinding: a leading `;` line gives `ValueError` (strict Biopython `fasta` reader) | PR gtonkinhill/panaroo#384 (2026-12-17) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
+| labgem/PPanGGOLiN | PPanGGOLiN 2.3.3 `annotate`, `all`, projection and `write_genomes`: error or unrecognised file type for leading `;` lines | PR labgem/PPanGGOLiN#427 (2026-12-21) | Open. Tested outside the survey rounds, so it is not counted in the inventory |
 
 Until these are released, the workarounds above apply: strip the header for the tool (`fhr-fasta-strip`)
 and keep the FHR file as the record of provenance.
