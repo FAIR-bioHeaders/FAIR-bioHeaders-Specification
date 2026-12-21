@@ -180,7 +180,7 @@
         "identifier": {
           "description": "Identifiers of the protein set",
           "items": {
-            "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$",
+            "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
             "type": "string"
           },
           "type": "array"
@@ -198,7 +198,7 @@
           "type": "array"
         },
         "predictionProtocol": {
-          "description": "Prediction or annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+          "description": "Prediction or annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
@@ -217,7 +217,7 @@
           "type": "string"
         },
         "relatedLink": {
-          "description": "Related URLs to the protein set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+          "description": "Related URLs to the protein set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "items": {
             "format": "uri",
             "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
@@ -244,7 +244,7 @@
         },
         "scholarlyArticle": {
           "description": "Scholarly article where the protein set was published",
-          "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$",
+          "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
           "type": "string"
         },
         "sequenceStats": {
@@ -349,7 +349,7 @@
           "type": "string"
         },
         "url": {
-          "description": "Accession URL. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+          "description": "Accession URL. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
@@ -456,7 +456,7 @@
           "type": "string"
         },
         "uri": {
-          "description": "URI of the software. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+          "description": "URI of the software. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
@@ -504,7 +504,7 @@
           "type": "string"
         },
         "url": {
-          "description": "URL of the source or set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+          "description": "URL of the source or set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
@@ -616,7 +616,7 @@
     "identifier": {
       "description": "Identifiers of the protein set",
       "items": {
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$",
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
         "type": "string"
       },
       "type": "array"
@@ -634,7 +634,7 @@
       "type": "array"
     },
     "predictionProtocol": {
-      "description": "Prediction or annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+      "description": "Prediction or annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "format": "uri",
       "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
       "type": "string"
@@ -653,7 +653,7 @@
       "type": "string"
     },
     "relatedLink": {
-      "description": "Related URLs to the protein set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+      "description": "Related URLs to the protein set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "items": {
         "format": "uri",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
@@ -680,7 +680,7 @@
     },
     "scholarlyArticle": {
       "description": "Scholarly article where the protein set was published",
-      "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$",
+      "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
       "type": "string"
     },
     "sequenceStats": {

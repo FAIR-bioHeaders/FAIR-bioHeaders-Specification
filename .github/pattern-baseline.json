@@ -18,7 +18,7 @@
     {
       "path": "fhgff3_linkml.yml",
       "label": "FHGFF3 LinkML model",
-      "patternEntries": 9
+      "patternEntries": 10
     },
     {
       "path": "fhp.json",
@@ -28,7 +28,7 @@
     {
       "path": "fhp_linkml.yml",
       "label": "FHP LinkML model",
-      "patternEntries": 7
+      "patternEntries": 8
     },
     {
       "path": "fhr.json",
@@ -38,7 +38,7 @@
     {
       "path": "fhr_linkml.yml",
       "label": "FHR LinkML model",
-      "patternEntries": 14
+      "patternEntries": 15
     },
     {
       "path": "fht.json",
@@ -81,7 +81,7 @@
       "patternEntries": 0
     }
   ],
-  "governedFileDigest": "sha256:cb18e33d1a41dfd85a3ba64607e7de3b79498fe4955cea4c3cdf2f3935fd33d0",
+  "governedFileDigest": "sha256:e775417b544a9e9763c3ed1b5ed1458630374eeaee8ef6e285abd4b4f24b9531",
   "excludedFiles": [
     {
       "path": "fhr_mappings.yml",
@@ -120,7 +120,7 @@
       },
       {
         "pointer": "/$defs/FHGFF3/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/relatedLink/items/pattern",
@@ -136,7 +136,7 @@
       },
       {
         "pointer": "/$defs/FHGFF3/properties/scholarlyArticle/pattern",
-        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$"
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/version/pattern",
@@ -148,11 +148,11 @@
       },
       {
         "pointer": "/$defs/FeatureCount/properties/featureType/pattern",
-        "pattern": "^\\S+$"
+        "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/$defs/GenomeReference/properties/accession/pattern",
-        "pattern": "^\\S+$"
+        "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/$defs/GenomeReference/properties/seqcol_id/pattern",
@@ -220,7 +220,7 @@
       },
       {
         "pointer": "/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/properties/relatedLink/items/pattern",
@@ -236,7 +236,7 @@
       },
       {
         "pointer": "/properties/scholarlyArticle/pattern",
-        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$"
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/properties/version/pattern",
@@ -254,7 +254,7 @@
       },
       {
         "pointer": "/classes/FHGFF3/slot_usage/identifier/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/classes/FHGFF3/slot_usage/relatedLink/pattern",
@@ -265,16 +265,20 @@
         "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhgff3\\.json|https://w3id\\.org/fair-bioheaders/fhgff3/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$"
       },
       {
+        "pointer": "/classes/FHGFF3/slot_usage/scholarlyArticle/pattern",
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
+      },
+      {
         "pointer": "/classes/FHGFF3/slot_usage/version/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
         "pointer": "/classes/FeatureCount/attributes/featureType/pattern",
-        "pattern": "^\\S+$"
+        "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/classes/GenomeReference/attributes/accession/pattern",
-        "pattern": "^\\S+$"
+        "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/slots/annotation/pattern",
@@ -304,7 +308,7 @@
       },
       {
         "pointer": "/$defs/FHP/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/$defs/FHP/properties/predictionProtocol/pattern",
@@ -328,7 +332,7 @@
       },
       {
         "pointer": "/$defs/FHP/properties/scholarlyArticle/pattern",
-        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$"
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/$defs/FHP/properties/version/pattern",
@@ -392,7 +396,7 @@
       },
       {
         "pointer": "/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/properties/predictionProtocol/pattern",
@@ -416,7 +420,7 @@
       },
       {
         "pointer": "/properties/scholarlyArticle/pattern",
-        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$"
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/properties/version/pattern",
@@ -434,7 +438,7 @@
       },
       {
         "pointer": "/classes/FHP/slot_usage/identifier/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/classes/FHP/slot_usage/relatedLink/pattern",
@@ -443,6 +447,10 @@
       {
         "pointer": "/classes/FHP/slot_usage/schema/pattern",
         "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhp\\.json|https://w3id\\.org/fair-bioheaders/fhp/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$"
+      },
+      {
+        "pointer": "/classes/FHP/slot_usage/scholarlyArticle/pattern",
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/classes/FHP/slot_usage/version/pattern",
@@ -512,7 +520,7 @@
       },
       {
         "pointer": "/properties/identifier/items/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/properties/instrument/items/pattern",
@@ -536,7 +544,7 @@
       },
       {
         "pointer": "/properties/scholarlyArticle/pattern",
-        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$"
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/properties/seqcol_id/pattern",
@@ -578,7 +586,7 @@
       },
       {
         "pointer": "/classes/FHR/slot_usage/identifier/pattern",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
         "pointer": "/classes/FHR/slot_usage/relatedLink/pattern",
@@ -587,6 +595,10 @@
       {
         "pointer": "/classes/FHR/slot_usage/schema/pattern",
         "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhr\\.json|https://w3id\\.org/fair-bioheaders/fhr/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$"
+      },
+      {
+        "pointer": "/classes/FHR/slot_usage/scholarlyArticle/pattern",
+        "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
       },
       {
         "pointer": "/classes/FHR/slot_usage/version/pattern",
@@ -961,9 +973,9 @@
     ],
     "schemas/versions.json": []
   },
-  "patternEntries": 210,
-  "distinctPatternStrings": 29,
-  "entriesEndingInDollar": 118,
-  "patternCount": 210,
-  "digest": "sha256:0f25d023a593a096c166985c55db05c69e6b3a6c5a45c1fe0041b0e4160e8e26"
+  "patternEntries": 213,
+  "distinctPatternStrings": 31,
+  "entriesEndingInDollar": 121,
+  "patternCount": 213,
+  "digest": "sha256:e067678e2d9ca36cc2214f37fd340aac3134f332449298bc57a94dcc501f0501"
 }

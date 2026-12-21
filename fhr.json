@@ -96,7 +96,7 @@
           "type": "string",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
-          "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else)."
+          "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else)."
         }
       },
       "additionalProperties": false
@@ -112,7 +112,7 @@
     },
     "scholarlyArticle": {
       "type": "string",
-      "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$",
+      "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
       "description": "DOI (without a resolver prefix) of the scholarly article where the genome was published, e.g. 10.5281/zenodo.6762550"
     },
     "documentation": {
@@ -124,12 +124,12 @@
       "description": "Identifiers of the genome as prefix:accession (CURIE-like)",
       "items": {
         "type": "string",
-        "pattern": "^[A-Za-z0-9._-]+:.*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff].*$"
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       }
     },
     "relatedLink": {
       "type": "array",
-      "description": "Related URLS to the genome. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+      "description": "Related URLS to the genome. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "items": {
         "type": "string",
         "format": "uri",
@@ -249,7 +249,7 @@
                 "type": "string",
                 "format": "uri",
                 "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
-                "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else)."
+                "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else)."
               },
               "version": {
                 "type": "string"
@@ -271,7 +271,7 @@
     "assemblyProtocol": {
       "type": "string",
       "format": "uri",
-      "description": "URI of the assembly protocol or workflow documentation. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and a host, or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+      "description": "URI of the assembly protocol or workflow documentation. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
     },
     "seqcol_id": {

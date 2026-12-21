@@ -378,7 +378,7 @@ Contig N90, the length in base pairs of the contig at which the descending cumul
 
 Whether the author is a person (Personal) or an organization (Organizational), as DataCite nameType
 
-- Used on: Agent (NamedAuthor), AssemblyAuthor (AssemblyAuthor), MetadataAuthor (MetadataAuthor)
+- Used on: Agent (Author), AssemblyAuthor (AssemblyAuthor), MetadataAuthor (MetadataAuthor)
 - Value: Text
 - DCMI: none (see the [mapping table](../mappings/fhr-jsonld-dcmi.yml))
 

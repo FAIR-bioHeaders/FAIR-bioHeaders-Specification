@@ -234,14 +234,16 @@ NON_BLANK = {"minLength": 1, "pattern": NON_BLANK_CLASS}
 # character that is a letter, a digit, "[" (an IP literal) or one of _~%!$&'()*+,;=
 # (so not / ? # : @ . -), or urn:, doi: or info: with at least one character after
 # the colon. No lookaround and no \u escape, so the pattern reads the same in
-# ECMA-262 (with or without the u or v flag), Python re and RE2.
+# ECMA-262 (with or without the u or v flag), Python re and RE2, with ECMA "$"
+# semantics (the toolkit and check_conformance translate "$" for Python).
 LINK_PATTERN = (
     "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]"
     "|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
 )
 LINK_DESCRIPTION = (
     " The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp "
-    "with // and a host, or a urn:, doi: or info: identifier, in printable ASCII "
+    "with // and then a character other than / ? # : @ . - (a first-character check, "
+    "not a host parse), or a urn:, doi: or info: identifier, in printable ASCII "
     "(percent-encode anything else)."
 )
 # taxon.uri (#189, #330 item 4): an NCBI Taxonomy taxid in one of five URL forms, or
@@ -288,9 +290,19 @@ AUTHOR_RULES = [
 # Canonical padded base64 of 32 bytes (docs/FORMAT.md R4): the two unused bits are
 # zero, so the character before "=" is one of AEIMQUYcgkosw048 (#258 option 2).
 CANONICAL_CHECKSUM_PATTERN = "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
-# An identifier item (prefix:local) whose local part is non-blank (ruling R-c); the
-# earlier versions accept "doi: " because ".+" matches a space.
-IDENTIFIER_PATTERN = "^[A-Za-z0-9._-]+:.*" + NON_BLANK_CLASS + ".*$"
+# Any character but a line terminator: what ECMA-262's "." matches. Written out
+# because "." differs between engines (Python's also matches \r, \u2028 and
+# \u2029; Java's excludes \u0085), so the new majors use no bare ".".
+NOT_LINE_TERMINATOR = "[^\\n\\r\\u2028\\u2029]"
+# An identifier item (prefix:local) whose local part is non-blank (ruling R-c) and
+# holds no line terminator; the earlier versions accept "doi: " because ".+" matches
+# a space. "-" is escaped so the class also compiles with ECMA-262's v flag.
+IDENTIFIER_PATTERN = ("^[A-Za-z0-9._\\-]+:" + NOT_LINE_TERMINATOR + "*" + NON_BLANK_CLASS
+                      + NOT_LINE_TERMINATOR + "*$")
+# "\S" differs between Python and ECMA-262 (U+FEFF, U+0085, U+001C to U+001F), so the
+# new majors spell it as the non-blank class (review of #331, N7).
+NON_BLANK_TOKEN_PATTERN = "^" + NON_BLANK_CLASS + "+$"
+DOI_PATTERN = "^10\\.[0-9]+(\\.[0-9]+)*/" + NON_BLANK_CLASS + "+$"
 # Root slots that are required strings, per header type (#330 item 3).
 SUBJECT = {"FHR": "genome", "FHP": "proteome", "FHGFF3": "annotation"}
 # Root slots whose value is a link (R14), per header type; relatedLink is a list.
@@ -350,8 +362,11 @@ def _check(node, key, value, where):
 
 def _check_ref(definitions, node, expected, where):
     """``node`` refers to ``expected`` or to a profile subclass of it: a definition
-    with every property and required slot of ``expected``, each pattern kept or
-    narrowed (a profile may replace a pattern with its own, never drop one)."""
+    with every property and required slot of ``expected``, and a pattern wherever
+    ``expected`` has one (a profile may replace a pattern with its own, never drop
+    one). Whether a replacement pattern really narrows the base pattern is not
+    decided here (regular languages are not compared); the profile's own fixtures
+    and conformance cases test that."""
     name = node.get("$ref", "").rsplit("/", 1)[-1]
     if name == expected:
         return
@@ -402,6 +417,8 @@ def apply_major_rules(generated, header_type, *root_names):
         _check(properties["relatedLink"]["items"], "pattern", LINK_PATTERN, "relatedLink")
         _add_description(properties["relatedLink"], LINK_DESCRIPTION)
         _check(properties["checksum"], "pattern", CANONICAL_CHECKSUM_PATTERN, "checksum")
+        if "scholarlyArticle" in properties:
+            _check(properties["scholarlyArticle"], "pattern", DOI_PATTERN, "scholarlyArticle")
         _check_ref(definitions, properties["taxon"], "IdentifiedTaxon", "taxon")
         _check_ref(definitions, properties["accessionID"], "LinkedAccessionID", "accessionID")
         if "derivedFrom" in properties:
@@ -433,6 +450,10 @@ def apply_major_rules(generated, header_type, *root_names):
             _check(definitions[name]["properties"][slot], "pattern", LINK_PATTERN,
                    f"{name}.{slot}")
             _add_description(definitions[name]["properties"][slot], LINK_DESCRIPTION)
+    for name, slot in (("GenomeReference", "accession"), ("FeatureCount", "featureType")):
+        if name in definitions:
+            _check(definitions[name]["properties"][slot], "pattern", NON_BLANK_TOKEN_PATTERN,
+                   f"{name}.{slot}")
     if "CanonicalDerivedFrom" in definitions:
         _check(definitions["CanonicalDerivedFrom"]["properties"]["checksum"], "pattern",
                CANONICAL_CHECKSUM_PATTERN, "derivedFrom checksum")
