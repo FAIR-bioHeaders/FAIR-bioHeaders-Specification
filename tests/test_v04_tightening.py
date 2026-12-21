@@ -11,6 +11,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -98,7 +99,7 @@ for name in ("L50", "N50", "L90", "N90", "totalBasePairs", "numberContigs",
 
 # (field path, accepted value, reason): real edge forms that must stay valid
 ACCEPTED = [
-    ("schemaVersion", "2.0", "the v0.4 contract version"),
+    ("schemaVersion", "2.0", "the v0.4 contract version (FHR 2.x only)"),
     ("metadataAuthor.0.uri", "https://orcid.org/0000-0002-1694-233X", "ORCID X check digit"),
     ("scholarlyArticle", "10.5281/zenodo.6762550", "Zenodo DOI"),
     ("scholarlyArticle", "10.1101/2020.03.22.002386", "bioRxiv preprint DOI"),
@@ -124,8 +125,16 @@ ACCEPTED = [
     ("masking", "repeat-masked", "each masking value"),
     ("metadataAuthor.0.nameType", "Personal", "optional author nameType"),
     ("assemblyAuthor.0.nameType", "Organizational",
-     "nameType with an ORCID iD; accepted, and nameType wins for typing (docs/JSONLD.md)"),
+     "nameType with an ORCID iD; accepted in FHR 2.x, and nameType wins for typing "
+     "(docs/JSONLD.md); FHR 3.0 rejects it (specs/016)"),
 ]
+# Accepted only by the FHR 2.x schema: FHR 3.0 (specs/016) rejects them on purpose.
+ONLY_2X = {("schemaVersion", '"2.0"'), ("assemblyAuthor.0.nameType", '"Organizational"')}
+# The last release of FHR 2.x. The v0.4 tightening is checked against its bytes (read
+# from the tag) and, carried forward, against the FHR 3.0 schema in this tree and the
+# LinkML generator's output.
+LAST_2X = "v0.8.0"
+NEW_MAJOR = {"schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0", "schemaVersion": "3.0"}
 
 
 def load(path):
@@ -136,24 +145,32 @@ def load(path):
 class V04TighteningTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        shown = subprocess.run(["git", "show", f"{LAST_2X}:fhr.json"], cwd=ROOT,
+                               capture_output=True)
+        if shown.returncode:
+            raise unittest.SkipTest(f"{LAST_2X} is not available; run git fetch --tags")
+        cls.released = json.loads(shown.stdout)
         cls.published = json.loads((ROOT / "fhr.json").read_text())
         cls.generated = generator.generate()
         cls.validators = {
             name: Draft202012Validator(schema, format_checker=FormatChecker())
-            for name, schema in (("fhr.json", cls.published), ("LinkML", cls.generated))
+            for name, schema in ((LAST_2X, cls.released), ("fhr.json", cls.published),
+                                 ("LinkML", cls.generated))
         }
         cls.example = load(ROOT / "examples/example.fhr.json")
 
-    def instance(self, path, value):
+    def instance(self, path, value, name=LAST_2X):
         instance = copy.deepcopy(self.example)
+        if name != LAST_2X:
+            instance.update(NEW_MAJOR)
         setting(path, value)(instance)
         return instance
 
     def test_rejected_values_fail_both_schemas_naming_the_field(self):
         for path, value, reason in REJECTED:
-            instance = self.instance(path, value)
             top = path.split(".")[0]
             for name, validator in self.validators.items():
+                instance = self.instance(path, value, name)
                 with self.subTest(path=path, value=value, reason=reason, schema=name):
                     errors = list(validator.iter_errors(instance))
                     self.assertTrue(errors, "accepted")
@@ -165,18 +182,22 @@ class V04TighteningTests(unittest.TestCase):
 
     def test_edge_forms_stay_valid_in_both_schemas(self):
         for path, value, reason in ACCEPTED:
-            instance = self.instance(path, value)
             for name, validator in self.validators.items():
+                if name != LAST_2X and (path, json.dumps(value)) in ONLY_2X:
+                    continue
+                instance = self.instance(path, value, name)
                 with self.subTest(path=path, value=value, reason=reason, schema=name):
                     self.assertEqual(
                         [error.message for error in validator.iter_errors(instance)], []
                     )
 
     def test_legacy_software_string_stays_valid(self):
-        for validator in self.validators.values():
-            validator.validate(self.instance("assemblySoftware", "hifiasm"))
+        for name, validator in self.validators.items():
+            validator.validate(self.instance("assemblySoftware", "hifiasm", name))
 
     def test_every_example_still_validates(self):
+        """The examples cite the authoring release (FHR 2.1): the 2.x schema accepts
+        them, and so does FHR 3.0 once they state it (specs/016)."""
         examples = sorted(
             path for path in (ROOT / "examples").iterdir()
             if path.suffix in {".json", ".yaml", ".yml"}
@@ -184,12 +205,16 @@ class V04TighteningTests(unittest.TestCase):
         self.assertTrue(examples)
         for path in examples:
             for name, validator in self.validators.items():
+                example = load(path)
+                if name != LAST_2X:
+                    example.update(NEW_MAJOR)
                 with self.subTest(example=path.name, schema=name):
-                    validator.validate(load(path))
+                    validator.validate(example)
 
     def test_conformance_metadata_still_validates(self):
+        """Valid microdata vectors state FHR 2.x and select a 2.x contract (V3, V8)."""
         manifest = json.loads((ROOT / "conformance/manifest.json").read_text())
-        validator = self.validators["fhr.json"]
+        validator = self.validators[LAST_2X]
         for vector in manifest["vectors"]:
             if vector["format"] == "microdata" and vector["expected"] == "valid":
                 if "V6" in vector["rules"]:
@@ -208,15 +233,14 @@ class V04TighteningTests(unittest.TestCase):
                 for index, child in enumerate(node):
                     yield from objects(child, f"{path}/{index}")
 
-        # The extension-field conditional (docs/FORMAT.md R15) tests schemaVersion
-        # in its if/then subschemas; they are not object definitions.
-        gates = [f"/allOf/{index}/{part}"
-                 for index, item in enumerate(self.published.get("allOf", []))
-                 if "then" in item and "propertyNames" in item["then"]
-                 for part in ("if", "then")]
+        # Conditionals test values in their if/then subschemas (the FHR 2.x extension
+        # gate on schemaVersion, the FHR 3.0 author identifier rules on nameType);
+        # they are not object definitions.
         found = [(path, node) for path, node in objects(self.published, "")
-                 if not any(path == gate or path.startswith(gate + "/") for gate in gates)]
-        self.assertGreaterEqual(len(found), 7)
+                 if not {"if", "then"} & set(path.split("/"))]
+        # The root, taxon, accessionID, vitalStats, assemblySoftware items and the
+        # author definition both author lists share from FHR 3.0.
+        self.assertGreaterEqual(len(found), 6)
         for path, node in found:
             with self.subTest(path=path or "/"):
                 self.assertIs(node.get("additionalProperties"), False)

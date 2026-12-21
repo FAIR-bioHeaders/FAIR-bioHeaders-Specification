@@ -1,4 +1,11 @@
-"""Validate the published schema and its JSON/YAML examples."""
+"""Validate the published schema and its JSON/YAML examples.
+
+Each example is validated against the contract its ``schema`` value selects
+(docs/SCHEMA-VERSIONS.md V1-V8): an example that cites a release is checked against
+that release's schema, read from its tag, and one that selects the current contract
+against ``--schema``. While a later contract is prepared on main (specs/016), the
+examples keep citing the authoring release (schemas/versions.json).
+"""
 
 import argparse
 import json
@@ -11,6 +18,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
+sys.path.insert(0, str(ROOT / "scripts"))
+import check_conformance  # noqa: E402
+sys.path.pop(0)
 
 
 def load_document(path):
@@ -44,6 +54,8 @@ def main():
         return 1
 
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    registry = json.loads(check_conformance.REGISTRY_PATH.read_text(encoding="utf-8"))
+    selected = {}
     failed = False
     for path in examples:
         try:
@@ -52,7 +64,21 @@ def main():
             print(f"{path}: parse error: {error}", file=sys.stderr)
             failed = True
             continue
-        errors = sorted(validator.iter_errors(instance), key=lambda error: error.json_path)
+        check = validator
+        if isinstance(instance, dict) and "schema" in instance:
+            _, release, name = check_conformance.select_record(instance, registry)
+            if release is None:
+                print(f"{path}: unsupported schema version: {instance['schema']}",
+                      file=sys.stderr)
+                failed = True
+                continue
+            if release not in ("main", registry["current"]):
+                if (release, name) not in selected:
+                    selected[release, name] = Draft202012Validator(
+                        check_conformance.load_schema(release, name, registry),
+                        format_checker=FormatChecker())
+                check = selected[release, name]
+        errors = sorted(check.iter_errors(instance), key=lambda error: error.json_path)
         for error in errors:
             print(f"{path}: {error.json_path}: {error.message}", file=sys.stderr)
         if errors:

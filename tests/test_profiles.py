@@ -332,27 +332,26 @@ class INSDCFHRProfileTests(unittest.TestCase):
         ])
         self.profile.validate(record)
 
-    def test_profile_accepts_fhr_2_0_and_2_1(self):
-        """The profile covers the schemaVersions fhr.json accepts, not only 2.0."""
-        self.assertEqual(self.schema["properties"]["schemaVersion"]["enum"],
-                         ["2.0", "2.1"])
-        record = dict(self.valid, schemaVersion="2.1",
-                      schema="https://w3id.org/fair-bioheaders/fhr/v0.6.0")
+    def test_profile_accepts_the_schema_versions_of_fhr_json(self):
+        """The profile covers the schemaVersions fhr.json accepts: from v1.0.0, FHR 3.0
+        only, with extension fields from its first minor (specs/016)."""
+        self.assertEqual(self.schema["properties"]["schemaVersion"]["enum"], ["3.0"])
+        record = dict(self.valid)
         record["x-note"] = "extension"
         self.base.validate(record)
         self.profile.validate(record)
-        record["schemaVersion"] = "2.0"
-        self.assertFalse(self.base.is_valid(record))
-        self.assertFalse(self.profile.is_valid(record))
-        del record["x-note"]
-        self.profile.validate(record)
-        record["schemaVersion"] = "2.2"
-        self.assertFalse(self.profile.is_valid(record))
+        for version in ("2.0", "2.1", "3.1"):
+            record["schemaVersion"] = version
+            self.assertFalse(self.base.is_valid(record))
+            self.assertFalse(self.profile.is_valid(record))
 
     def test_base_valid_records_can_fail_the_profile(self):
         for field, value in (
-            ("taxon", {"name": "Arabidopsis thaliana"}),
-            ("taxon", {"uri": "https://identifiers.org/taxonomy:0"}),
+            # FHR 3.0 requires taxon.uri and accepts ITIS and the OBO PURL form; the
+            # profile accepts only the identifiers.org NCBI form (specs/016).
+            ("taxon", {"uri": "https://www.itis.gov/servlet/SingleRpt/SingleRpt"
+                              "?search_topic=TSN&search_value=23041"}),
+            ("taxon", {"uri": "http://purl.obolibrary.org/obo/NCBITaxon_3702"}),
             ("relatedLink", []),
             ("relatedLink", [self.valid["relatedLink"][1]]),
             ("relatedLink", [self.valid["relatedLink"][0],
@@ -401,6 +400,10 @@ class OtherTypeProfileTests(unittest.TestCase):
 
     def record(self, relationship="annotates", header_type="FHR"):
         instance = copy.deepcopy(self.instance)
+        # The example cites the authoring release; the profile layers on the
+        # FHGFF3 model in this tree, 2.0 from v1.0.0 (specs/016).
+        instance["schema"] = "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0"
+        instance["schemaVersion"] = "2.0"
         instance.pop("genomeReference", None)
         instance["derivedFrom"] = [
             {

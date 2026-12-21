@@ -7,8 +7,9 @@ publication slice, and runs the negative fixtures.
 
 This is a TEST FIXTURE GENERATOR, not a shipped exporter: it exists so the
 crosswalk's claims are machine-checked. It performs no registration and makes
-no adoption or official-profile claim. Schema validation uses this repository's
-own fhr.json (contract 2.1); file integrity recomputes SHA-512/256 over the
+no adoption or official-profile claim. Schema validation uses the FHR contract
+the source record cites (FHR 2.1, read from its release tag by the selection rules
+of docs/SCHEMA-VERSIONS.md); file integrity recomputes SHA-512/256 over the
 fixture bytes - if the digest implementation is unavailable the check FAILS
 loudly rather than passing vacuously.
 """
@@ -326,7 +327,15 @@ def check() -> list[str]:
     if errors:
         return errors
     source = load_json(FIX / "source.fhr.json")
-    fhr_schema = load_json(ROOT / "fhr.json")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import check_conformance
+    finally:
+        sys.path.pop(0)
+    _, release, name = check_conformance.select_record(source)
+    if release is None:
+        return errors + [f"SOURCE_CONTRACT: unsupported schema citation {source.get('schema')!r}"]
+    fhr_schema = check_conformance.load_schema(release, name)
     from jsonschema import Draft202012Validator, FormatChecker
     validator = Draft202012Validator(fhr_schema, format_checker=FormatChecker())
     errors += [f"SOURCE_CONTRACT: {e.json_path}: {e.message}" for e in validator.iter_errors(source)]

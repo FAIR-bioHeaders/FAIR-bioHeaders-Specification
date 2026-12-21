@@ -486,7 +486,7 @@ Scaffold N90, the length in base pairs of the scaffold at which the descending c
 
 `https://w3id.org/fair-bioheaders/terms#schemaVersion`. Property.
 
-Version of the FHR schema contract ("MAJOR.MINOR"); 2.0 from v0.4, 2.1 (extension fields) from v0.5
+Version of the FHR schema contract ("MAJOR.MINOR"); 2.0 from v0.4, 2.1 (extension fields) from v0.5, 3.0 from v1.0 (docs/SCHEMA-CHANGES-v1.0.md)
 
 - Used on: Dataset (the FHR record)
 - Value: Text

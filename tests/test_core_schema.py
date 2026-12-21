@@ -4,6 +4,7 @@ import copy
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -62,8 +63,17 @@ class CoreSchemaTests(unittest.TestCase):
         self.assertIn("DerivedFrom", self.stub["$defs"])
 
     def test_core_slots_keep_published_fhr_constraints(self):
+        """The core keeps the FHR 2.x slot constraints, which FHT 1.0 also imports. The
+        FHR 3.0, FHP 2.0 and FHGFF3 2.0 constraints (specs/016) are added after
+        generation for those types only, so the core is compared with the last FHR 2.x
+        release, v0.8.0, read from its tag."""
+        shown = subprocess.run(["git", "show", "v0.8.0:fhr.json"], cwd=ROOT,
+                               capture_output=True)
+        if shown.returncode:
+            self.skipTest("v0.8.0 is not available; run git fetch --tags")
+        released = json.loads(shown.stdout)
         stub = constraints(self.stub, self.stub)["properties"]
-        published = constraints(self.published, self.published)["properties"]
+        published = constraints(released, released)["properties"]
         for name in CORE_REQUIRED + CORE_OPTIONAL:
             with self.subTest(slot=name):
                 expected = dict(published[name])

@@ -35,11 +35,15 @@ class LinkMLTests(unittest.TestCase):
     def test_generated_schema_accepts_minimal_rich_and_legacy_software(self):
         validator = Draft202012Validator(self.generated, format_checker=FormatChecker())
         validator.check_schema(self.generated)
-        validator.validate(self.example)
+        # The example states FHR 2.1 (the authoring release); the generator produces
+        # FHR 3.0 (specs/016), which accepts the same record when it states 3.0.
+        example = dict(self.example, schema="https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+                       schemaVersion="3.0")
+        validator.validate(example)
         validator.validate(
-            {key: self.example[key] for key in self.published["required"]}
+            {key: example[key] for key in self.published["required"]}
         )
-        legacy = copy.deepcopy(self.example)
+        legacy = copy.deepcopy(example)
         legacy["assemblySoftware"] = "hifiasm"
         validator.validate(legacy)
 

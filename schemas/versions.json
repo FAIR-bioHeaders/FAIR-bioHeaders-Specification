@@ -1,7 +1,7 @@
 {
   "description": "FAIR-bioHeaders schema versions by FAIR-bioHeaders-Specification release (docs/SCHEMA-VERSIONS.md). 'current' is the release the schemas in this working tree belong to: the release being prepared on a release line, or the latest release on main. 'preRelease' is null for a published release; while preparing a release before its tag exists it names the same tag as 'current', so the release-identity check can skip that explicit case instead of treating a typo as a shallow checkout.",
-  "current": "v0.8.0",
-  "preRelease": null,
+  "current": "v1.0.0",
+  "preRelease": "v1.0.0",
   "files": {
     "FHR": "fhr.json",
     "FHP": "fhp.json",
@@ -61,6 +61,12 @@
       "FHR": "2.1",
       "FHP": "1.2",
       "FHGFF3": "1.2",
+      "FHT": "1.0"
+    },
+    "v1.0.0": {
+      "FHR": "3.0",
+      "FHP": "2.0",
+      "FHGFF3": "2.0",
       "FHT": "1.0"
     }
   },

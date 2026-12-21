@@ -21,11 +21,12 @@ spec = importlib.util.spec_from_file_location("generator", ROOT / "json-schema-g
 generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
 
-FHP_URL = "https://w3id.org/fair-bioheaders/fhp/v0.4.0"
+# The FHP 2.0 contract in this tree (specs/016), prepared for v1.0.0.
+FHP_URL = "https://w3id.org/fair-bioheaders/fhp/v1.0.0"
 CHECKSUM = "A" * 43 + "="
 MINIMAL = {
     "schema": FHP_URL,
-    "schemaVersion": "1.0",
+    "schemaVersion": "2.0",
     "proteome": "Synthetic protein set (placeholder)",
     "sourceType": "predicted",
     "taxon": {"name": "Homo sapiens", "uri": "https://identifiers.org/taxonomy:9606"},
@@ -80,11 +81,12 @@ REJECTED = [
     ("schema", "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/main/fhr.json",
      "an FHR schema URL is not an FHP schema URL"),
     ("schema", "https://example.org/fhp.json", "other hosts are not FHP schema URLs"),
-    ("schemaVersion", 1, "schemaVersion is the string 1.0"),
-    ("schemaVersion", 1.0, "schemaVersion is the string 1.0, not a number"),
-    ("schemaVersion", "1", "MAJOR.MINOR"),
-    ("schemaVersion", "1.3", "FHP 1.2 accepts only 1.0 to 1.2"),
-    ("schemaVersion", "2.0", "FHR's version is not FHP's"),
+    ("schemaVersion", 2, "schemaVersion is the string 2.0"),
+    ("schemaVersion", 2.0, "schemaVersion is the string 2.0, not a number"),
+    ("schemaVersion", "2", "MAJOR.MINOR"),
+    ("schemaVersion", "2.1", "FHP 2.0 accepts only 2.0"),
+    ("schemaVersion", "1.2", "an FHP 1.x record is read against its own release (V2, V3, V8)"),
+    ("schemaVersion", "3.0", "FHR's version is not FHP's"),
     ("schema", "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/"
      "0123abc/fhp.json", "only main and release tags are schema refs"),
     ("schema", "https://w3id.org/fair-bioheaders/fhp/v0.4", "a release tag has three numbers"),
@@ -124,11 +126,33 @@ REJECTED = [
     ("completeness.lineageDataset", "primates_odb12.2b", "a version component is not "
      "all digits"),
     ("completeness.lineageDataset", "Primates_odb12.2", "dataset names are lower case"),
-    ("completeness.lineageDataset", "diptera_odb12.2", "a dotted BUSCO dataset version "
-     "requires the record to state 1.2 (held to the stated minor, #170)"),
     ("completeness.missing", DELETE, "every count is required"),
     ("completeness.total", 0, "total is at least 1"),
     ("completeness.mode", "protein", "not a BUSCO mode"),
+    # FHP 2.0 (specs/016, #330 items 3-8).
+    ("proteome", "", "a required value is non-blank"),
+    ("proteome", " \t", "whitespace is blank"),
+    ("version", "\u3000", "ideographic space is blank in both regex dialects"),
+    ("metadataAuthor", [], "at least one metadata author"),
+    ("metadataAuthor.0.name", DELETE, "an author needs a name"),
+    ("metadataAuthor.0.name", "\u00a0", "an author name is non-blank"),
+    ("taxon.uri", DELETE, "taxon.uri is required"),
+    ("taxon.name", " ", "taxon.name is non-blank when present"),
+    ("taxon.uri", "https://identifiers.org/taxonomy:09606", "no leading zero"),
+    ("taxon.uri", "https://purl.obolibrary.org/obo/NCBITaxon_9606", "the OBO PURL is http"),
+    ("taxon.uri", "https://bioregistry.io/ncbitaxon:9606", "not one of the four forms"),
+    ("metadataAuthor.0", {"name": "x", "nameType": "Organizational",
+                          "uri": "https://orcid.org/0000-0002-1825-0097"},
+     "ORCID identifies people"),
+    ("metadataAuthor.0", {"name": "x", "nameType": "Personal",
+                          "uri": "https://ror.org/02mhbdp94"}, "ROR identifies organisations"),
+    ("predictionProtocol", "javascript:void(0)", "not an R14 link scheme"),
+    ("source.0.url", "file:///etc/passwd", "not an R14 link scheme"),
+    ("predictionSoftware.0.uri", "http:///no-host", "an http URL needs a host"),
+    ("predictionSoftware.0.name", " ", "a software name is non-blank"),
+    ("source.0.name", "", "a source name is non-blank"),
+    ("checksum", "A" * 42 + "B=", "a noncanonical checksum (R4)"),
+    ("derivedFrom.0.checksum", "A" * 42 + "B=", "a noncanonical parent checksum (R4)"),
 ]
 ACCEPTED = [
     ("schema", "https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/"
@@ -149,7 +173,18 @@ ACCEPTED = [
     ("geneticCode", 33, "range edges"),
     ("isoformPolicy", "all", "each isoform policy"),
     ("isoformPolicy", "canonicalPerGene", "each isoform policy"),
-    ("schemaVersion", "1.2", "the FHP 1.2 contract state this branch prepares"),
+    ("schemaVersion", "2.0", "the FHP 2.0 contract this tree prepares (specs/016)"),
+    ("completeness.lineageDataset", "diptera_odb12.2", "dotted BUSCO dataset versions "
+     "(#170) are part of 2.0 from its first minor"),
+    ("metadataAuthor.0", {"name": "Synthetic organisation (placeholder)",
+                          "nameType": "Organizational", "uri": "https://ror.org/02mhbdp94"},
+     "an organisation with a ROR identifier (specs/016, #330 item 6)"),
+    ("taxon", {"uri": "http://purl.obolibrary.org/obo/NCBITaxon_9606"},
+     "the OBO PURL form, without a name"),
+    ("taxon.uri", "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN"
+     "&search_value=180092", "an ITIS TSN"),
+    ("predictionProtocol", "doi:10.5281/zenodo.6762550", "a doi: identifier (R14)"),
+    ("source.0.url", "ftp://ftp.example.org/release", "an ftp URL (R14)"),
     ("derivedFrom.0.relationship", "filteredFrom", "filtered from another FHP file"),
     ("derivedFrom.0.headerType", "FHT", "translated from a transcriptome"),
     ("completeness.lineageDataset", "ascomycota_odb12", "another lineage version"),
@@ -180,24 +215,29 @@ class FHPSchemaTests(unittest.TestCase):
         self.assertEqual(self.errors(RICH), [])
 
     def test_dotted_busco_versions_are_held_to_1_2(self):
-        """#170: a dotted dataset version requires schemaVersion "1.2"; a record
-        stating "1.0" or "1.1" keeps the single-integer suffix it was held to
-        (docs/SCHEMA-VERSIONS.md), and "1.2" allows further numeric components."""
+        """#170: in the released FHP 1.2 contract (v0.8.0, read from its tag) a dotted
+        dataset version requires schemaVersion "1.2"; a record stating "1.0" or "1.1"
+        keeps the single-integer suffix it was held to (docs/SCHEMA-VERSIONS.md). FHP
+        2.0 has the dotted pattern from its first minor."""
+        released = check_conformance.load_schema("v0.8.0", "fhp.json")
+        validator = Draft202012Validator(released, format_checker=FormatChecker())
+        old = dict(RICH, schema="https://w3id.org/fair-bioheaders/fhp/v0.8.0")
         for version in ("1.0", "1.1"):
             with self.subTest(schemaVersion=version):
-                record = changed("schemaVersion", version)
+                record = changed("schemaVersion", version, old)
                 record = changed("completeness.lineageDataset", "diptera_odb12.2", record)
-                self.assertTrue(self.errors(record))
+                self.assertTrue(list(validator.iter_errors(record)))
         for dataset in ("diptera_odb12.2", "diptera_odb12.2.1"):
-            with self.subTest(dataset=dataset):
-                record = changed("schemaVersion", "1.2")
-                record = changed("completeness.lineageDataset", dataset, record)
-                self.assertEqual(self.errors(record), [])
+            for label, check, base, version in (("v0.8.0", validator, old, "1.2"),
+                                                ("2.0", self.validator, RICH, "2.0")):
+                with self.subTest(schema=label, dataset=dataset):
+                    record = changed("schemaVersion", version, base)
+                    record = changed("completeness.lineageDataset", dataset, record)
+                    self.assertEqual(list(check.iter_errors(record)), [])
         for dataset in ("primates_odb12.", "primates_odb.12", "primates_odb12..2",
                         "primates_odb12.2b", "Primates_odb12.2"):
-            with self.subTest(schemaVersion="1.2", dataset=dataset):
-                record = changed("schemaVersion", "1.2")
-                record = changed("completeness.lineageDataset", dataset, record)
+            with self.subTest(schemaVersion="2.0", dataset=dataset):
+                record = changed("completeness.lineageDataset", dataset)
                 self.assertTrue(self.errors(record))
 
     def test_rejected_values(self):
@@ -238,13 +278,19 @@ class FHPSchemaTests(unittest.TestCase):
         self.assertNotIn("FHP", fhr["$defs"])
 
 
+def cited_validator(record):
+    """The validator of the contract a record cites (V1-V8): the examples cite the
+    authoring release, not the FHP 2.0 contract prepared in this tree."""
+    _, release, name = check_conformance.select_record(record)
+    return Draft202012Validator(check_conformance.load_schema(release, name),
+                                format_checker=FormatChecker())
+
+
 class FHPExampleTests(unittest.TestCase):
     """The FHP examples (spec FR-016, SC-001)."""
 
     @classmethod
     def setUpClass(cls):
-        schema = json.loads((ROOT / "fhp.json").read_text(encoding="utf-8"))
-        cls.validator = Draft202012Validator(schema, format_checker=FormatChecker())
         cls.examples = {}
         for path in sorted((ROOT / "examples" / "fhp").glob("*.fhp.*")):
             if path.suffix in {".json", ".yaml"}:
@@ -256,7 +302,7 @@ class FHPExampleTests(unittest.TestCase):
         self.assertEqual(len(self.examples), 6)
         for name, record in self.examples.items():
             with self.subTest(example=name):
-                self.assertEqual(list(self.validator.iter_errors(record)), [])
+                self.assertEqual(list(cited_validator(record).iter_errors(record)), [])
 
     def test_minimal_examples_add_only_two_fields(self):
         core_required = {"schema", "schemaVersion", "taxon", "version", "metadataAuthor",
@@ -274,7 +320,8 @@ class FHPExampleTests(unittest.TestCase):
         self.assertEqual(stated, computed)
         header = "\n".join(line[2:] for line in data.decode("utf-8").splitlines()
                            if line.startswith(";~"))
-        self.assertEqual(list(self.validator.iter_errors(yaml.safe_load(header))), [])
+        record = yaml.safe_load(header)
+        self.assertEqual(list(cited_validator(record).iter_errors(record)), [])
         for residue in ("*", "U", "O", "B", "Z", "J", "X"):
             self.assertIn(residue, data.decode("utf-8").split("\n>", 1)[1])
 

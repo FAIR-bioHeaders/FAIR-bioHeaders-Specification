@@ -39,6 +39,12 @@ INVALID_KEYS = [
     "x-K", "x-ａ", "ｘ-a", "x-a\n", "x-a\r", "x-a\r\n", "x-a\t", "x-a ",
     "x-a:b", "x-a@b", "x-a>b", "x-a#b", "x-a/b", "xa", "x_a", "ext-a", "x-a\x00",
 ]
+# The last release of the minors that added extension fields (FHR 2.1, FHP and
+# FHGFF3 1.1 and 1.2). From v1.0.0 the working tree holds the next majors (specs/016),
+# so the minor rules are checked against that release's bytes, read from its tag.
+MINOR_RELEASE = "v0.8.0"
+# header type: (first minor of the new major, schema URL of the prepared release)
+NEW_MAJOR = {"FHR": "3.0", "FHP": "2.0", "FHGFF3": "2.0"}
 VALUES = ["text", 1, 1.5, True, None, [], {}, [1, "a", {"b": None}],
           {"@context": "https://example.org/", "@id": "_:x", "nested": {"deep": [1]}},
           "<script>&amp;</script>", "contigs > 1000 bp, a@example.org"]
@@ -93,9 +99,13 @@ class ExtensionFieldTests(unittest.TestCase):
         cls.generated = generated()
 
     def schemas(self, header_type):
-        """The published schema and the LinkML generator's output."""
-        yield "published", load(TYPES[header_type][0])
-        yield "LinkML", self.generated[header_type]
+        """The schema of the last release of the minors (MINOR_RELEASE). Its LinkML
+        equivalence was checked when it was released; the generator in this tree now
+        produces the next major, which NewMajorExtensionTests covers."""
+        schema = released(TYPES[header_type][0], MINOR_RELEASE)
+        if schema is None:
+            self.skipTest(f"{MINOR_RELEASE} is not available; run git fetch --tags")
+        yield MINOR_RELEASE, schema
 
     def record(self, header_type, version):
         record = load(TYPES[header_type][1])
@@ -105,11 +115,15 @@ class ExtensionFieldTests(unittest.TestCase):
     def test_registry_versions(self):
         self.assertEqual(REGISTRY["releases"]["v0.5.0"],
                          {"FHR": "2.1", "FHP": "1.1", "FHGFF3": "1.1"})
-        self.assertEqual(REGISTRY["releases"][REGISTRY["current"]],
+        self.assertEqual(REGISTRY["releases"][MINOR_RELEASE],
                          {"FHR": "2.1", "FHP": "1.2", "FHGFF3": "1.2", "FHT": "1.0"})
+        self.assertEqual(REGISTRY["releases"][REGISTRY["current"]],
+                         {"FHR": "3.0", "FHP": "2.0", "FHGFF3": "2.0", "FHT": "1.0"})
         for header_type, (name, _, first, new, _) in TYPES.items():
             with self.subTest(header_type=header_type):
-                schema = load(name)
+                schema = released(name, MINOR_RELEASE)
+                if schema is None:
+                    self.skipTest(f"{MINOR_RELEASE} is not available; run git fetch --tags")
                 # The schema of M.N accepts exactly "M.0" to "M.N"
                 # (docs/SCHEMA-VERSIONS.md); "1.2" joined the range in #170.
                 major = first.split(".")[0]
@@ -259,7 +273,10 @@ class ExtensionFieldTests(unittest.TestCase):
             old = released(name)
             if old is None:
                 self.skipTest("v0.4.0 is not available; run git fetch --tags")
-            before, after = validator(old), validator(load(name))
+            newer = released(name, MINOR_RELEASE)
+            if newer is None:
+                self.skipTest(f"{MINOR_RELEASE} is not available; run git fetch --tags")
+            before, after = validator(old), validator(newer)
             candidates = [record for record in corpus
                           if check_conformance.select_record(record)[0] == header_type]
             real += len(candidates)
@@ -276,6 +293,72 @@ class ExtensionFieldTests(unittest.TestCase):
                     compared += 1
         self.assertGreater(real, 200)
         self.assertGreater(compared, 500)
+
+
+class NewMajorExtensionTests(unittest.TestCase):
+    """FHR 3.0, FHP 2.0 and FHGFF3 2.0 (specs/016) have extension fields from their
+    first minor: no gate, the same key pattern, and nested objects stay closed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.generated = generated()
+
+    def schemas(self, header_type):
+        yield "published", load(TYPES[header_type][0])
+        yield "LinkML", self.generated[header_type]
+
+    def record(self, header_type):
+        record = load(TYPES[header_type][1])
+        record["schema"] = (f"https://w3id.org/fair-bioheaders/{header_type.lower()}/"
+                            f"{REGISTRY['current']}")
+        record["schemaVersion"] = NEW_MAJOR[header_type]
+        return record
+
+    def test_schema_accepts_only_the_new_major(self):
+        for header_type, (name, _, _, _, _) in TYPES.items():
+            for label, schema in self.schemas(header_type):
+                with self.subTest(header_type=header_type, schema=label):
+                    self.assertEqual(schema["properties"]["schemaVersion"]["enum"],
+                                     [NEW_MAJOR[header_type]])
+                    self.assertEqual(list(schema["patternProperties"]), [PATTERN])
+                    self.assertFalse([rule for rule in schema.get("allOf", [])
+                                      if "schemaVersion" in json.dumps(rule)])
+                    self.assertIs(schema["additionalProperties"], False)
+
+    def test_valid_keys_and_values_in_the_first_minor(self):
+        for header_type in TYPES:
+            for label, schema in self.schemas(header_type):
+                check = validator(schema)
+                self.assertEqual(list(check.iter_errors(self.record(header_type))), [])
+                for key in VALID_KEYS:
+                    for value in VALUES:
+                        record = self.record(header_type)
+                        record[key] = copy.deepcopy(value)
+                        with self.subTest(header_type=header_type, schema=label, key=key,
+                                          value=value):
+                            self.assertEqual(list(check.iter_errors(record)), [])
+
+    def test_invalid_keys_are_rejected(self):
+        for header_type in TYPES:
+            for label, schema in self.schemas(header_type):
+                check = validator(schema)
+                for key in INVALID_KEYS:
+                    record = self.record(header_type)
+                    record[key] = "value"
+                    with self.subTest(header_type=header_type, schema=label, key=key):
+                        errors = list(check.iter_errors(record))
+                        self.assertTrue(key_errors(errors, key), errors)
+                        self.assertEqual(errors, key_errors(errors, key))
+
+    def test_nested_objects_stay_closed(self):
+        for header_type, (_, _, _, _, nested) in TYPES.items():
+            for label, schema in self.schemas(header_type):
+                record = self.record(header_type)
+                record[nested]["x-a"] = 1
+                with self.subTest(header_type=header_type, schema=label, path=nested):
+                    errors = list(validator(schema).iter_errors(record))
+                    self.assertEqual(key_errors(errors, "x-a", [nested]), errors)
+                    self.assertEqual(len(errors), 1, errors)
 
 
 class JsonLdExtensionTests(unittest.TestCase):
@@ -335,7 +418,6 @@ class ProfileExtensionTests(unittest.TestCase):
         self.assertEqual(list(schema["patternProperties"]), [PATTERN])
         record = json.loads((ROOT / "profiles/examples/agbiodata-fhr/valid.json")
                             .read_text(encoding="utf-8"))
-        record["schemaVersion"] = "2.1"
         record["x-agbiodata-note"] = "illustrative"
         self.assertEqual(list(validator(schema).iter_errors(record)), [])
         record["schemaVersion"] = "2.0"

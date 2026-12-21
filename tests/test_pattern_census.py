@@ -720,7 +720,7 @@ class GovernedFileDiscoveryTests(unittest.TestCase):
         self.assertIn("entries = one per file+JSON pointer", result.stdout)
         self.assertIn("distinct strings", result.stdout)
         self.assertIn("Subtotal, the three released contracts only", result.stdout)
-        self.assertIn("59 entries", result.stdout)   # fhr 10 + fhp 23 + fhgff3 26
+        self.assertIn("92 entries", result.stdout)   # fhr 21 + fhp 34 + fhgff3 37 (v1.0.0, #330)
         self.assertIn("Discovery rule:", result.stdout)
 
     def test_committed_baseline_registers_the_whole_surface(self):
