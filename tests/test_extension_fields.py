@@ -6,17 +6,27 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 
-from jsonschema import Draft202012Validator, FormatChecker
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import check_conformance  # noqa: E402
 import make_jsonld  # noqa: E402
+
+
+def skip_missing_history(message):
+    """Skip a test that needs a release tag or commit this clone lacks, except in CI,
+    where the workflow fetches every tag and a missing one is a failure (#331 review)."""
+    if os.environ.get("CI"):
+        raise AssertionError(f"{message} (CI fetches the full history, so this is a failure)")
+    raise unittest.SkipTest(message)
+
 
 try:
     from pyld import jsonld as pyld
@@ -62,7 +72,7 @@ def released(name, tag="v0.4.0"):
 
 
 def validator(schema):
-    return Draft202012Validator(schema, format_checker=FormatChecker())
+    return check_conformance.schema_validator(schema)
 
 
 def key_errors(errors, key, path=()):
@@ -104,7 +114,7 @@ class ExtensionFieldTests(unittest.TestCase):
         produces the next major, which NewMajorExtensionTests covers."""
         schema = released(TYPES[header_type][0], MINOR_RELEASE)
         if schema is None:
-            self.skipTest(f"{MINOR_RELEASE} is not available; run git fetch --tags")
+            skip_missing_history(f"{MINOR_RELEASE} is not available; run git fetch --tags")
         yield MINOR_RELEASE, schema
 
     def record(self, header_type, version):
@@ -123,7 +133,7 @@ class ExtensionFieldTests(unittest.TestCase):
             with self.subTest(header_type=header_type):
                 schema = released(name, MINOR_RELEASE)
                 if schema is None:
-                    self.skipTest(f"{MINOR_RELEASE} is not available; run git fetch --tags")
+                    skip_missing_history(f"{MINOR_RELEASE} is not available; run git fetch --tags")
                 # The schema of M.N accepts exactly "M.0" to "M.N"
                 # (docs/SCHEMA-VERSIONS.md); "1.2" joined the range in #170.
                 major = first.split(".")[0]
@@ -214,7 +224,7 @@ class ExtensionFieldTests(unittest.TestCase):
         for header_type, (name, _, first, new, _) in TYPES.items():
             old = released(name)
             if old is None:
-                self.skipTest("v0.4.0 is not available; run git fetch --tags")
+                skip_missing_history("v0.4.0 is not available; run git fetch --tags")
             check = validator(old)
             for version in (first, new):
                 record = self.record(header_type, version)
@@ -238,8 +248,6 @@ class ExtensionFieldTests(unittest.TestCase):
         The corpus is the header metadata of every FASTA, GFA, FHP and FHGFF3 vector,
         the extracted metadata of the microdata and JSON-LD vectors and every JSON or
         YAML example, plus records with each probe key added."""
-        import check_conformance
-
         class Loader(yaml.SafeLoader):
             """Dates stay strings, as written (FORMAT.md R12)."""
 
@@ -272,10 +280,10 @@ class ExtensionFieldTests(unittest.TestCase):
         for header_type, (name, minimal, first, _, nested) in TYPES.items():
             old = released(name)
             if old is None:
-                self.skipTest("v0.4.0 is not available; run git fetch --tags")
+                skip_missing_history("v0.4.0 is not available; run git fetch --tags")
             newer = released(name, MINOR_RELEASE)
             if newer is None:
-                self.skipTest(f"{MINOR_RELEASE} is not available; run git fetch --tags")
+                skip_missing_history(f"{MINOR_RELEASE} is not available; run git fetch --tags")
             before, after = validator(old), validator(newer)
             candidates = [record for record in corpus
                           if check_conformance.select_record(record)[0] == header_type]

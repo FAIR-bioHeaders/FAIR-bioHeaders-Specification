@@ -17,12 +17,13 @@ import tempfile
 import unittest
 from unittest import mock
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "profiles"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import profile_schema as profiles  # noqa: E402
+import check_conformance  # noqa: E402
 from check_linkml import constraints  # noqa: E402
 
 PROFILE = "agbiodata-fhr"
@@ -72,8 +73,8 @@ class ProfileMechanismTests(unittest.TestCase):
         cls.registry = profiles.load_registry()
         cls.published = json.loads((ROOT / "fhr.json").read_text(encoding="utf-8"))
         cls.generated = profiles.generate_profile(PROFILE)
-        cls.validator = Draft202012Validator(cls.generated, format_checker=FormatChecker())
-        cls.base = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.generated)
+        cls.base = check_conformance.schema_validator(cls.published)
 
     def test_registry_entry_is_a_draft_that_names_the_issue(self):
         item = self.registry[PROFILE]
@@ -170,9 +171,9 @@ class ProfileConformanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.generated = profiles.generate_profile(PROFILE)
-        cls.validator = Draft202012Validator(cls.generated, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.generated)
         cls.published = json.loads((ROOT / "fhr.json").read_text(encoding="utf-8"))
-        cls.base = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.base = check_conformance.schema_validator(cls.published)
 
     def test_profile_accepts_valid_instances(self):
         for name in ("valid.json", "valid-with-sample-identifiers.json"):
@@ -230,10 +231,9 @@ class INSDCFHRProfileTests(unittest.TestCase):
         schema = profiles.generate_profile("insdc-fhr")
         Draft202012Validator.check_schema(schema)
         cls.schema = schema
-        cls.profile = Draft202012Validator(schema, format_checker=FormatChecker())
-        cls.base = Draft202012Validator(
-            json.loads((ROOT / "fhr.json").read_text()), format_checker=FormatChecker()
-        )
+        cls.profile = check_conformance.schema_validator(schema)
+        cls.base = check_conformance.schema_validator(
+            json.loads((ROOT / "fhr.json").read_text()))
         fixtures = EXAMPLES.parent / "insdc-fhr"
         cls.valid = json.loads((fixtures / "valid.json").read_text())
         cls.missing_sample = json.loads(
@@ -390,12 +390,8 @@ class OtherTypeProfileTests(unittest.TestCase):
             (ROOT / "fhgff3.json").read_text(encoding="utf-8")
         )
         cls.published_fhp = json.loads((ROOT / "fhp.json").read_text(encoding="utf-8"))
-        cls.fhgff3_validator = Draft202012Validator(
-            cls.fhgff3, format_checker=FormatChecker()
-        )
-        cls.fhgff3_base = Draft202012Validator(
-            cls.published_fhgff3, format_checker=FormatChecker()
-        )
+        cls.fhgff3_validator = check_conformance.schema_validator(cls.fhgff3)
+        cls.fhgff3_base = check_conformance.schema_validator(cls.published_fhgff3)
         cls.instance = json.loads(FHGFF3_EXAMPLE.read_text(encoding="utf-8"))
 
     def record(self, relationship="annotates", header_type="FHR"):

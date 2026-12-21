@@ -336,8 +336,7 @@ def check() -> list[str]:
     if release is None:
         return errors + [f"SOURCE_CONTRACT: unsupported schema citation {source.get('schema')!r}"]
     fhr_schema = check_conformance.load_schema(release, name)
-    from jsonschema import Draft202012Validator, FormatChecker
-    validator = Draft202012Validator(fhr_schema, format_checker=FormatChecker())
+    validator = check_conformance.schema_validator(fhr_schema)
     errors += [f"SOURCE_CONTRACT: {e.json_path}: {e.message}" for e in validator.iter_errors(source)]
     context = load_yaml(FIX / "context.yaml")
     fasta = (FIX / "spikeset.fhr.fasta").read_bytes()

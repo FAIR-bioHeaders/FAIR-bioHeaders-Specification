@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,7 +107,7 @@ REJECTED = [
     ("version", "", "a required value is non-blank"),
     ("metadataAuthor", [], "at least one metadata author"),
     ("taxon.uri", DELETE, "taxon.uri is required"),
-    ("taxon.uri", "urn:lsid:itis.gov:itis_tsn:180092", "not one of the four forms"),
+    ("taxon.uri", "urn:lsid:itis.gov:itis_tsn:180092", "not one of the accepted forms"),
     ("metadataAuthor.0", {"name": "x", "nameType": "Organizational",
                           "uri": "https://orcid.org/0000-0002-1825-0097"},
      "ORCID identifies people"),
@@ -164,7 +164,7 @@ class FHGFF3SchemaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.published = json.loads((ROOT / "fhgff3.json").read_text(encoding="utf-8"))
-        cls.validator = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.published)
 
     def errors(self, record):
         return list(self.validator.iter_errors(record))
@@ -188,7 +188,7 @@ class FHGFF3SchemaTests(unittest.TestCase):
         "1.0" or "1.1" keep the single-integer suffix. FHGFF3 2.0 has the dotted
         pattern from its first minor."""
         released = check_conformance.load_schema("v0.8.0", "fhgff3.json")
-        validator = Draft202012Validator(released, format_checker=FormatChecker())
+        validator = check_conformance.schema_validator(released)
         old = dict(RICH, schema="https://w3id.org/fair-bioheaders/fhgff3/v0.8.0")
         old["derivedFrom"] = [dict(GENOME, checksum="B" * 43 + "=")] + RICH["derivedFrom"][1:]
         for version in ("1.0", "1.1"):
@@ -273,7 +273,7 @@ class FHGFF3ExampleTests(unittest.TestCase):
         authoring release, not the FHGFF3 2.0 contract prepared in this tree."""
         _, release, name = check_conformance.select_record(record)
         schema = check_conformance.load_schema(release, name)
-        return list(Draft202012Validator(schema, format_checker=FormatChecker())
+        return list(check_conformance.schema_validator(schema)
                     .iter_errors(record))
 
     def metadata(self, name):

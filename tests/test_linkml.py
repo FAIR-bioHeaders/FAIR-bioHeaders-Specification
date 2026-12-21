@@ -5,10 +5,9 @@ from pathlib import Path
 import sys
 import unittest
 
-from jsonschema import Draft202012Validator, FormatChecker
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+import check_conformance
 from check_linkml import constraints
 from project_mixs import project
 
@@ -33,7 +32,7 @@ class LinkMLTests(unittest.TestCase):
         )
 
     def test_generated_schema_accepts_minimal_rich_and_legacy_software(self):
-        validator = Draft202012Validator(self.generated, format_checker=FormatChecker())
+        validator = check_conformance.schema_validator(self.generated)
         validator.check_schema(self.generated)
         # The example states FHR 2.1 (the authoring release); the generator produces
         # FHR 3.0 (specs/016), which accepts the same record when it states 3.0.
@@ -61,9 +60,7 @@ class LinkMLTests(unittest.TestCase):
                 instance[key] = value
                 for schema in (self.published, self.generated):
                     self.assertFalse(
-                        Draft202012Validator(
-                            schema, format_checker=FormatChecker()
-                        ).is_valid(instance)
+                        check_conformance.schema_validator(schema).is_valid(instance)
                     )
 
     def test_projection_and_omissions(self):

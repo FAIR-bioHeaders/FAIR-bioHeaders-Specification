@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -13,6 +14,15 @@ from jsonschema import Draft202012Validator, FormatChecker
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_linkml import constraints
+
+
+def skip_missing_history(message):
+    """Skip a test that needs a release tag or commit this clone lacks, except in CI,
+    where the workflow fetches every tag and a missing one is a failure (#331 review)."""
+    if os.environ.get("CI"):
+        raise AssertionError(f"{message} (CI fetches the full history, so this is a failure)")
+    raise unittest.SkipTest(message)
+
 
 spec = importlib.util.spec_from_file_location(
     "generator", ROOT / "json-schema-generator.py"
@@ -70,7 +80,7 @@ class CoreSchemaTests(unittest.TestCase):
         shown = subprocess.run(["git", "show", "v0.8.0:fhr.json"], cwd=ROOT,
                                capture_output=True)
         if shown.returncode:
-            self.skipTest("v0.8.0 is not available; run git fetch --tags")
+            skip_missing_history("v0.8.0 is not available; run git fetch --tags")
         released = json.loads(shown.stdout)
         stub = constraints(self.stub, self.stub)["properties"]
         published = constraints(released, released)["properties"]

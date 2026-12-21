@@ -10,14 +10,26 @@ checksum matches a file.
 import copy
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
+import sys
 import unittest
 
-from jsonschema import Draft202012Validator, FormatChecker
 import yaml
 
+
+def skip_missing_history(message):
+    """Skip a test that needs a release tag or commit this clone lacks, except in CI,
+    where the workflow fetches every tag and a missing one is a failure (#331 review)."""
+    if os.environ.get("CI"):
+        raise AssertionError(f"{message} (CI fetches the full history, so this is a failure)")
+    raise unittest.SkipTest(message)
+
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import check_conformance  # noqa: E402
 
 spec = importlib.util.spec_from_file_location(
     "generator", ROOT / "json-schema-generator.py"
@@ -148,12 +160,12 @@ class V04TighteningTests(unittest.TestCase):
         shown = subprocess.run(["git", "show", f"{LAST_2X}:fhr.json"], cwd=ROOT,
                                capture_output=True)
         if shown.returncode:
-            raise unittest.SkipTest(f"{LAST_2X} is not available; run git fetch --tags")
+            skip_missing_history(f"{LAST_2X} is not available; run git fetch --tags")
         cls.released = json.loads(shown.stdout)
         cls.published = json.loads((ROOT / "fhr.json").read_text())
         cls.generated = generator.generate()
         cls.validators = {
-            name: Draft202012Validator(schema, format_checker=FormatChecker())
+            name: check_conformance.schema_validator(schema)
             for name, schema in ((LAST_2X, cls.released), ("fhr.json", cls.published),
                                  ("LinkML", cls.generated))
         }
@@ -212,13 +224,16 @@ class V04TighteningTests(unittest.TestCase):
                     validator.validate(example)
 
     def test_conformance_metadata_still_validates(self):
-        """Valid microdata vectors state FHR 2.x and select a 2.x contract (V3, V8)."""
+        """Valid microdata vectors that state FHR 2.x validate against the last 2.x
+        contract (V3, V8); the FHR 3.0 ones are checked by check_conformance.py --schema."""
         manifest = json.loads((ROOT / "conformance/manifest.json").read_text())
         validator = self.validators[LAST_2X]
         for vector in manifest["vectors"]:
             if vector["format"] == "microdata" and vector["expected"] == "valid":
                 if "V6" in vector["rules"]:
                     continue  # An FHR 1 record, read as v0.3.1 (check_conformance.py --schema).
+                if vector["metadata"].get("schemaVersion") == "3.0":
+                    continue
                 with self.subTest(vector=vector["id"]):
                     validator.validate(vector["metadata"])
 

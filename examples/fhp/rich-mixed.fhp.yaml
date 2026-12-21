@@ -13,7 +13,7 @@ metadataAuthor:
 dateCreated: '2026-10-11'
 derivedFrom:
 - headerType: FHP
-  checksum: DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD=
+  checksum: DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDA=
   relationship: filteredFrom
 source:
 - name: UniProtKB/Swiss-Prot

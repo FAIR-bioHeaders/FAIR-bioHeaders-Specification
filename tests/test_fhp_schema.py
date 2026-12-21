@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -139,8 +139,9 @@ REJECTED = [
     ("taxon.uri", DELETE, "taxon.uri is required"),
     ("taxon.name", " ", "taxon.name is non-blank when present"),
     ("taxon.uri", "https://identifiers.org/taxonomy:09606", "no leading zero"),
-    ("taxon.uri", "https://purl.obolibrary.org/obo/NCBITaxon_9606", "the OBO PURL is http"),
-    ("taxon.uri", "https://bioregistry.io/ncbitaxon:9606", "not one of the four forms"),
+    ("taxon.uri", "https://www.ncbi.nlm.nih.gov/datasets/taxonomy/9606",
+     "the NCBI Datasets form ends with a slash"),
+    ("taxon.uri", "https://bioregistry.io/ncbitaxon:9606", "not one of the accepted forms"),
     ("metadataAuthor.0", {"name": "x", "nameType": "Organizational",
                           "uri": "https://orcid.org/0000-0002-1825-0097"},
      "ORCID identifies people"),
@@ -183,6 +184,10 @@ ACCEPTED = [
      "the OBO PURL form, without a name"),
     ("taxon.uri", "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN"
      "&search_value=180092", "an ITIS TSN"),
+    ("taxon.uri", "https://purl.obolibrary.org/obo/NCBITaxon_9606",
+     "the OBO PURL over https (maintainer ruling R-a)"),
+    ("taxon.uri", "https://www.ncbi.nlm.nih.gov/datasets/taxonomy/9606/",
+     "the NCBI Datasets taxonomy page, with its trailing slash (R-a)"),
     ("predictionProtocol", "doi:10.5281/zenodo.6762550", "a doi: identifier (R14)"),
     ("source.0.url", "ftp://ftp.example.org/release", "an ftp URL (R14)"),
     ("derivedFrom.0.relationship", "filteredFrom", "filtered from another FHP file"),
@@ -196,7 +201,7 @@ class FHPSchemaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.published = json.loads((ROOT / "fhp.json").read_text(encoding="utf-8"))
-        cls.validator = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.published)
 
     def errors(self, record):
         return list(self.validator.iter_errors(record))
@@ -220,7 +225,7 @@ class FHPSchemaTests(unittest.TestCase):
         keeps the single-integer suffix it was held to (docs/SCHEMA-VERSIONS.md). FHP
         2.0 has the dotted pattern from its first minor."""
         released = check_conformance.load_schema("v0.8.0", "fhp.json")
-        validator = Draft202012Validator(released, format_checker=FormatChecker())
+        validator = check_conformance.schema_validator(released)
         old = dict(RICH, schema="https://w3id.org/fair-bioheaders/fhp/v0.8.0")
         for version in ("1.0", "1.1"):
             with self.subTest(schemaVersion=version):
@@ -272,7 +277,7 @@ class FHPSchemaTests(unittest.TestCase):
         # FHP must not change FHR: the generated FHR schema closes the core
         # objects as v0.4 does and has no FHP keys.
         fhr = generator.generate()
-        for name in ("Taxon", "Author", "AccessionID"):
+        for name in ("IdentifiedTaxon", "NamedAuthor", "LinkedAccessionID"):
             self.assertIs(fhr["$defs"][name]["additionalProperties"], False)
         self.assertNotIn("proteome", fhr["properties"])
         self.assertNotIn("FHP", fhr["$defs"])
@@ -282,8 +287,7 @@ def cited_validator(record):
     """The validator of the contract a record cites (V1-V8): the examples cite the
     authoring release, not the FHP 2.0 contract prepared in this tree."""
     _, release, name = check_conformance.select_record(record)
-    return Draft202012Validator(check_conformance.load_schema(release, name),
-                                format_checker=FormatChecker())
+    return check_conformance.schema_validator(check_conformance.load_schema(release, name))
 
 
 class FHPExampleTests(unittest.TestCase):

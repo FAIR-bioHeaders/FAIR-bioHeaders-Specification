@@ -200,8 +200,8 @@ class ConformanceTests(unittest.TestCase):
         """specs/006-protein-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhp-fasta")
         self.assertEqual(self.manifest["fhpSpecification"], "docs/FHP.md")
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 21)  # 5 FHP 2.0 and V8 vectors (#330)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 39)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 25)  # 9 FHP 2.0 and V8 vectors (#330)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 48)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith(".fhp.fasta")
                             or vector["file"].endswith(".fhp.fasta.gz"), vector["file"])
@@ -372,8 +372,8 @@ class ConformanceTests(unittest.TestCase):
         """specs/007-gff3-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhgff3")
         self.assertEqual(self.manifest["fhgff3Specification"], "docs/FHGFF3.md")
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 24)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 35)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 28)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 44)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith((".fhgff3.gff3", ".fhgff3.gff3.gz")),
                             vector["file"])
@@ -471,7 +471,7 @@ class ConformanceTests(unittest.TestCase):
         self.assertNotIn("jsonld-", skipped.stderr)
         self.assertIn("microdata-type-mismatch", skipped.stderr)
         # These fake converters have no fhr-gff3-validate, so FHGFF3 is also left out.
-        self.assertIn("(97 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(112 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld skipped)", skipped.stdout)
 
     def test_converter_without_a_format_is_skipped_unless_required(self):
@@ -503,7 +503,7 @@ class ConformanceTests(unittest.TestCase):
             script.chmod(0o755)
         lenient = self.check("--skip-regeneration", "--converter", bin_directory)
         self.assertEqual(lenient.returncode, 0, lenient.stderr)
-        self.assertIn("(97 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(112 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld not supported by this converter)",
                       lenient.stdout)
 
@@ -607,7 +607,7 @@ class ConformanceTests(unittest.TestCase):
     def test_jsonld_vectors(self):
         vectors = feature_vectors(self.manifest, "jsonld")
         self.assertEqual(self.manifest["jsonldSpecification"], "docs/JSONLD.md")
-        self.assertEqual(len(vectors), 38)
+        self.assertEqual(len(vectors), 40)
         self.assertIn("notApplicable", self.manifest["rules"]["J7"])
         self.assertIn("notApplicable", self.manifest["rules"]["J8"])
         self.assertNotIn("notApplicable", self.manifest["rules"]["R14"])  # invalid from FHR 3.0
