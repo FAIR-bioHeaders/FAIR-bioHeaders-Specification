@@ -26,12 +26,16 @@
   to its stated minor, with a deprecation warning that names the stated version and that release
   (for example `read as FHGFF3 1.0 (v0.8.0)`), so existing raw-main files keep their outcome when
   raw-main moves to the new majors. The V6 example warning names the current FHR version.
-- 147 new conformance vectors (470 in all) for the new constraints, R11, R14 and V8; no existing
+- 155 new conformance vectors (478 in all) for the new constraints, R11, R14 and V8; no existing
   vector changes. The pinned toolkit 0.12.0 does not register v1.0.0, which
   `conformance/toolkit-pin.json` lists under `unsupportedReleases`: the converter must report
   those vectors as an unsupported version, and any other unexpected unsupported-version answer
   is a mismatch. `check_conformance.py` checks R11 without a toolkit.
-- The new majors use no bare `.` and no `\S` in patterns (both differ between engines).
+- The new majors use no bare `.` and no `\S` in patterns (both differ between engines), and
+  every `$`-anchored string pattern without a `maxLength`, `enum` or `const` beside it has
+  `not: {pattern: "\n"}`, the guard `propertyNames` already uses: Python `re`, PCRE and Java
+  match `$` before a final line feed, so without it those hosts accept a value with one appended
+  (#331). No verdict changes under ECMA-262. FHT 1.0 keeps its `(?![\s\S])` lookaheads.
 - Scripts and tests validate contracts with the ECMA-262 pattern shim
   (`check_conformance.schema_validator`, which now also gives `.` its ECMA meaning); `validate_examples.py` rejects an example whose
   selected type differs from `--schema`; tests that need a release tag fail in CI instead of

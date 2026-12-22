@@ -6,6 +6,9 @@
     "agentUri": {
       "description": "ORCID iD of a person or ROR identifier of an organization",
       "format": "uri",
+      "not": {
+        "pattern": "\n"
+      },
       "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$",
       "type": "string"
     },
@@ -27,6 +30,9 @@
           "then": {
             "properties": {
               "uri": {
+                "not": {
+                  "pattern": "\n"
+                },
                 "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
               }
             }
@@ -47,6 +53,9 @@
           "then": {
             "properties": {
               "uri": {
+                "not": {
+                  "pattern": "\n"
+                },
                 "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
               }
             }
@@ -102,6 +111,9 @@
         "url": {
           "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
         }
@@ -119,6 +131,9 @@
     "assemblyProtocol": {
       "description": "URI of the assembly protocol or workflow documentation. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "format": "uri",
+      "not": {
+        "pattern": "\n"
+      },
       "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
       "type": "string"
     },
@@ -149,6 +164,9 @@
               "uri": {
                 "description": "Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
                 "format": "uri",
+                "not": {
+                  "pattern": "\n"
+                },
                 "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
                 "type": "string"
               },
@@ -200,6 +218,9 @@
     "identifier": {
       "description": "Identifiers of the genome as prefix:accession (CURIE-like)",
       "items": {
+        "not": {
+          "pattern": "\n"
+        },
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
         "type": "string"
       },
@@ -216,6 +237,9 @@
     },
     "masking": {
       "description": "masking applied to the genome assembly",
+      "not": {
+        "pattern": "\n"
+      },
       "pattern": "^(not-masked|hard-masked|soft-masked|repeat-masked|unknown)$",
       "type": "string"
     },
@@ -231,6 +255,9 @@
       "description": "Related URLS to the genome. Accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "items": {
         "format": "uri",
+        "not": {
+          "pattern": "\n"
+        },
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
         "type": "string"
       },
@@ -242,6 +269,9 @@
     },
     "schema": {
       "description": "centralized schema file: from FHR 3.0 a FAIR-bioHeaders FHR schema URL, raw-main, a release's raw tag URL or its w3id URL (docs/SCHEMA-VERSIONS.md)",
+      "not": {
+        "pattern": "\n"
+      },
       "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhr\\.json|https://w3id\\.org/fair-bioheaders/fhr/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$",
       "type": "string"
     },
@@ -255,6 +285,9 @@
     },
     "scholarlyArticle": {
       "description": "DOI (without a resolver prefix) of the scholarly article where the genome was published, e.g. 10.5281/zenodo.6762550",
+      "not": {
+        "pattern": "\n"
+      },
       "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
       "type": "string"
     },
@@ -277,6 +310,9 @@
         "uri": {
           "description": "Required taxonomy identifier: an NCBI Taxonomy taxid as https://identifiers.org/taxonomy:<taxid>, http://purl.obolibrary.org/obo/NCBITaxon_<taxid> (or https), https://www.ncbi.nlm.nih.gov/datasets/taxonomy/<taxid>/ or https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>, or an ITIS TSN as https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>. The URL form names the system; NCBI taxids and ITIS TSNs are different numbers.",
           "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
           "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$",
           "type": "string"
         }

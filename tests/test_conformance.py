@@ -261,7 +261,7 @@ class ConformanceTests(unittest.TestCase):
         vectors = feature_vectors(self.manifest, "fhp-fasta")
         self.assertEqual(self.manifest["fhpSpecification"], "docs/FHP.md")
         self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 25)  # 9 FHP 2.0 and V8 vectors (#330)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 49)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 51)  # 2 FHP 2.0 trailing line feed vectors (#331)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith(".fhp.fasta")
                             or vector["file"].endswith(".fhp.fasta.gz"), vector["file"])
@@ -433,7 +433,7 @@ class ConformanceTests(unittest.TestCase):
         vectors = feature_vectors(self.manifest, "fhgff3")
         self.assertEqual(self.manifest["fhgff3Specification"], "docs/FHGFF3.md")
         self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 29)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 45)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 47)  # 2 FHGFF3 2.0 trailing line feed vectors (#331)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith((".fhgff3.gff3", ".fhgff3.gff3.gz")),
                             vector["file"])
@@ -531,7 +531,7 @@ class ConformanceTests(unittest.TestCase):
         self.assertNotIn("jsonld-", skipped.stderr)
         self.assertIn("microdata-type-mismatch", skipped.stderr)
         # These fake converters have no fhr-gff3-validate, so FHGFF3 is also left out.
-        self.assertIn("(114 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(116 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld skipped)", skipped.stdout)
 
     def test_converter_without_a_format_is_skipped_unless_required(self):
@@ -563,7 +563,7 @@ class ConformanceTests(unittest.TestCase):
             script.chmod(0o755)
         lenient = self.check("--skip-regeneration", "--converter", bin_directory)
         self.assertEqual(lenient.returncode, 0, lenient.stderr)
-        self.assertIn("(114 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(116 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld not supported by this converter)",
                       lenient.stdout)
 

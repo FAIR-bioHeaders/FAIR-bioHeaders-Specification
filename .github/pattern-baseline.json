@@ -13,7 +13,7 @@
     {
       "path": "fhgff3.json",
       "label": "released FHGFF3 contract",
-      "patternEntries": 38
+      "patternEntries": 58
     },
     {
       "path": "fhgff3_linkml.yml",
@@ -23,7 +23,7 @@
     {
       "path": "fhp.json",
       "label": "released FHP contract",
-      "patternEntries": 35
+      "patternEntries": 53
     },
     {
       "path": "fhp_linkml.yml",
@@ -33,7 +33,7 @@
     {
       "path": "fhr.json",
       "label": "released FHR contract",
-      "patternEntries": 25
+      "patternEntries": 37
     },
     {
       "path": "fhr_linkml.yml",
@@ -81,7 +81,7 @@
       "patternEntries": 0
     }
   ],
-  "governedFileDigest": "sha256:e775417b544a9e9763c3ed1b5ed1458630374eeaee8ef6e285abd4b4f24b9531",
+  "governedFileDigest": "sha256:ebe9c29f2968169183b59aa25286217c2bdabbdd56586e710d2ba8aa24368a26",
   "excludedFiles": [
     {
       "path": "fhr_mappings.yml",
@@ -103,12 +103,20 @@
         "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
+        "pointer": "/$defs/Completeness/properties/lineageDataset/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/Completeness/properties/lineageDataset/pattern",
         "pattern": "^[a-z0-9_]+_odb[0-9]+(\\.[0-9]+)*$"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/annotation/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/FHGFF3/properties/annotationProtocol/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/annotationProtocol/pattern",
@@ -119,12 +127,24 @@
         "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
+        "pointer": "/$defs/FHGFF3/properties/identifier/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/FHGFF3/properties/identifier/items/pattern",
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
+        "pointer": "/$defs/FHGFF3/properties/relatedLink/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/FHGFF3/properties/relatedLink/items/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/$defs/FHGFF3/properties/schema/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/schema/pattern",
@@ -133,6 +153,10 @@
       {
         "pointer": "/$defs/FHGFF3/properties/schemaVersion/pattern",
         "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      },
+      {
+        "pointer": "/$defs/FHGFF3/properties/scholarlyArticle/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/FHGFF3/properties/scholarlyArticle/pattern",
@@ -147,8 +171,16 @@
         "pattern": "\n"
       },
       {
+        "pointer": "/$defs/FeatureCount/properties/featureType/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/FeatureCount/properties/featureType/pattern",
         "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$"
+      },
+      {
+        "pointer": "/$defs/GenomeReference/properties/accession/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/GenomeReference/properties/accession/pattern",
@@ -163,16 +195,32 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/$defs/IdentifiedTaxon/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/IdentifiedTaxon/properties/uri/pattern",
         "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
+      },
+      {
+        "pointer": "/$defs/LinkedAccessionID/properties/url/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/LinkedAccessionID/properties/url/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
+        "pointer": "/$defs/NamedAuthor/allOf/0/then/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/NamedAuthor/allOf/0/then/properties/uri/pattern",
         "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/allOf/1/then/properties/uri/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/NamedAuthor/allOf/1/then/properties/uri/pattern",
@@ -181,6 +229,10 @@
       {
         "pointer": "/$defs/NamedAuthor/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/properties/uri/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/NamedAuthor/properties/uri/pattern",
@@ -195,12 +247,20 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/$defs/NamedSoftware/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/NamedSoftware/properties/uri/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/$defs/NamedSource/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedSource/properties/url/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/NamedSource/properties/url/pattern",
@@ -211,6 +271,10 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/properties/annotationProtocol/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/annotationProtocol/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
@@ -219,12 +283,24 @@
         "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
+        "pointer": "/properties/identifier/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/identifier/items/pattern",
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
       {
+        "pointer": "/properties/relatedLink/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/relatedLink/items/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/properties/schema/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/schema/pattern",
@@ -233,6 +309,10 @@
       {
         "pointer": "/properties/schemaVersion/pattern",
         "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      },
+      {
+        "pointer": "/properties/scholarlyArticle/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/scholarlyArticle/pattern",
@@ -299,6 +379,10 @@
         "pattern": "^[A-Za-z0-9_-]{32}$"
       },
       {
+        "pointer": "/$defs/Completeness/properties/lineageDataset/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/Completeness/properties/lineageDataset/pattern",
         "pattern": "^[a-z0-9_]+_odb[0-9]+(\\.[0-9]+)*$"
       },
@@ -307,8 +391,16 @@
         "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
+        "pointer": "/$defs/FHP/properties/identifier/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/FHP/properties/identifier/items/pattern",
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
+      },
+      {
+        "pointer": "/$defs/FHP/properties/predictionProtocol/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/FHP/properties/predictionProtocol/pattern",
@@ -319,8 +411,16 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/$defs/FHP/properties/relatedLink/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/FHP/properties/relatedLink/items/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/$defs/FHP/properties/schema/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/FHP/properties/schema/pattern",
@@ -329,6 +429,10 @@
       {
         "pointer": "/$defs/FHP/properties/schemaVersion/pattern",
         "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      },
+      {
+        "pointer": "/$defs/FHP/properties/scholarlyArticle/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/FHP/properties/scholarlyArticle/pattern",
@@ -347,16 +451,32 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/$defs/IdentifiedTaxon/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/IdentifiedTaxon/properties/uri/pattern",
         "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$"
+      },
+      {
+        "pointer": "/$defs/LinkedAccessionID/properties/url/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/LinkedAccessionID/properties/url/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
+        "pointer": "/$defs/NamedAuthor/allOf/0/then/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/NamedAuthor/allOf/0/then/properties/uri/pattern",
         "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/allOf/1/then/properties/uri/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/NamedAuthor/allOf/1/then/properties/uri/pattern",
@@ -365,6 +485,10 @@
       {
         "pointer": "/$defs/NamedAuthor/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedAuthor/properties/uri/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/NamedAuthor/properties/uri/pattern",
@@ -379,12 +503,20 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/$defs/NamedSoftware/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/$defs/NamedSoftware/properties/uri/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
       {
         "pointer": "/$defs/NamedSource/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/$defs/NamedSource/properties/url/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/$defs/NamedSource/properties/url/pattern",
@@ -395,8 +527,16 @@
         "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
+        "pointer": "/properties/identifier/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/identifier/items/pattern",
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
+      },
+      {
+        "pointer": "/properties/predictionProtocol/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/predictionProtocol/pattern",
@@ -407,8 +547,16 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/properties/relatedLink/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/relatedLink/items/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/properties/schema/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/schema/pattern",
@@ -417,6 +565,10 @@
       {
         "pointer": "/properties/schemaVersion/pattern",
         "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      },
+      {
+        "pointer": "/properties/scholarlyArticle/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/scholarlyArticle/pattern",
@@ -467,12 +619,24 @@
     ],
     "fhr.json": [
       {
+        "pointer": "/definitions/agentUri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/definitions/agentUri/pattern",
         "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$"
       },
       {
+        "pointer": "/definitions/author/allOf/0/then/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/definitions/author/allOf/0/then/properties/uri/pattern",
         "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+      },
+      {
+        "pointer": "/definitions/author/allOf/1/then/properties/uri/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/definitions/author/allOf/1/then/properties/uri/pattern",
@@ -487,8 +651,16 @@
         "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
       },
       {
+        "pointer": "/properties/accessionID/properties/url/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/accessionID/properties/url/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/properties/assemblyProtocol/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/assemblyProtocol/pattern",
@@ -507,6 +679,10 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/properties/assemblySoftware/anyOf/1/items/properties/uri/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/assemblySoftware/anyOf/1/items/properties/uri/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
       },
@@ -519,6 +695,10 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/properties/identifier/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/identifier/items/pattern",
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$"
       },
@@ -527,12 +707,24 @@
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
       },
       {
+        "pointer": "/properties/masking/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/masking/pattern",
         "pattern": "^(not-masked|hard-masked|soft-masked|repeat-masked|unknown)$"
       },
       {
+        "pointer": "/properties/relatedLink/items/not/pattern",
+        "pattern": "\n"
+      },
+      {
         "pointer": "/properties/relatedLink/items/pattern",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$"
+      },
+      {
+        "pointer": "/properties/schema/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/schema/pattern",
@@ -541,6 +733,10 @@
       {
         "pointer": "/properties/schemaVersion/pattern",
         "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      },
+      {
+        "pointer": "/properties/scholarlyArticle/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/scholarlyArticle/pattern",
@@ -553,6 +749,10 @@
       {
         "pointer": "/properties/taxon/properties/name/pattern",
         "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]"
+      },
+      {
+        "pointer": "/properties/taxon/properties/uri/not/pattern",
+        "pattern": "\n"
       },
       {
         "pointer": "/properties/taxon/properties/uri/pattern",
@@ -973,9 +1173,9 @@
     ],
     "schemas/versions.json": []
   },
-  "patternEntries": 213,
+  "patternEntries": 263,
   "distinctPatternStrings": 31,
   "entriesEndingInDollar": 121,
-  "patternCount": 213,
-  "digest": "sha256:e067678e2d9ca36cc2214f37fd340aac3134f332449298bc57a94dcc501f0501"
+  "patternCount": 263,
+  "digest": "sha256:97ec4f44bdb35c298f7f68c19f91532acc981c0768e3a3227da5cc86e3f76fa9"
 }

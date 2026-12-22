@@ -2800,13 +2800,17 @@ def build_next_major():
              "The NCBI Datasets form is accepted with its trailing slash only."),
             ("taxon-uri-trailing-newline",
              {"taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["identifiers-org"] + "\n"}},
-             "taxon.uri ends with a line feed: ECMA-262's $ does not match before it (#264)."),
+             "taxon.uri ends with a line feed: ECMA-262's $ does not match before it (#264), "
+             "and the not-line-feed guard beside the pattern rejects it where $ does (Python "
+             "re, PCRE, Java; #331)."),
             ("author-uri-other", {"metadataAuthor": [
                 {"name": "Synthetic metadata author (placeholder)",
                  "uri": "https://example.org/people/synthetic"}]},
              "An author uri that is neither an ORCID iD nor a ROR identifier."),
             ("author-uri-trailing-newline", {"metadataAuthor": [dict(ORCID_AUTHOR, uri=ORCID_EXAMPLE + "\n")]},
-             "An author uri that ends with a line feed (#264)."),
+             "An author uri that ends with a line feed: ECMA-262's $ rejects it (#264), and "
+             "the not-line-feed guard beside the uri and ORCID patterns rejects it in every "
+             "engine (#331)."),
             ("author-without-name-assembly", {"assemblyAuthor": [{"nameType": "Personal"}]},
              "An assembly author without a name."),
             ("blank-genome-synonym", {"genomeSynonym": [" "]}, "A genomeSynonym item that is a space."),
@@ -2829,7 +2833,8 @@ def build_next_major():
              "FAIR-bioHeaders FHR URL, so a record that states 3.0 with it is invalid.", rule="V5")
     rejected("fasta-fhr3-schema-trailing-newline", "fasta", {"schema": FHR_NEXT_SCHEMA + "\n"},
              "schema ends with a line feed: it is not a release URL, so it is read as any other "
-             "value (V5), which FHR 3.0's schema pattern rejects under ECMA-262 (#264).", rule="V5")
+             "value (V5), which FHR 3.0's schema pattern rejects under ECMA-262 (#264) and its "
+             "not-line-feed guard in every engine (#331).", rule="V5")
     links = (
         ("link-javascript", {"relatedLink": [OTHER_SCHEME_LINK]}, "A javascript: relatedLink "
          "(valid with a warning in fasta-link-scheme-warning, which states 2.0)."),
@@ -2844,7 +2849,8 @@ def build_next_major():
          "(fasta-fhr3-link-schemes holds the ASCII form)."),
         ("link-space", {"relatedLink": ["https://example.org/a b"]}, "A link with a space."),
         ("link-trailing-newline", {"relatedLink": ["https://example.org/synthetic\n"]},
-         "A link that ends with a line feed (#264)."),
+         "A link that ends with a line feed: ECMA-262's $ rejects it (#264), and the "
+         "not-line-feed guard beside the link pattern rejects it in every engine (#331)."),
         ("accession-url-javascript", {"accessionID": {"name": "SYNTHETIC_ASSEMBLY.1",
                                                       "url": OTHER_SCHEME_LINK}},
          "A javascript: accessionID.url."),
@@ -2882,6 +2888,40 @@ def build_next_major():
              "A featureType that ends with U+0085 (written escaped): blank in the non-blank "
              "class, though ECMA-262's \\S matches it.",
              override={"featureCounts": 'featureCounts:\n- featureType: "gene\\x85"\n  count: 1'})
+    # The not-line-feed guard beside every "$"-anchored pattern of the new majors (#331):
+    # Python re, PCRE and Java let "$" match before a final line feed, so without the guard
+    # these values pass there. Each is invalid whatever an engine's "$" or format does.
+    guard = ("The not-line-feed guard beside the pattern rejects it whatever an engine's $ "
+             "matches (Python re, PCRE and Java also match before a final line feed; #331).")
+    busco = {"completeSingle": 1, "completeDuplicated": 0, "fragmented": 0, "missing": 1,
+             "total": 2}
+    for name, kind, changes, reason in (
+            ("fasta-fhr3-masking-trailing-newline", "fasta", {"masking": MASKING + "\n"},
+             "masking ends with a line feed."),
+            ("fasta-fhr3-identifier-trailing-newline", "fasta",
+             {"identifier": ["doi:10.0000/synthetic\n"]},
+             "An identifier item that ends with a line feed."),
+            ("fasta-fhr3-orcid-trailing-newline", "fasta",
+             {"assemblyAuthor": [dict(ORCID_AUTHOR, uri=ORCID_EXAMPLE + "\n")]},
+             "A Personal assembly author whose ORCID iD ends with a line feed: the author uri "
+             "pattern and the ORCID pattern of its nameType both carry the guard."),
+            ("fasta-fhr3-ror-trailing-newline", "fasta",
+             {"metadataAuthor": [dict(ROR_AUTHOR, uri=ROR_PLACEHOLDER + "\n")]},
+             "An Organizational author whose ROR identifier ends with a line feed."),
+            ("fhp-fasta-fhp2-author-uri-trailing-newline", "fhp-fasta",
+             {"metadataAuthor": [dict(ORCID_AUTHOR, uri=ORCID_EXAMPLE + "\n")]},
+             "An FHP 2.0 Personal author whose ORCID iD ends with a line feed."),
+            ("fhp-fasta-fhp2-lineage-dataset-trailing-newline", "fhp-fasta",
+             {"completeness": dict(lineageDataset="primates_odb10\n", **busco)},
+             "An FHP 2.0 BUSCO lineageDataset that ends with a line feed (compare "
+             "fhp-fasta-pattern-trailing-newline, FHP 1.0)."),
+            ("fhgff3-fhgff3v2-feature-type-trailing-newline", "fhgff3",
+             {"featureCounts": [{"featureType": "gene\n", "count": 1}]},
+             "An FHGFF3 2.0 featureType that ends with a line feed."),
+            ("fhgff3-fhgff3v2-taxon-uri-trailing-newline", "fhgff3",
+             {"taxon": {"name": "Homo sapiens", "uri": TAXON_FORMS["identifiers-org"] + "\n"}},
+             "An FHGFF3 2.0 taxon.uri that ends with a line feed.")):
+        rejected(name, kind, changes, f"{reason} {guard}")
     next_valid("fhgff3-fhgff3v2-feature-counts", "fhgff3",
                next_record(gff, featureCounts=[{"featureType": "gene", "count": 1},
                                                {"featureType": "SO:0000704", "count": 1}]),

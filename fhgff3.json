@@ -75,6 +75,9 @@
         "lineageDataset": {
           "description": "BUSCO lineage dataset, including its version suffix; one or more dot-separated numeric version components are allowed, as BUSCO datasets are re-released (for example odb12.2)",
           "pattern": "^[a-z0-9_]+_odb[0-9]+(\\.[0-9]+)*$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         },
         "missing": {
@@ -133,6 +136,9 @@
           "description": "Annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         },
         "annotationSoftware": {
@@ -188,6 +194,9 @@
           "description": "Identifiers of the annotation",
           "items": {
             "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
+            "not": {
+              "pattern": "\n"
+            },
             "type": "string"
           },
           "type": "array"
@@ -205,6 +214,9 @@
           "items": {
             "format": "uri",
             "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+            "not": {
+              "pattern": "\n"
+            },
             "type": "string"
           },
           "type": "array"
@@ -216,6 +228,9 @@
         "schema": {
           "description": "URL of the FHGFF3 JSON Schema this record follows (raw-main, a release's raw tag URL or its w3id URL; docs/SCHEMA-VERSIONS.md); it identifies the header type (FR-010)",
           "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhgff3\\.json|https://w3id\\.org/fair-bioheaders/fhgff3/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         },
         "schemaVersion": {
@@ -229,6 +244,9 @@
         "scholarlyArticle": {
           "description": "Scholarly article where the annotation was published",
           "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         },
         "soVersion": {
@@ -346,6 +364,9 @@
         "featureType": {
           "description": "Feature type as written in column 3 (an SO term name or accession)",
           "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         }
       },
@@ -363,6 +384,9 @@
         "accession": {
           "description": "Assembly accession with its version, as published",
           "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         },
         "assemblyName": {
@@ -409,6 +433,9 @@
           "description": "Required taxonomy identifier: an NCBI Taxonomy taxid as https://identifiers.org/taxonomy:<taxid>, http://purl.obolibrary.org/obo/NCBITaxon_<taxid> (or https), https://www.ncbi.nlm.nih.gov/datasets/taxonomy/<taxid>/ or https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>, or an ITIS TSN as https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>. The URL form names the system; NCBI taxids and ITIS TSNs are different numbers.",
           "format": "uri",
           "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         }
       },
@@ -430,6 +457,9 @@
           "description": "Accession URL. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         }
       },
@@ -463,6 +493,9 @@
           "description": "ORCID iD of a person or ROR identifier of an organization; with nameType Personal only an ORCID iD, with Organizational only a ROR identifier",
           "format": "uri",
           "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         }
       },
@@ -487,7 +520,10 @@
           "then": {
             "properties": {
               "uri": {
-                "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+                "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",
+                "not": {
+                  "pattern": "\n"
+                }
               }
             }
           }
@@ -507,7 +543,10 @@
           "then": {
             "properties": {
               "uri": {
-                "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
+                "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$",
+                "not": {
+                  "pattern": "\n"
+                }
               }
             }
           }
@@ -537,6 +576,9 @@
           "description": "URI of the software. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         },
         "version": {
@@ -585,6 +627,9 @@
           "description": "URL of the source or set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
           "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+          "not": {
+            "pattern": "\n"
+          },
           "type": "string"
         }
       },
@@ -642,6 +687,9 @@
       "description": "Annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "format": "uri",
       "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+      "not": {
+        "pattern": "\n"
+      },
       "type": "string"
     },
     "annotationSoftware": {
@@ -697,6 +745,9 @@
       "description": "Identifiers of the annotation",
       "items": {
         "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
+        "not": {
+          "pattern": "\n"
+        },
         "type": "string"
       },
       "type": "array"
@@ -714,6 +765,9 @@
       "items": {
         "format": "uri",
         "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+        "not": {
+          "pattern": "\n"
+        },
         "type": "string"
       },
       "type": "array"
@@ -725,6 +779,9 @@
     "schema": {
       "description": "URL of the FHGFF3 JSON Schema this record follows (raw-main, a release's raw tag URL or its w3id URL; docs/SCHEMA-VERSIONS.md); it identifies the header type (FR-010)",
       "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhgff3\\.json|https://w3id\\.org/fair-bioheaders/fhgff3/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$",
+      "not": {
+        "pattern": "\n"
+      },
       "type": "string"
     },
     "schemaVersion": {
@@ -738,6 +795,9 @@
     "scholarlyArticle": {
       "description": "Scholarly article where the annotation was published",
       "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
+      "not": {
+        "pattern": "\n"
+      },
       "type": "string"
     },
     "soVersion": {

@@ -7889,7 +7889,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "taxon.uri ends with a line feed: ECMA-262's $ does not match before it (#264). The v1.0.0 FHR schema the record cites rejects it."
+      "reason": "taxon.uri ends with a line feed: ECMA-262's $ does not match before it (#264), and the not-line-feed guard beside the pattern rejects it where $ does (Python re, PCRE, Java; #331). The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-author-uri-other",
@@ -7907,7 +7907,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V3",
-      "reason": "An author uri that ends with a line feed (#264). The v1.0.0 FHR schema the record cites rejects it."
+      "reason": "An author uri that ends with a line feed: ECMA-262's $ rejects it (#264), and the not-line-feed guard beside the uri and ORCID patterns rejects it in every engine (#331). The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-author-without-name-assembly",
@@ -7997,7 +7997,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "V5",
-      "reason": "schema ends with a line feed: it is not a release URL, so it is read as any other value (V5), which FHR 3.0's schema pattern rejects under ECMA-262 (#264). The v1.0.0 FHR schema the record cites rejects it."
+      "reason": "schema ends with a line feed: it is not a release URL, so it is read as any other value (V5), which FHR 3.0's schema pattern rejects under ECMA-262 (#264) and its not-line-feed guard in every engine (#331). The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-link-javascript",
@@ -8060,7 +8060,7 @@
       "compressed": false,
       "expected": "invalid",
       "rule": "R14",
-      "reason": "A link that ends with a line feed (#264). The v1.0.0 FHR schema the record cites rejects it."
+      "reason": "A link that ends with a line feed: ECMA-262's $ rejects it (#264), and the not-line-feed guard beside the link pattern rejects it in every engine (#331). The v1.0.0 FHR schema the record cites rejects it."
     },
     {
       "id": "fasta-fhr3-accession-url-javascript",
@@ -8181,6 +8181,196 @@
           }
         ],
         "checksum": "KwJ9OQE8q4JkNLMi40v9kYn/B6E8G4tk/iZ0ClA+/gg="
+      }
+    },
+    {
+      "id": "fasta-fhr3-masking-trailing-newline",
+      "file": "invalid/fasta-fhr3-masking-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "masking ends with a line feed. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-identifier-trailing-newline",
+      "file": "invalid/fasta-fhr3-identifier-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An identifier item that ends with a line feed. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-orcid-trailing-newline",
+      "file": "invalid/fasta-fhr3-orcid-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "A Personal assembly author whose ORCID iD ends with a line feed: the author uri pattern and the ORCID pattern of its nameType both carry the guard. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fasta-fhr3-ror-trailing-newline",
+      "file": "invalid/fasta-fhr3-ror-trailing-newline.fhr.fasta",
+      "format": "fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "V3",
+      "reason": "An Organizational author whose ROR identifier ends with a line feed. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHR schema the record cites rejects it."
+    },
+    {
+      "id": "fhp-fasta-fhp2-author-uri-trailing-newline",
+      "file": "invalid/fhp-fasta-fhp2-author-uri-trailing-newline.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "An FHP 2.0 Personal author whose ORCID iD ends with a line feed. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Josiah Carberry (ORCID example iD)",
+            "nameType": "Personal",
+            "uri": "https://orcid.org/0000-0002-1825-0097\n"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "checksum": "JfwVuGY57TlAHvG0lLYxfruW65evHbfXkp8uznwQynU="
+      }
+    },
+    {
+      "id": "fhp-fasta-fhp2-lineage-dataset-trailing-newline",
+      "file": "invalid/fhp-fasta-fhp2-lineage-dataset-trailing-newline.fhp.fasta",
+      "format": "fhp-fasta",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "P1",
+      "reason": "An FHP 2.0 BUSCO lineageDataset that ends with a line feed (compare fhp-fasta-pattern-trailing-newline, FHP 1.0). The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHP schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
+        "schemaVersion": "2.0",
+        "proteome": "Synthetic FHP conformance protein set",
+        "sourceType": "predicted",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "translatedFrom"
+          }
+        ],
+        "documentation": "Synthetic FHP 2.0 conformance vector.",
+        "completeness": {
+          "lineageDataset": "primates_odb10\n",
+          "completeSingle": 1,
+          "completeDuplicated": 0,
+          "fragmented": 0,
+          "missing": 1,
+          "total": 2
+        },
+        "checksum": "RbIpuOKOcqnuV81mwmfc8r2atJV2QFl4LMeumUIsdPI="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-feature-type-trailing-newline",
+      "file": "invalid/fhgff3-fhgff3v2-feature-type-trailing-newline.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "An FHGFF3 2.0 featureType that ends with a line feed. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "featureCounts": [
+          {
+            "featureType": "gene\n",
+            "count": 1
+          }
+        ],
+        "checksum": "x0GYL1FCXt4TZb6OlyZgfU+qGp0ilm5BH9vewRvcr2I="
+      }
+    },
+    {
+      "id": "fhgff3-fhgff3v2-taxon-uri-trailing-newline",
+      "file": "invalid/fhgff3-fhgff3v2-taxon-uri-trailing-newline.fhgff3.gff3",
+      "format": "fhgff3",
+      "compressed": false,
+      "expected": "invalid",
+      "rule": "G2",
+      "reason": "An FHGFF3 2.0 taxon.uri that ends with a line feed. The not-line-feed guard beside the pattern rejects it whatever an engine's $ matches (Python re, PCRE and Java also match before a final line feed; #331). The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "metadata": {
+        "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
+        "schemaVersion": "2.0",
+        "annotation": "Synthetic FHGFF3 conformance annotation",
+        "taxon": {
+          "name": "Homo sapiens",
+          "uri": "https://identifiers.org/taxonomy:9606\n"
+        },
+        "version": "1.0.0",
+        "metadataAuthor": [
+          {
+            "name": "Synthetic metadata author (placeholder)"
+          }
+        ],
+        "dateCreated": "2026-12-20",
+        "derivedFrom": [
+          {
+            "headerType": "FHR",
+            "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "relationship": "annotates"
+          }
+        ],
+        "documentation": "Synthetic FHGFF3 2.0 conformance vector.",
+        "checksum": "bAEoU1hQcOrQThIlE2kr7dJBa70B1gfI/gKOB9G5IcE="
       }
     },
     {

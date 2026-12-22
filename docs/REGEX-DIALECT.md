@@ -49,6 +49,8 @@ run, differs from ECMA-262 in ways that have been measured:
   ECMA-262. This changes released-contract outcomes; whitespace-set differences
   in released `\S` constraints do too (below). The toolkit's adapter corrects
   the anchor by rewriting every unescaped `$` outside a character class to `\Z`.
+  The v1.0.0 majors (FHR 3.0, FHP 2.0, FHGFF3 2.0) also put `not: {pattern: "\n"}` beside
+  each such pattern, so a validator without that adapter reaches the ECMA-262 outcome (#331).
 - `\d` and `\w` are Unicode-aware in Python where ECMA-262 without flags is
   ASCII, and `\s` is Unicode-aware in both but over different whitespace sets.
   Measured on the same 2026-11-18 pass: no released pattern uses `\d`, `\w`,

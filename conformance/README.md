@@ -46,8 +46,8 @@ enforces that record's 1.0/1.1 undotted pattern; citing a newer release alone
 does not opt a record into newer fields. These vectors supplement the immutable
 291-vector v0.6.0 suite; existing vectors retain their bytes and outcomes.
 
-The next majors prepared for v1.0.0 (FHR 3.0, FHP 2.0, FHGFF3 2.0; #330, spec 016) add 130
-vectors (32 valid, 98 invalid) whose ids contain `fhr3`, `fhp2` or `fhgff3v2`, plus the V8 and
+The next majors prepared for v1.0.0 (FHR 3.0, FHP 2.0, FHGFF3 2.0; #330, spec 016) add 138
+vectors (32 valid, 106 invalid) whose ids contain `fhr3`, `fhp2` or `fhgff3v2`, plus the V8 and
 R11 selection vectors. They cite `https://w3id.org/fair-bioheaders/<type>/v1.0.0` (a few cite
 raw-main with `'3.0'`). Each new constraint has an invalid vector per type that carries it:
 blank required strings, names and list items (`genomeSynonym`, `instrument`, `identifier`,
@@ -60,7 +60,11 @@ zero-width space, a trailing carriage return or U+2028, which Java's `$` accepts
 link field), an identifier with a carriage return and a DOI or FHGFF3 `featureType` ending in
 U+FEFF or U+0085 (which `.` and `\S` would let through in some engines), noncanonical checksums, FHR's `schema` and a v1.0.0
 citation with an earlier `schemaVersion`. The `-trailing-newline` vectors end `taxon.uri`, a
-link, an author `uri` and `schema` with a line feed, which ECMA-262's `$` rejects (#264). The
+link, an author `uri` (ORCID and ROR), `schema`, `masking`, an `identifier` item, an FHP
+`lineageDataset` and an FHGFF3 `featureType` with a line feed. ECMA-262's `$` rejects them
+(#264); Python's `re`, PCRE and Java match `$` before a final line feed (and Python's `format:
+uri` check accepts the line feed too), so the new majors put `not: {pattern: "\n"}` beside every
+`$`-anchored pattern, and these vectors are invalid in every engine (#331). The
 `fasta-fhr3-blank-version-*` and `fasta-fhr3-zero-width-space` vectors pin the non-blank class
 (U+FEFF, U+00A0 and U+0085 are blank; U+200B is not). The valid vectors carry each accepted taxon
 form, a Personal author with ORCID's example iD and an Organizational author with

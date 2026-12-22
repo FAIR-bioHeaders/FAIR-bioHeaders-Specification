@@ -100,7 +100,9 @@ EXTENSION_FIELD = {
     )
 }
 # Python's "$" also matches before a final line feed, ECMA-262's does not; no key
-# may contain one, so both dialects accept the same keys (research R-01).
+# may contain one, so both dialects accept the same keys (research R-01). The majors
+# of specs/016 put the same guard beside every "$"-anchored value pattern too
+# (_no_trailing_line_feed).
 NO_LINE_FEED = {"not": {"pattern": "\n"}}
 # The first schemaVersion of each type's current major, when that minor has no
 # extension fields (specs/015 research R-02). Extension fields arrived in FHR 2.1
@@ -216,7 +218,8 @@ def apply_lineage_rules(generated, *root_names):
 # schemas/shared.yaml are also imported by the published FHT 1.0 contract and must not
 # change. This post-processing adds only what LinkML cannot express, as FHT 1.0 does
 # (drafts/fht/upstream/json-schema-generator.py): minLength 1 beside every non-blank
-# pattern, the nameType/uri coupling of an author (if/then), and descriptions. It then
+# pattern, the nameType/uri coupling of an author (if/then), a not-line-feed guard beside
+# every "$"-anchored pattern (_no_trailing_line_feed), and descriptions. It then
 # checks that the generated schema carries the whole set, so the models and this table
 # cannot drift apart silently.
 #
@@ -317,6 +320,38 @@ NESTED_LINKS = (("LinkedAccessionID", "url"), ("AssemblySoftware", "uri"),
 NAMED_OBJECTS = ("NamedAuthor", "AssemblySoftware", "NamedSoftware", "NamedSource")
 REPLACED_CORE_OBJECTS = ("Taxon", "Author", "AccessionID", "DerivedFrom", "Software",
                          "Source")
+
+
+def _no_trailing_line_feed(node):
+    """NO_LINE_FEED beside every "$"-anchored string pattern.
+
+    Python re, PCRE and Java let "$" match before a final line feed, so there a value
+    with one appended still matches; ECMA-262 and RE2 do not. The guard is the one
+    propertyNames uses, lookaround-free, and changes no verdict under ECMA-262. A
+    pattern already bounded by maxLength (checksum, seqcol_id) or by an enum or const
+    (schemaVersion) needs none. An existing "not" is kept and the guard joins allOf.
+    """
+    if isinstance(node, dict):
+        pattern = node.get("pattern")
+        if (isinstance(pattern, str) and pattern.endswith("$")
+                and not pattern.endswith("\\$")
+                and not {"maxLength", "enum", "const"} & set(node)
+                and NO_LINE_FEED["not"] not in (node.get("not"), *(
+                    item.get("not") for item in node.get("allOf", [])))):
+            if "not" in node:
+                node.setdefault("allOf", []).append(copy.deepcopy(NO_LINE_FEED))
+            else:
+                items = list(node.items())
+                at = [key for key, _ in items].index("pattern") + 1
+                node.clear()
+                node.update(items[:at] + [("not", copy.deepcopy(NO_LINE_FEED["not"]))]
+                            + items[at:])
+        for key, value in node.items():
+            if key not in ("not", "propertyNames"):
+                _no_trailing_line_feed(value)
+    elif isinstance(node, list):
+        for value in node:
+            _no_trailing_line_feed(value)
 
 
 def _add_description(node, text):
@@ -466,6 +501,7 @@ def apply_major_rules(generated, header_type, *root_names):
                    if name in definitions and name not in used]
         for name in removed:
             del definitions[name]
+    _no_trailing_line_feed(generated)
     return generated
 
 

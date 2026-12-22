@@ -19,7 +19,11 @@ v1.0.0 citation as an unsupported schema version (rule V4).
 FHT stays `"1.0"`; its bytes do not change, so FHT and the new majors now differ in two places:
 an FHT author `uri` is an ORCID iD only (no ROR identifier, no `nameType` coupling), and the FHT
 taxon `uri` accepts only the identifiers.org form. Both are candidates for FHT's next version.
-R11 does not apply to FHT 1.0, whose headers are not FASTA header lines.
+R11 does not apply to FHT 1.0, whose headers are not FASTA header lines. FHT 1.0 also keeps its
+four `(?![\s\S])` end-of-string lookaheads (`derivedFrom` `checksum`, `schema`,
+`sequencingRuns` items, `Sample.tissueIdentifier`). They work in ECMA-262 but RE2, Go and Rust
+`regex` cannot compile them, so v1.0.0 is not lookaround-free as a whole until a later FHT
+contract replaces them with `$` and the guard of row 16.
 
 Each change below rejects some values that the earlier versions accept, so every contract takes
 a major version. No field is added or removed. The checks are syntactic: the schemas check
@@ -62,6 +66,7 @@ regular expressions treat as space.
 | 13 | `taxon.uri` number | `[0-9]+` | `[1-9][0-9]*`: no leading zero, never `0` | `https://identifiers.org/taxonomy:09606`, `...taxonomy:0` | Write the taxid or TSN without leading zeros. |
 | 14 | FHP/FHGFF3 `derivedFrom[].checksum` (also row 10) | 43 base64 characters and `=` | canonical encoding (R4) | a parent checksum ending in `B=` | Copy the parent file's checksum as it is now; a parent whose own header changed has a new checksum (see [Parent links](#parent-links-and-migration-order)). |
 | 15 | FHR/FHP/FHGFF3 `scholarlyArticle`; FHGFF3 `genomeReference.accession`, `featureCounts[].featureType` | `\S` in the pattern (`^10\.…/\S+$`, `^\S+$`) | the non-blank class instead of `\S` | `10.1000/x` followed by U+FEFF; a featureType ending in U+0085 | Remove the invisible character. `\S` means different things in Python and ECMA-262 (U+FEFF, U+0085, U+001C to U+001F); the class reads the same in both. |
+| 16 | every `$`-anchored string pattern without a `maxLength`, `enum` or `const` beside it: `taxon.uri`, author `uri` (and the ORCID and ROR patterns of `nameType`), every link field, `schema`, `identifier` items, `scholarlyArticle`, FHR `masking`, FHP/FHGFF3 `lineageDataset`, FHGFF3 `featureType` and `genomeReference.accession` | pattern only | the pattern and `not: {pattern: "\n"}`, the guard `propertyNames` already uses | `"not-masked\n"`, `"test:1\n"` | Remove the trailing line feed. Under ECMA-262 nothing changes (`$` already rejects it); Python `re`, PCRE and Java match `$` before a final line feed, and without the guard those hosts accept such a value, `format: uri` checks included (#331). |
 
 Link fields (row 8): `relatedLink` items, `accessionID.url`, FHR `assemblyProtocol` and
 `assemblySoftware[].uri`, FHP `predictionProtocol`, FHGFF3 `annotationProtocol`, a software `uri`
@@ -148,12 +153,12 @@ The LinkML models state every constraint LinkML can: patterns and `required` thr
 `slot_usage`, `minimum_cardinality: 1` on the author lists, and type-local subclasses in
 `schemas/major.yaml` and `schemas/major-shared.yaml` (`IdentifiedTaxon`, `NamedAuthor`,
 `LinkedAccessionID`, `CanonicalDerivedFrom`, `NamedSoftware`, `NamedSource`), because
-`schemas/core.yaml` and `schemas/shared.yaml` are also imported by FHT 1.0 and cannot change. Three
+`schemas/core.yaml` and `schemas/shared.yaml` are also imported by FHT 1.0 and cannot change. Four
 things LinkML cannot express are added by `json-schema-generator.py` after generation: `minLength:
 1` beside each non-blank pattern, the coupling of an author's `nameType` to its `uri` (an
-`if`/`then`), and the `schemaVersion` enum. The generator then checks that the generated schema
+`if`/`then`), the `schemaVersion` enum, and the line-feed guard of row 16. The generator then checks that the generated schema
 carries every rule in the table and fails if the model and the rules disagree. A consumer that
-reads only the LinkML models (not the JSON Schemas) therefore misses those three checks.
+reads only the LinkML models (not the JSON Schemas) therefore misses those four checks.
 
 ## Parent links and migration order
 
