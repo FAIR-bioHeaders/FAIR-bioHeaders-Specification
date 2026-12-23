@@ -9,6 +9,12 @@ The assembly's own version string is independent. No required fields were added.
 Top-level metadata is closed, except for extension fields whose keys start with `x-` (R15,
 from FHR 2.1, FHP 1.1 and FHGFF3 1.1); optional fields may be omitted, not replaced by null.
 
+Release v1.0.0, prepared on main and not yet tagged, introduces the next majors: FHR
+`"3.0"`, FHP `"2.0"` and FHGFF3 `"2.0"`. They enforce in the schema what earlier versions
+stated but could not check, and make R11 an error for records that state them; see
+[SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md). Records that state an earlier version
+keep their outcome (rules V2, V3 and V8 in [SCHEMA-VERSIONS.md](SCHEMA-VERSIONS.md)).
+
 The consolidated status of the known schema-contract gaps, including R13, is in
 [SCHEMA-GAP-AUDIT.md](SCHEMA-GAP-AUDIT.md).
 
@@ -209,9 +215,33 @@ reader must agree on what the checksum line contains:
   character silently adds a bogus record. Writers put a value that contains `>` or
   `@` in a double-quoted YAML scalar and write the characters as `\x3E` and `\x40`;
   YAML readers return the original characters, so the metadata is unchanged and every
-  other format (JSON, YAML, JSON-LD, microdata) holds the real characters. A file with
-  a raw `>` or `@` stays valid; validators warn. Ordinary `;` comment lines before the
-  first record should avoid the characters too. Like R6, this keeps header lines
+  other format (JSON, YAML, JSON-LD, microdata) holds the real characters. In a record
+  that states FHR `schemaVersion` `"3.0"` or later, or FHP `"2.0"` or later (v1.0.0,
+  [#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)),
+  a raw `>` or `@` on a FASTA header line makes the file invalid. In a record that states
+  an earlier version it stays valid and validators warn
+  ([SCHEMA-VERSIONS.md](SCHEMA-VERSIONS.md#format-and-reading-rules): the rule is keyed to
+  the stated version, not to the release a reader implements). Exactly:
+  - The error applies to FAIR-bioHeaders header lines (`;~`) only. Ordinary `;` comment
+    lines before the first record should avoid the characters too, but in every version
+    that is a recommendation, never an error.
+  - It is a rule on the raw line, not on the parsed values: any `>` or `@` byte on a `;~`
+    line counts, including YAML syntax and YAML comments. A folded block scalar (`>` or
+    `>-` after a key) and a comment such as `# ask someone@example.org` make an FHR 3.0
+    or FHP 2.0 file invalid. Write long text as a literal block (`|`) or a quoted scalar,
+    and remove the characters from comments or escape them in a double-quoted value.
+  - The header type is the one rules V1 to V8 select from `schema`, and the stated
+    version is the root `schemaVersion` read as a YAML string of the form `MAJOR.MINOR` (each part
+    `0` or a number without a leading zero). Versions compare numerically, major first,
+    then minor, so `"3.10"` is later than `"3.9"`.
+  - A version a reader cannot read that way (the number `3.0`, the string `"3"`, a
+    missing `schemaVersion`) never makes R11 an error: R11 stays a warning, and schema
+    validation reports the version itself.
+  - FHGFF3 has no FASTA header lines (an embedded `##FASTA` section carries no FHR
+    lines), so R11 has no effect on it in any version; FHT 1.0 headers are not FASTA
+    headers either.
+
+  Like R6, this keeps header lines
   readable the same way by FASTA tools and YAML readers: R6 excludes characters that
   YAML treats as line breaks, R11 those that FASTA readers treat as record starts.
   The checksum value (R5) is base64 and never contains either. GFA and GFF3 headers
@@ -268,19 +298,41 @@ reader must agree on what the checksum line contains:
   anywhere has no accepted scheme. `http`, `https` and `ftp`
   also need `//` and a host. Any other value, for example a `javascript:`,
   `data:`, `vbscript:` or `file:` URI, stays schema-valid in FHR 2.0 and 2.1 (and
-  FHP and FHGFF3 1.0, 1.1 and 1.2), but validators warn about it. Writers of
+  FHP and FHGFF3 1.0, 1.1 and 1.2), but validators warn about it. From FHR `3.0` and
+  FHP and FHGFF3 `2.0` (v1.0.0) a schema `pattern` on every such field enforces this
+  rule, so any other value makes the record invalid; `taxon.uri` and the author `uri`
+  have narrower patterns of their own ([SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md)).
+  In the new majors the pattern is the rule: the value is printable ASCII only (`!` to
+  `~`; write any other character percent-encoded as RFC 3986 requires, or a host in its
+  punycode form), so whitespace, control, bidirectional formatting and invisible
+  characters are all excluded; it starts with `http://`, `https://` or `ftp://` (scheme
+  letters in any case) followed by a character that is not `/`, `?`, `#`, `:`, `@`, `.`
+  or `-`, or with `urn:`, `doi:` or `info:` followed by at least one character. The
+  character after `//` is checked, not the host: `http://?q`, `http://:80/` and
+  `https:///x` are rejected, but the pattern does not parse the authority, so values
+  such as `http://user@/p`, `http://x@`, `http://%` and `doi://x` still match it
+  (`format: uri` catches some of them). The pattern does not depend on `format`: JSON
+  Schema leaves `format` assertion optional, and although this specification requires
+  it ([SCHEMA-VERSIONS.md](SCHEMA-VERSIONS.md#format-is-asserted)), the pattern alone
+  states R14. For records that state FHR 2.x or FHP and
+  FHGFF3 1.x the warning keeps the definition in the previous paragraph (whitespace,
+  controls and bidirectional characters excluded, a URL scheme needing `//` and a
+  first character other than `/`), which the reference JSON-LD writer implements; a
+  validator may also warn on the other values the 3.0 pattern rejects.
+  Writers of
   linked-data forms do not write it as a link: a JSON-LD or schema.org export
   writer refuses the record
   ([JSONLD.md](JSONLD.md) J7, [SCHEMAORG-EXPORT.md](SCHEMAORG-EXPORT.md) X5). A
   tool that renders FHR metadata, for example as HTML, should make a link only
-  from an accepted scheme. Such a value can't be rejected outright without
-  invalidating records that the released schemas accept, so that waits for the
-  next major `schemaVersion` of each type.
+  from an accepted scheme. Such a value can't be rejected outright in the earlier
+  versions without invalidating records their schemas accept, which is why the
+  pattern belongs to the new majors only.
 - [R15] **Extension fields.** A top-level key that matches `^x-[A-Za-z0-9][A-Za-z0-9_.-]*$`
   is an extension field: a value the standard does not define, recorded by a producer for its
   own use. The prefix is `x-` in lower case, followed by an ASCII letter or digit and then
   ASCII letters, digits, `_`, `.` or `-`; no key may contain a line feed. Extension fields are
-  allowed in FHR from `schemaVersion` `"2.1"`, in FHP and FHGFF3 from `"1.1"`, and in the FHT
+  allowed in FHR from `schemaVersion` `"2.1"`, in FHP and FHGFF3 from `"1.1"`, in every
+  version of the next majors (FHR `"3.0"`, FHP and FHGFF3 `"2.0"`, v1.0.0), and in the FHT
   draft. A record that states an earlier `schemaVersion`, or that cites the schema of a release
   before v0.5.0, has no extension fields; in it an `x-` key is an unknown key, as before.
   - Every other unknown key is still invalid, so a misspelt standard field (`genom`, `X-genome`)

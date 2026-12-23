@@ -188,9 +188,11 @@ python scripts/project_mixs.py examples/example.fhr.json
 
 CI checks JSON/YAML examples, the explicit schema review baseline, and LinkML
 validation equivalence. Generation uses pinned LinkML 1.11.1, closes every
-nested object, writes `schemaVersion` as an enum (`["2.0", "2.1"]` for FHR), adds the extension-field rules
-that LinkML cannot express (`patternProperties`, `propertyNames` and the older-minor
-conditional), and pins checksum length constraints. Equivalence checking
+nested object, writes `schemaVersion` as an enum (`["3.0"]` for the prepared FHR 3.0; `["2.0", "2.1"]` in the
+v0.8.0 FHR contract), adds the extension-field rules that LinkML cannot express
+(`patternProperties` and `propertyNames`), adds `minLength` beside each non-blank pattern and
+the author `nameType`/`uri` coupling of the v1.0.0 majors, and pins checksum length
+constraints. Equivalence checking
 resolves local references and compares validation keywords, ignoring descriptive
 annotations and ordering of required fields. Generated output does not overwrite
 the published `fhr.json`. [MIxS/MIGS mapping limits](docs/MAPPINGS.md) include
@@ -298,8 +300,10 @@ Older installed tools do not gain support merely because the contract is publish
 Fixed aliases remain pending external [w3id PR 7241](https://github.com/perma-id/w3id.org/pull/7241);
 do not claim FHT or native FHGM identifiers resolve before live probes.
 
-This tree finalizes current v0.8.0 with preRelease null for native FHGM model contract 0.1,
-not an FHGM header. FHR 2.1, FHP 1.2, FHGFF3 1.2 and FHT 1.0 remain unchanged.
+v0.8.0, the latest published release, carries native FHGM model contract 0.1 (not an FHGM
+header) with FHR 2.1, FHP 1.2, FHGFF3 1.2 and FHT 1.0. This tree prepares v1.0.0 (`preRelease`
+set, not tagged): FHR 3.0, FHP 2.0 and FHGFF3 2.0
+([SCHEMA-CHANGES-v1.0.md](docs/SCHEMA-CHANGES-v1.0.md)); FHT 1.0 and FHGM 0.1 are unchanged.
 There is no FHGM header registry row or in-record schema/schemaVersion field.
 See [the native package and remaining gates](docs/FHGM-PUBLICATION.md).
 Authoring guidance stays on v0.6.0 until an actual supporting toolkit release.

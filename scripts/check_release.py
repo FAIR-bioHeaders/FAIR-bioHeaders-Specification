@@ -67,6 +67,8 @@ def main():
             print(f"FHP schema copy differs: {fhp}", file=sys.stderr)
             return 1
         for example in (ROOT / "examples" / "fhp").iterdir():
+            if not example.is_file():
+                continue  # prepared/ cites a release that is not published yet.
             copy = args.converter / "examples" / "fhp" / example.name
             if not copy.is_file() or copy.read_bytes() != example.read_bytes():
                 print(f"Companion FHP example differs or is missing: {example.name}",
@@ -82,6 +84,8 @@ def main():
             print(f"FHGFF3 schema copy differs: {fhgff3}", file=sys.stderr)
             return 1
         for example in (ROOT / "examples" / "fhgff3").iterdir():
+            if not example.is_file():
+                continue  # prepared/ cites a release that is not published yet.
             copy = args.converter / "examples" / "fhgff3" / example.name
             if not copy.is_file() or copy.read_bytes() != example.read_bytes():
                 print(f"Companion FHGFF3 example differs or is missing: {example.name}",

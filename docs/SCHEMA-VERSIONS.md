@@ -57,7 +57,7 @@ one.
 `schemaVersion` versions the JSON Schema contract only. The rules for reading and writing
 headers and other forms ([FORMAT.md](FORMAT.md) R1 to R16 and the container rule,
 [MICRODATA.md](MICRODATA.md) M1 to M5, [JSONLD.md](JSONLD.md) J1 to J9,
-[FHP.md](FHP.md) P1 and P2, [FHGFF3.md](FHGFF3.md) G1 to G3, and V1 to V7 below) are versioned
+[FHP.md](FHP.md) P1 and P2, [FHGFF3.md](FHGFF3.md) G1 to G3, and V1 to V8 below) are versioned
 by the release that publishes them, and a change to them never changes a `schemaVersion`.
 Releases so far have classified such changes like this:
 
@@ -75,6 +75,22 @@ Releases so far have classified such changes like this:
   outcome the rules defined, ships in the next release of either kind, and comes with vectors.
 - **Minor or major release**: a rule change that comes with a schema change follows the schema
   change's class above.
+
+**Rules keyed to the stated version.** A format rule may depend on the `schemaVersion` a record
+states rather than on the release a reader implements. Such a rule names the first version of
+each type it applies to, and it applies to a record that states that version or a later one of
+the same type; a record that states an earlier version, or no version a reader can read, keeps
+the earlier rule. The change is classified with that version: it can make only records that state
+the new version invalid, so it ships with the major (or minor) that introduces that version and
+never as a patch. The first such rule is R11 from v1.0.0 ([FORMAT.md](FORMAT.md)): a raw `>` or
+`@` on a FASTA header line is an error in a record that states FHR `3.0` or later or FHP `2.0` or
+later, and remains a warning in a record that states an earlier version. It is keyed on the
+header type rules V1 to V8 select and on the root `schemaVersion` read as a YAML string of the
+form `MAJOR.MINOR`, compared numerically (major, then minor); a version that cannot be read that way (the
+number `3.0`, the string `"3"`) leaves R11 a warning. It applies to `;~` header lines only, never
+to ordinary `;` comments, and counts every `>` or `@` on such a line, YAML syntax (a folded
+`>-` block) and YAML comments included. Extension fields (R15)
+are keyed the same way within each major, as the minor rule above describes.
 
 In YAML headers write the version quoted: `schemaVersion: '2.0'`. Unquoted, `2.0` is the number
 2.0 and fails. The toolkit quotes it when it writes YAML.
@@ -95,8 +111,8 @@ or FHGFF3 record citing v0.4.0 and stating `schemaVersion: '1.2'` fails the
 selected older contract, even though a generic validator supplied v0.6.0 bytes
 may accept it. An unknown release, or a release without that header type,
 produces `unsupported-version`; it is never silently substituted with main.
-The complete V1–V7 rules below, including the explicit V7 draft boundary, remain
-unchanged.
+The complete V1–V8 rules below, including the explicit V7 draft boundary and the
+V8 earlier-major rule, apply.
 
 ### Check canonical checksum encodings outside schema validation
 
@@ -107,7 +123,10 @@ must be one of `AEIMQUYcgkosw048`; decoding to 32 bytes and re-encoding must
 reproduce the exact original text. A value ending in `B=` can decode to the same
 bytes as one ending in `A=` but is noncanonical and invalid.
 
-Released schema patterns do not enforce those unused bits. Conforming readers
+Schema patterns released before v1.0.0 do not enforce those unused bits. From FHR `3.0`, FHP
+`2.0` and FHGFF3 `2.0` (v1.0.0) the schemas do, for the root `checksum` and every
+`derivedFrom[].checksum`, with the pattern `^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$`; for records
+that state an earlier version the runtime check below remains the only check. Conforming readers
 therefore apply R4 in runtime validation even when no file bytes or parent file
 are available. This checks encoding, not the identity of an unavailable parent;
 file verification and parent-link comparison remain separate operations.
@@ -145,14 +164,23 @@ records the exact expectations and consumer handoff.
 
 Starting from `examples/minimal.fhr.json` and emptying the applicable fields for each type at
 once still validates with jsonschema 4.x and `bioheaders validate` 0.8.0 and later. Such a record
-is schema-valid under 2.0 but not conforming: validators should warn and must not report it as
-invalid until the next major `schemaVersion` can reject it. `minLength: 1` on the required
-strings, `minItems: 1` on the author lists, `required: [name]` plus `minLength: 1` on an author's
-`name`, and a required, non-empty `taxon.uri` that identifies an NCBI Taxonomy or ITIS taxon
-(decided in [#189](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/189);
-see [SCHEMA-GAP-AUDIT.md](SCHEMA-GAP-AUDIT.md#gap-1-taxon-identifier-decided-189)), are planned for the next major `schemaVersion` (FHR 3.0, and the next major of FHP and FHGFF3).
-They are a major change because they invalidate records that are valid under 2.0, so they do not
-belong in a minor release.
+is schema-valid under FHR 2.x and FHP and FHGFF3 1.x but not conforming: validators should warn
+and must not report it as invalid under those versions.
+
+FHR `3.0`, FHP `2.0` and FHGFF3 `2.0` (v1.0.0,
+[#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)) enforce
+these requirements in the schema. The required strings, an author's `name`, the `name` of an
+assembly software, software or source object, and `taxon.name` when present are non-blank:
+`minLength: 1` and the FHT 1.0 pattern, which requires one character outside the whitespace that
+Python and ECMA-262 regular expressions both treat as space. The same holds for every item of a
+list of strings (`genomeSynonym`, `instrument`, `commandLineOption`) and for the legacy string
+form of FHR `assemblySoftware`. `metadataAuthor` and
+`assemblyAuthor` have `minItems: 1`, every author has a required `name`, and `taxon.uri` is
+required in one of the NCBI Taxonomy or ITIS forms listed in
+[SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md) (decided in
+[#189](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/189); see
+[SCHEMA-GAP-AUDIT.md](SCHEMA-GAP-AUDIT.md#gap-1-taxon-identifier-decided-189)). They are a major
+change because they invalidate records that are valid under the earlier versions.
 
 ### `format` is asserted
 
@@ -176,20 +204,51 @@ values that overflow are invalid; integers of any length are valid (R13).
 [FORMAT.md](FORMAT.md) says these values should use `http` or `https` (with `ftp`, `urn:`,
 `doi:` and `info:` also accepted). Validators warn about any other scheme, and the JSON-LD
 writers refuse to write it as a link, but such a record stays valid under FHR 2.0 and 2.1 and
-FHP and FHGFF3 1.0, 1.1 and 1.2. A `pattern` that restricts the schemes is a candidate for the next major
-`schemaVersion` of each type: it would invalidate records that are valid now, so it does not
-belong in a minor or patch release.
+FHP and FHGFF3 1.0, 1.1 and 1.2.
+
+From FHR `3.0`, FHP `2.0` and FHGFF3 `2.0` a `pattern` on every link field enforces R14: the
+value is printable ASCII only (`!` to `~`; any other character is written percent-encoded, as
+RFC 3986 requires, or a host in its punycode form), so it contains no whitespace, control,
+bidirectional formatting or other invisible character; it starts with `http://`, `https://` or
+`ftp://` (scheme letters in any case) followed by a character that is not `/`, `?`, `#`, `:`,
+`@`, `.` or `-`, or with `urn:`, `doi:` or `info:` followed by at least one character.
+`http://éx.org/` is therefore invalid in the new majors and `http://xn--x-9ia.org/` valid; the
+first-character rule rejects `http://?q` and `http://:80/`. It is not a host parse:
+`http://user@/p`, `http://x@`, `http://%` and `doi://x` still match. Records that state FHR 2.x
+or FHP and FHGFF3 1.x keep the earlier warning definition (FORMAT.md R14). `taxon.uri` and author `uri` have
+their own, narrower patterns. The pattern rejects records valid under the earlier versions,
+so it belongs to the new majors only; records that state an earlier version keep the warning.
+
+### `schema`, author identifiers and descriptions in the new majors
+
+FHR `3.0` constrains `schema` to a FAIR-bioHeaders FHR URL, as FHP and FHGFF3 already constrain
+theirs: a value outside it, which V5 reads as FHR, is invalid under FHR `3.0` (V8 still reads a
+V5 value that states FHR `2.x` against v0.8.0). An author `uri` is an ORCID iD
+(`https://orcid.org/` and four groups of four characters) or a ROR identifier
+(`https://ror.org/` and nine characters); an author with `nameType: Personal` may carry only an
+ORCID iD and one with `nameType: Organizational` only a ROR identifier. These checks are
+syntactic: the schemas check neither ORCID or ROR check digits nor that the identifier exists. Schema descriptions follow
+the R16 wording ([FORMAT.md](FORMAT.md)), and each contract's `$id` is its versioned w3id URL,
+for example `https://w3id.org/fair-bioheaders/fhr/v1.0.0`; the bytes of earlier releases keep
+their legacy `$id`. The URL names the first release that carries the contract's
+`schemaVersion`: a later release that repeats the contract, or a patch that edits it without a
+new `schemaVersion`, keeps that first-release `$id`. A `pattern` is the normative check of a
+value; `format` (`uri`, `date`) is asserted as well (see [`format` is asserted](#format-is-asserted)),
+but JSON Schema leaves `format` assertion optional, so no new-major rule depends on it. The full list, with migration steps, is in
+[SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md).
 
 ## Versions by release
 
 The machine-readable form is [`schemas/versions.json`](../schemas/versions.json).
 
-| Release | FHR | FHP | FHGFF3 |
-| --- | --- | --- | --- |
-| v0.3.0, v0.3.1 | `1` (a number) | – | – |
-| v0.4.0, v0.4.1, v0.4.2 | `"2.0"` | `"1.0"` | `"1.0"` |
-| v0.5.0 | `"2.1"` | `"1.1"` | `"1.1"` |
-| v0.6.0 | `"2.1"` | `"1.2"` | `"1.2"` |
+| Release | FHR | FHP | FHGFF3 | FHT |
+| --- | --- | --- | --- | --- |
+| v0.3.0, v0.3.1 | `1` (a number) | – | – | – |
+| v0.4.0, v0.4.1, v0.4.2 | `"2.0"` | `"1.0"` | `"1.0"` | – |
+| v0.5.0 | `"2.1"` | `"1.1"` | `"1.1"` | – |
+| v0.6.0, v0.6.1 | `"2.1"` | `"1.2"` | `"1.2"` | – |
+| v0.7.0, v0.8.0 | `"2.1"` | `"1.2"` | `"1.2"` | `"1.0"` |
+| v1.0.0 (prepared, not tagged) | `"3.0"` | `"2.0"` | `"2.0"` | `"1.0"` |
 
 v0.4.1 and v0.4.2 changed only format rules (docs/FORMAT.md, docs/JSONLD.md and schema
 selection), not the schemas, so their schemas are the v0.4.0 ones; `current` in
@@ -215,6 +274,18 @@ and state the new version. Readers that predate v0.6.0 report such files as an u
 version (V4), or as invalid if they cite raw-main. v0.6.0 is tagged and released; the
 pre-release exception below (`preRelease` in `schemas/versions.json`) is what let its schema
 bytes sit on `main` while its tag did not yet exist.
+
+v1.0.0 is a major change for FHR (`"3.0"`), FHP (`"2.0"`) and FHGFF3 (`"2.0"`); FHT stays
+`"1.0"`. It enforces the requirements that earlier releases stated but could not check (non-blank
+required values, non-empty named authors, a required `taxon.uri`, link schemes, canonical
+checksums) and adds new ones (author identifiers by `nameType`, FHR's `schema` URL), as listed in
+[SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md). A record that cites an earlier release's URL is
+checked against that release's schema (V2, V3) and keeps its outcome. A record that cites
+raw-main and states an earlier major is checked against the last release of that major (V8).
+Readers that predate v1.0.0 report files that cite v1.0.0 as an unsupported schema version (V4),
+and files that cite raw-main and state `"3.0"` or `"2.0"` as invalid. Extension fields (R15) are
+allowed from the first minor of each new major, `"3.0"` and `"2.0"`, so the minor-gate on
+`schemaVersion` that 2.1, 1.1 and 1.2 carried is not needed in the new schemas.
 
 FHR 2.0 is a major version because the v0.4 tightening
 ([SCHEMA-CHANGES-v0.4.md](SCHEMA-CHANGES-v0.4.md)) rejects some values v0.3 accepted. The additive
@@ -267,6 +338,15 @@ main. Do not edit a released file, delete the check or weaken it. Tags and relea
 immutable, and publishing a tag is a maintainer action; once the release reaches main, the
 working tree and the tag agree again.
 
+The prepared major v1.0.0 uses the exception with an explicit `authoringRelease` pin, because
+no installed reader supports FHR `3.0`, FHP `2.0` or FHGFF3 `2.0` yet: the examples, CEDAR
+templates and usage guidance keep citing the authoring release, and the schema files in the
+working tree are the v1.0.0 contracts, not copies of a published release. The three
+`prepared/` example directories (`examples/prepared/`, `examples/fhp/prepared/`,
+`examples/fhgff3/prepared/`) cite v1.0.0 so that the working-tree contracts are exercised by
+examples as well as by conformance vectors. The pin moves to v1.0.0, and the `prepared/`
+examples join the others, once an installed toolkit release supports it.
+
 ## Choosing the schema
 
 A reader looks only at the record's `schema` value. `<file>` is `fhr.json`, `fhp.json` or
@@ -278,7 +358,8 @@ same; existing files cite the old form, and it keeps serving the same files.
 
 - [V1] `https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/main/<file>` selects
   the reader's **current** schema of that type: the copy of `main` the reader has. There is no
-  fallback to an older release, except for FHR 1 records (V6).
+  fallback to an older release, except for FHR 1 records (V6) and records that state an earlier
+  major (V8).
 - [V2] `https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/vX.Y.Z/<file>` selects
   **release vX.Y.Z's** schema of that type.
 - [V3] `https://w3id.org/fair-bioheaders/<type>/vX.Y.Z`, with or without a trailing slash, selects
@@ -302,7 +383,8 @@ same; existing files cite the old form, and it keeps serving the same files.
   unchanged. The record is **deprecated, not invalid**: readers should warn and name the two
   fixes in [Migrating](#migrating-files-that-cite-raw-main-with-schemaversion-1), for example
   `FHR: warning: schemaVersion 1 via the raw-main schema URL is read as FHR 1 (v0.3.1); cite
-  https://w3id.org/fair-bioheaders/fhr/v0.3.1 or move to schemaVersion "2.1"`. V6 applies only
+  https://w3id.org/fair-bioheaders/fhr/v0.3.1 or move to schemaVersion "3.0"`, where the version
+  named is the current schemaVersion of the reader's FHR schema (`"3.0"` in v1.0.0). V6 applies only
   to FHR: FHP and FHGFF3 were first released in v0.4.0 with `schemaVersion` `"1.0"`, so they have
   no earlier raw-main contract. For microdata without `data-fhr-type`, `schemaVersion` text that
   reads as the JSON number 1 counts as the number 1 (rule M3 then converts it with the v0.3.1
@@ -321,6 +403,30 @@ same; existing files cite the old form, and it keeps serving the same files.
   unreleased draft (commit <full sha>, sha256 <digest> of those bytes); read against that pinned
   draft, not a released schema`.
 
+- [V8] **Earlier-major compatibility.** A record whose `schema` is the raw-main `<file>` URL (V1,
+  under either repository name), or for FHR any string `schema` value V5 reads as FHR (a missing
+  or non-string `schema` is invalid under every major, so V8 has nothing to add), and whose
+  `schemaVersion`
+  is a string `"M.N"` with M lower than the major of the reader's current schema of that type, is
+  checked against that type's schema in the **highest-numbered release whose version of the type
+  is M.K with K ≥ N** (releases marked `preRelease` are skipped), and the result is that schema's
+  result. `"M.N"` is exactly two numbers joined by a dot, each `0` or without a leading zero:
+  `"2.01"` and `"02.1"` are not covered. Today that is v0.8.0 for FHR `"2.0"` and `"2.1"` and for
+  FHP and FHGFF3 `"1.0"`, `"1.1"` and `"1.2"`. A version that no release carries, such as `"2.5"`,
+  is not covered: V1 or V5 applies unchanged, and the current schema rejects it. Nor are the FHR
+  strings `"1.0"` and `"1"`: FHR 1 states the number 1 (V6), no release carries the string, and
+  the current schema rejects them. V8 never applies to a versioned URL (V2, V3), to the number 1
+  (V6) or to a draft (V7). The record is held to its stated minor: the schema of release M.K
+  accepts every `"M.0"` to `"M.K"`, and the record is read as the version it states, not as M.K.
+  The record is **deprecated, not invalid**: readers should warn, name the record's stated
+  version together with the release whose contract it is read against, and name the two fixes in
+  [Migrating](#migrating-to-fhr-30-fhp-20-and-fhgff3-20), for example `FHGFF3: warning:
+  schemaVersion "1.0" via the raw-main schema URL is read as FHGFF3 1.0 (v0.8.0); cite
+  https://w3id.org/fair-bioheaders/fhgff3/v0.8.0 or move to schemaVersion "2.0"`, and for a V5
+  value `FHR: warning: schemaVersion "2.1" with schema 'https://example.org/my-profile.json' is
+  read as FHR 2.1 (v0.8.0); cite https://w3id.org/fair-bioheaders/fhr/v0.8.0 or move to
+  schemaVersion "3.0"`.
+
 V6 exists because FHR 1 (releases up to v0.3.1) told writers to cite the raw-main URL with
 `schemaVersion: 1`, and FHR 1 writers commonly wrote `1.0`. When raw-main moved to FHR 2.0 in
 v0.4.0, V1 alone made every such file fail on its `schemaVersion`, even when it was valid FHR 1.
@@ -328,6 +434,16 @@ The record's own `schemaVersion` says which contract it was written for, and FHR
 string `"2.0"`, so no record that FHR 2.0 accepts is read differently: V6 only turns a certain
 failure into the FHR 1 result. v0.3.0 and v0.3.1 publish the same FHR schema; v0.3.1 is named
 as the later release. A reader that predates V6 reports these files as invalid.
+
+V8 exists for the same reason, one major later. Until v1.0.0, writers that cited the raw-main URL
+were read against the current FHR 2.x, FHP 1.x or FHGFF3 1.x schema; when raw-main moves to FHR
+3.0, FHP 2.0 and FHGFF3 2.0, V1 alone would make each such record fail on its `schemaVersion`.
+FHR values that V5 reads as FHR were read against the current schema too, so V8 covers them the
+same way. The new schemas accept only `"3.0"` and `"2.0"`, so no record that the current schema
+accepts is read differently: V8 only turns a certain failure into the earlier major's result.
+Selecting the last release that carries the stated minor, rather than a fixed one, keeps V8 exact
+when a later 2.x or 1.x minor would exist; none is planned. A reader that predates V8 reports
+these files as invalid once its current schema is the new major.
 
 Readers use copies of the released schemas (tags are the source) and say which release their
 current copy is; they do not fetch schemas at run time. Microdata keeps the raw-main `fhr.json`
@@ -398,6 +514,11 @@ schemaVersion: '2.1'
 The raw-main URL stays the canonical "current schema" link in documentation. Tools keep a file's
 `schema` value as written when they combine, strip or convert it.
 
+Examples and usage guidance keep citing the `authoringRelease` in `schemas/versions.json` (v0.6.0)
+until a toolkit release that registers v1.0.0 is published and verified (#244); a file written for
+FHR `3.0`, FHP `2.0` or FHGFF3 `2.0` cites `https://w3id.org/fair-bioheaders/<type>/v1.0.0` once
+v1.0.0 is tagged.
+
 ## Migrating files that cite raw-main with schemaVersion 1
 
 Such a file is an FHR 1 file, read against v0.3.1 by rule V6 with a deprecation warning. It stays
@@ -428,6 +549,16 @@ the first step, since an FHR 1 header now validates. Older toolkits (before V6) 
 file with `1.0 is not of type 'string'`; with them, recover the header text with `grep`, edit
 it, and recombine.
 
+## Migrating to FHR 3.0, FHP 2.0 and FHGFF3 2.0
+
+A file that states FHR `2.x`, FHP `1.x` or FHGFF3 `1.x` keeps its outcome: a versioned citation
+selects its release (V2, V3), and a raw-main citation selects the last release of its major with a
+deprecation warning (V8). To clear the warning, either cite the earlier release explicitly
+(`https://w3id.org/fair-bioheaders/fhr/v0.8.0` with `'2.1'`, or the FHP/FHGFF3 URL with `'1.2'`),
+or move to the new major: set `schema` to the v1.0.0 URL and `schemaVersion` to `'3.0'` (FHR) or
+`'2.0'` (FHP, FHGFF3), make the changes listed in
+[SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md), and recompute the checksum.
+
 ## Published FHT and native FHGM release metadata
 
 Specification v0.7.0 published FHT `schemaVersion: '1.0'`, retaining FHR `'2.1'`,
@@ -445,3 +576,10 @@ row and no in-record `schema` or `schemaVersion`. See
 bytes and historical payloads remain unchanged. `authoringRelease` remains
 v0.6.0 until an actual supporting toolkit release is available. No preparation
 merge itself creates a tag, release, archive DOI, alias or default runtime support.
+
+The prepared **v1.0.0** metadata sets `current = v1.0.0` and `preRelease = v1.0.0`; its row
+carries FHR `"3.0"`, FHP `"2.0"`, FHGFF3 `"2.0"` and FHT `"1.0"` (the FHT bytes are unchanged).
+`authoringRelease` stays v0.6.0. Native FHGM model contract 0.1 is unchanged: it names FHGFF3
+`1.1` and `1.2` as the carriers it accepts, and whether FHGFF3 `2.0` becomes an accepted carrier
+is an open question on
+[#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330).

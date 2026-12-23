@@ -1,7 +1,7 @@
 # Draft constraining profile for issue #190.
 id: https://w3id.org/fair-bioheaders/profiles/insdc-fhr
 name: INSDCFHRProfile
-description: Offline metadata preflight for a single FHR genome assembly (schemaVersion 2.0 or 2.1).
+description: Offline metadata preflight for a single FHR genome assembly (schemaVersion 3.0).
 prefixes:
   linkml: https://w3id.org/linkml/
   fhr: https://w3id.org/fair-bioheaders/terms#
@@ -22,7 +22,7 @@ classes:
       assemblySoftware:
         required: true
   INSDCTaxon:
-    is_a: Taxon
+    is_a: IdentifiedTaxon
     slot_usage:
       uri:
         required: true

@@ -1,6 +1,6 @@
 {
-  "schema": "https://w3id.org/fair-bioheaders/fhr/v0.4.0",
-  "schemaVersion": "2.0",
+  "schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+  "schemaVersion": "3.0",
   "genome": "Synthetic example assembly",
   "taxon": {
     "name": "Homo sapiens",

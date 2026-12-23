@@ -7,7 +7,6 @@ import re
 import shlex
 import sys
 
-from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import ValidationError
 import yaml
 
@@ -19,10 +18,29 @@ MIXS_ASSEMBLY_SOFTWARE_PATTERN = re.compile(
 )
 
 
+def _check_conformance():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import check_conformance
+    finally:
+        sys.path.pop(0)
+    return check_conformance
+
+
+def cited_schema(metadata):
+    """The FHR contract the record cites (docs/SCHEMA-VERSIONS.md V1-V8), so that a
+    record written for an earlier release is checked against that release's schema."""
+    check_conformance = _check_conformance()
+    header_type, release, name = check_conformance.select_record(metadata)
+    if header_type != "FHR" or release is None:
+        raise ValidationError(f"not a supported FHR schema citation: {metadata.get('schema')!r}")
+    return check_conformance.load_schema(release, name)
+
+
 def project(metadata):
     mapping = yaml.safe_load((ROOT / "fhr_mappings.yml").read_text())
-    schema = json.loads((ROOT / "fhr.json").read_text())
-    Draft202012Validator(schema, format_checker=FormatChecker()).validate(metadata)
+    schema = cited_schema(metadata)
+    _check_conformance().schema_validator(schema).validate(metadata)
     result = {}
     omissions = {}
     for target, rule in mapping["class_derivations"]["MIGSProjection"][

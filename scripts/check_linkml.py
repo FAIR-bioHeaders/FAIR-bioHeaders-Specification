@@ -62,7 +62,12 @@ def constraints(node, document):
 # (header type, published schema, generator function name). fhr.json is
 # hand-written and must stay validation-equivalent; fhp.json and fhgff3.json are
 # generated and must equal the generator's constraints (specs/006-protein-header
-# D-01, specs/007-gff3-header D-01).
+# D-01, specs/007-gff3-header D-01). "The generator" is the LinkML model plus the
+# post-processing in json-schema-generator.py for what LinkML cannot express (exact
+# digest lengths, schemaVersion enums, minLength beside a non-blank pattern, the
+# nameType/uri coupling of an author); for FHR 3.0, FHP 2.0 and FHGFF3 2.0 that
+# post-processing also checks that the model states every constraint it can
+# (schemas/major.yaml), so this is not a check of the LinkML model alone.
 TYPES = (("FHR", "fhr.json", "generate"), ("FHP", "fhp.json", "generate_fhp"),
          ("FHGFF3", "fhgff3.json", "generate_fhgff3"),
          ("FHT", "fht.json", "generate_fht"))
@@ -83,14 +88,15 @@ def main():
         if left != right:
             from check_schema_drift import differences
 
-            print(f"{name}: LinkML validation constraints differ from {path}:",
+            print(f"{name}: generated validation constraints (LinkML model plus "
+                  f"json-schema-generator.py post-processing) differ from {path}:",
                   file=sys.stderr)
             for change in differences(left, right):
                 print(change, file=sys.stderr)
             failed = True
         else:
-            print(f"{name}: LinkML generation matches all published validation "
-                  f"constraints in {path}.")
+            print(f"{name}: generation (LinkML model plus json-schema-generator.py "
+                  f"post-processing) matches all published validation constraints in {path}.")
     return int(failed)
 
 

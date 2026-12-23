@@ -108,6 +108,13 @@ DOMAIN_NOTES = {
     "FHR": "the FHR record",
     "VitalStats": "the `vitalStats` object",
     "AssemblySoftware": "an `assemblySoftware` item",
+    # The v1.0.0 subclasses (schemas/major.yaml) are presented by their user-facing names.
+    "NamedAuthor": "Author",
+    "IdentifiedTaxon": "Taxon",
+    "LinkedAccessionID": "AccessionID",
+    "CanonicalDerivedFrom": "DerivedFrom",
+    "NamedSoftware": "Software",
+    "NamedSource": "Source",
 }
 
 

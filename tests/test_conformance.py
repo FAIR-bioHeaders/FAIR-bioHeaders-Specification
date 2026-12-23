@@ -46,8 +46,9 @@ class EcmaPatternTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node is the independent ECMA oracle")
     def test_translation_agrees_with_an_ecma_executor(self):
         patterns = ["[]", "[^]", "[]a$]", "[^]$a]", "[]]$", "[^]$", "[$]]",
-                    r"[\]$]", "a$]", r"\[\]$", "[a-z]$", "(^|$)"]
-        values = ["", "a", "a\n", "\n", "\r", "]", "$", "$]", "[]", "xa]", "a]"]
+                    r"[\]$]", "a$]", r"\[\]$", "[a-z]$", "(^|$)", "^a.b$", "[.]", r"\."]
+        values = ["", "a", "a\n", "\n", "\r", "]", "$", "$]", "[]", "xa]", "a]",
+                  "a.b", "axb", "a\rb", "a\u2028b", "a\u2029b", "a\u0085b"]
         cases = [[p, v] for p in patterns for v in values]
         result = subprocess.run(["node", "-e", (
             "let s='';process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>"
@@ -57,6 +58,65 @@ class EcmaPatternTests(unittest.TestCase):
         for (pattern, value), matched in zip(cases, expected):
             with self.subTest(pattern=pattern, value=value):
                 self.assertEqual(checker.schema_validator({"pattern": pattern}).is_valid(value), matched)
+
+
+    @unittest.skipUnless(shutil.which("node"), "Node is the independent ECMA oracle")
+    def test_contract_patterns_agree_with_an_ecma_executor(self):
+        """Every pattern of the three working-tree contracts, run with the u flag, gives
+        the shim's answer on probes for the known dialect differences (#264, #331 N1)."""
+        def patterns(node, found):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if key == "pattern" and isinstance(value, str):
+                        found.add(value)
+                    else:
+                        patterns(value, found)
+            elif isinstance(node, list):
+                for value in node:
+                    patterns(value, found)
+            return found
+        found = set()
+        for name in ("fhr.json", "fhp.json", "fhgff3.json"):
+            patterns(json.loads((ROOT / name).read_text(encoding="utf-8")), found)
+        probes = ["doi:a", "doi:a\rb", "doi:\ra", "doi:a\u2028b", "x: \r a", "doi:a\u0085b",
+                  "10.1/a\ufeff", "10.1/a\u0085", "a\u001c", "a\n", "a\r", "a\u2028",
+                  "https://example.org/x", "https://example.org/x\n",
+                  "https://identifiers.org/taxonomy:9606\r", "\ufeff", "\u0085", "\u200b"]
+        cases = [[p, v] for p in sorted(found) for v in probes]
+        result = subprocess.run(["node", "-e", (
+            "let s='';process.stdin.on('data',c=>s+=c);process.stdin.on('end',()=>"
+            "console.log(JSON.stringify(JSON.parse(s).map(([p,v])=>new RegExp(p,'u').test(v)))));"
+        )], input=json.dumps(cases), capture_output=True, text=True, check=True)
+        for (pattern, value), matched in zip(cases, json.loads(result.stdout)):
+            with self.subTest(pattern=pattern, value=value):
+                self.assertEqual(checker.schema_validator({"pattern": pattern}).is_valid(value),
+                                 matched)
+
+
+class R11LineCheckTests(unittest.TestCase):
+    """The standard-library R11 check (review of #331, M6 and N6)."""
+
+    def r11(self, *lines):
+        data = b"".join(b";~" + line + b"\n" for line in lines) + b">r\nACGT\n"
+        return checker.r11_error(data, "fasta")
+
+    def test_version_forms(self):
+        schema = b"schema: https://w3id.org/fair-bioheaders/fhr/v1.0.0"
+        marker = b"documentation: 'a@b'"
+        self.assertTrue(self.r11(schema, b"schemaVersion: '3.0'", marker))
+        self.assertTrue(self.r11(schema, b'"schemaVersion": \'3.0\'', marker))
+        self.assertTrue(self.r11(schema, b"schemaVersion: '3.0'  # a comment", marker))
+        self.assertTrue(self.r11(schema, b"schemaVersion: '3.0'", b"version: '1'  # ask a@b"))
+        self.assertTrue(self.r11(schema, b"schemaVersion: '3.0'", b"documentation: >-", b"  x"))
+        self.assertFalse(self.r11(schema, b"schemaVersion: 3.0", marker))  # a number
+        self.assertFalse(self.r11(schema, b"schemaVersion: '3'", marker))
+        self.assertFalse(self.r11(schema, b"schemaVersion: '2.1'", marker))
+        self.assertFalse(self.r11(schema, b"schemaVersion: '3.0'"))
+
+    def test_undecidable_headers_are_not_passed(self):
+        flow = b"{schema: https://w3id.org/fair-bioheaders/fhr/v1.0.0, schemaVersion: '3.0'}"
+        self.assertIsNone(self.r11(flow, b"documentation: 'a@b'"))
+        self.assertIsNone(self.r11(b"documentation: 'a@b'"))
 
 
 def run(*arguments):
@@ -150,6 +210,18 @@ class ConformanceTests(unittest.TestCase):
     def test_manifest_fields(self):
         required = json.loads((ROOT / "fhr.json").read_text())["required"]
         for vector in self.manifest["vectors"]:
+            # Traceability (conformance/README.md): valid vectors cite `rules` and a
+            # `description`; invalid vectors cite one `rule` and a `reason`.
+            if vector["expected"] == "valid":
+                self.assertTrue(vector["rules"], vector["id"])
+                self.assertLessEqual(set(vector["rules"]), self.manifest["rules"].keys(),
+                                     vector["id"])
+                self.assertTrue(vector["description"].strip(), vector["id"])
+                self.assertFalse({"rule", "reason"} & vector.keys(), vector["id"])
+            else:
+                self.assertIn(vector["rule"], self.manifest["rules"], vector["id"])
+                self.assertTrue(vector["reason"].strip(), vector["id"])
+                self.assertFalse({"rules", "description"} & vector.keys(), vector["id"])
             self.assertIn(vector["format"],
                           {"fasta", "gfa", "microdata", "jsonld", "fhp-fasta", "fhgff3"})
             self.assertTrue((CONFORMANCE / vector["file"]).is_file(), vector["file"])
@@ -200,8 +272,8 @@ class ConformanceTests(unittest.TestCase):
         """specs/006-protein-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhp-fasta")
         self.assertEqual(self.manifest["fhpSpecification"], "docs/FHP.md")
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 16)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 27)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 25)  # 9 FHP 2.0 and V8 vectors (#330)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 51)  # 2 FHP 2.0 trailing line feed vectors (#331)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith(".fhp.fasta")
                             or vector["file"].endswith(".fhp.fasta.gz"), vector["file"])
@@ -223,10 +295,14 @@ class ConformanceTests(unittest.TestCase):
         from jsonschema import Draft202012Validator, FormatChecker
 
         vectors = feature_vectors(self.manifest)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_conformance
         for family, prefix, rule in (("fhp", "fhp-fasta", "P1"),
                                       ("fhgff3", "fhgff3", "G2")):
+            # The last 1.x contract (v0.8.0): the working tree holds the 2.0 contract
+            # prepared by specs/016, which accepts only schemaVersion "2.0".
             validator = Draft202012Validator(
-                json.loads((ROOT / f"{family}.json").read_text()),
+                check_conformance.load_schema("v0.8.0", f"{family}.json"),
                 format_checker=FormatChecker())
             for minor in ("1.0", "1.1"):
                 name = f"{prefix}-busco-lineage-dotted-version-{minor.replace('.', '-')}"
@@ -351,7 +427,10 @@ class ConformanceTests(unittest.TestCase):
             (raw.format("FHR-Specification", "fhr.json"), "1", ("FHR", "main")),
             (raw.format("FHR-Specification", "fhr.json"), True, ("FHR", "main")),
             (raw.format("FHR-Specification", "fhr.json"), 2, ("FHR", "main")),
-            (raw.format("FHR-Specification", "fhr.json"), "2.0", ("FHR", "main")),
+            # V8 (specs/016): raw-main with a version of an earlier major reads the last
+            # release of that major; the current major reads main.
+            (raw.format("FHR-Specification", "fhr.json"), "2.0", ("FHR", "v0.8.0")),
+            (raw.format("FHR-Specification", "fhr.json"), "3.0", ("FHR", "main")),
             (raw.format("FHR-Specification", "fhp.json"), 1, ("FHP", "main")),
             ("https://w3id.org/fair-bioheaders/fhr/v0.4.0", 1, ("FHR", "v0.4.0")),
             ("https://example.org/fhr.json", 1, ("FHR", "main")),
@@ -365,8 +444,8 @@ class ConformanceTests(unittest.TestCase):
         """specs/007-gff3-header contracts/conformance.md."""
         vectors = feature_vectors(self.manifest, "fhgff3")
         self.assertEqual(self.manifest["fhgff3Specification"], "docs/FHGFF3.md")
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 20)
-        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 26)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "valid"]), 29)
+        self.assertEqual(len([v for v in vectors.values() if v["expected"] == "invalid"]), 47)  # 2 FHGFF3 2.0 trailing line feed vectors (#331)
         for vector in vectors.values():
             self.assertTrue(vector["file"].endswith((".fhgff3.gff3", ".fhgff3.gff3.gz")),
                             vector["file"])
@@ -464,7 +543,7 @@ class ConformanceTests(unittest.TestCase):
         self.assertNotIn("jsonld-", skipped.stderr)
         self.assertIn("microdata-type-mismatch", skipped.stderr)
         # These fake converters have no fhr-gff3-validate, so FHGFF3 is also left out.
-        self.assertIn("(84 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(116 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld skipped)", skipped.stdout)
 
     def test_converter_without_a_format_is_skipped_unless_required(self):
@@ -496,7 +575,7 @@ class ConformanceTests(unittest.TestCase):
             script.chmod(0o755)
         lenient = self.check("--skip-regeneration", "--converter", bin_directory)
         self.assertEqual(lenient.returncode, 0, lenient.stderr)
-        self.assertIn("(84 vectors left out: fhgff3 not supported by this converter; "
+        self.assertIn("(116 vectors left out: fhgff3 not supported by this converter; "
                       "jsonld not supported by this converter)",
                       lenient.stdout)
 
@@ -600,10 +679,10 @@ class ConformanceTests(unittest.TestCase):
     def test_jsonld_vectors(self):
         vectors = feature_vectors(self.manifest, "jsonld")
         self.assertEqual(self.manifest["jsonldSpecification"], "docs/JSONLD.md")
-        self.assertEqual(len(vectors), 38)
+        self.assertEqual(len(vectors), 40)
         self.assertIn("notApplicable", self.manifest["rules"]["J7"])
         self.assertIn("notApplicable", self.manifest["rules"]["J8"])
-        self.assertIn("notApplicable", self.manifest["rules"]["R14"])
+        self.assertNotIn("notApplicable", self.manifest["rules"]["R14"])  # invalid from FHR 3.0
         # J3: only the FHR context alone, at the top level.
         self.assertEqual(
             sorted(v["id"] for v in vectors.values()

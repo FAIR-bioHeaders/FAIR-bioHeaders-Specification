@@ -1,0 +1,35 @@
+{
+  "schema": "https://w3id.org/fair-bioheaders/fhr/v1.0.0",
+  "schemaVersion": "3.0",
+  "genome": "Synthetic human reference example",
+  "taxon": {
+    "name": "Homo sapiens",
+    "uri": "https://identifiers.org/taxonomy:9606"
+  },
+  "version": "0.0.1",
+  "metadataAuthor": [
+    {
+      "name": "Adam Wright",
+      "nameType": "Personal",
+      "uri": "https://orcid.org/0000-0002-5719-4024"
+    }
+  ],
+  "assemblyAuthor": [
+    {
+      "name": "Synthetic sequencing centre (placeholder)",
+      "nameType": "Organizational",
+      "uri": "https://ror.org/000000098"
+    }
+  ],
+  "dateCreated": "2026-12-20",
+  "accessionID": {
+    "name": "SYNTHETIC_ASSEMBLY.1",
+    "url": "https://example.org/assemblies/SYNTHETIC_ASSEMBLY.1"
+  },
+  "masking": "soft-masked",
+  "relatedLink": [
+    "doi:10.0000/synthetic-example"
+  ],
+  "documentation": "FHR 3.0 example for the prepared release v1.0.0 (not yet published). The ROR identifier is a placeholder with valid check digits; it names no organization.",
+  "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+}

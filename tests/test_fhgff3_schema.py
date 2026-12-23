@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import unittest
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,13 +21,15 @@ spec = importlib.util.spec_from_file_location("generator", ROOT / "json-schema-g
 generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
 
-URL = "https://w3id.org/fair-bioheaders/fhgff3/v0.4.0"
+# The FHGFF3 2.0 contract in this tree (specs/016), prepared for v1.0.0. The parent
+# checksum placeholder is canonical base64 (R4), which FHGFF3 2.0 checks.
+URL = "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0"
 CHECKSUM = "A" * 43 + "="
-GENOME = {"headerType": "FHR", "checksum": "B" * 43 + "=", "relationship": "annotates"}
+GENOME = {"headerType": "FHR", "checksum": "Q" * 43 + "=", "relationship": "annotates"}
 REFERENCE = {"accession": "SYNTHETIC_ASSEMBLY.1", "seqcol_id": "S" * 32}
 MINIMAL = {
     "schema": URL,
-    "schemaVersion": "1.0",
+    "schemaVersion": "2.0",
     "annotation": "Synthetic annotation (placeholder)",
     "taxon": {"name": "Homo sapiens", "uri": "https://identifiers.org/taxonomy:9606"},
     "version": "1.0",
@@ -78,8 +80,9 @@ REJECTED = [
      "main/fhgff3.json", "only the two FAIR-bioHeaders specification repositories"),
     ("annotation", DELETE, "annotation is required"),
     ("schemaVersion", 1, "schemaVersion is the string 1.0"),
-    ("schemaVersion", "2.0", "FHR's version is not FHGFF3's"),
-    ("schemaVersion", "1.3", "FHGFF3 1.2 accepts only 1.0 to 1.2"),
+    ("schemaVersion", "3.0", "FHR's version is not FHGFF3's"),
+    ("schemaVersion", "2.1", "FHGFF3 2.0 accepts only 2.0"),
+    ("schemaVersion", "1.2", "an FHGFF3 1.x record is read against its own release"),
     ("schema", "https://w3id.org/fair-bioheaders/fhr/v0.4.0", "an FHR w3id URL"),
     ("schema", "https://raw.githubusercontent.com/FAIR-bioHeaders/FHR-Specification/main/fhp.json",
      "an FHP schema URL is not an FHGFF3 schema URL"),
@@ -99,8 +102,19 @@ REJECTED = [
     ("completeness.lineageDataset", "primates_odb12.", "dotted version with no digits "
      "after the last dot"),
     ("completeness.lineageDataset", "Primates_odb12.2", "dataset names are lower case"),
-    ("completeness.lineageDataset", "enterobacterales_odb12.2", "a dotted BUSCO dataset "
-     "version requires the record to state 1.2 (held to the stated minor, #170)"),
+    # FHGFF3 2.0 (specs/016, #330 items 3-8).
+    ("annotation", "\u2028", "a required value is non-blank"),
+    ("version", "", "a required value is non-blank"),
+    ("metadataAuthor", [], "at least one metadata author"),
+    ("taxon.uri", DELETE, "taxon.uri is required"),
+    ("taxon.uri", "urn:lsid:itis.gov:itis_tsn:180092", "not one of the accepted forms"),
+    ("metadataAuthor.0", {"name": "x", "nameType": "Organizational",
+                          "uri": "https://orcid.org/0000-0002-1825-0097"},
+     "ORCID identifies people"),
+    ("annotationProtocol", "data:text/plain,x", "not an R14 link scheme"),
+    ("annotationSoftware.0.name", "\ufeff", "a software name is non-blank"),
+    ("derivedFrom.0.checksum", "Q" * 42 + "R=", "a noncanonical parent checksum (R4)"),
+    ("checksum", "A" * 42 + "/=", "a noncanonical checksum (R4)"),
 ]
 ACCEPTED = [
     ("schema", "https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/"
@@ -114,7 +128,14 @@ ACCEPTED = [
     ("soVersion", "2.5.3", "an older numbered SO release"),
     ("featureCounts.0.featureType", "SO:0000704", "an SO accession as the type"),
     ("genomeReference.assemblyName", DELETE, "assemblyName is optional"),
-    ("schemaVersion", "1.2", "the FHGFF3 1.2 contract state this branch prepares"),
+    ("schemaVersion", "2.0", "the FHGFF3 2.0 contract this tree prepares (specs/016)"),
+    ("completeness.lineageDataset", "enterobacterales_odb12.2", "dotted BUSCO dataset "
+     "versions (#170) are part of 2.0 from its first minor"),
+    ("taxon.uri", "https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN"
+     "&search_value=180092", "an ITIS TSN (the ##species comparison is skipped, G-rules)"),
+    ("metadataAuthor.0", {"name": "Synthetic organisation (placeholder)",
+                          "nameType": "Organizational", "uri": "https://ror.org/02mhbdp94"},
+     "an organisation with a ROR identifier"),
 ]
 LINKS = {
     "checksum link only": (without(MINIMAL), True),
@@ -143,7 +164,7 @@ class FHGFF3SchemaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.published = json.loads((ROOT / "fhgff3.json").read_text(encoding="utf-8"))
-        cls.validator = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.published)
 
     def errors(self, record):
         return list(self.validator.iter_errors(record))
@@ -162,24 +183,31 @@ class FHGFF3SchemaTests(unittest.TestCase):
         self.assertEqual(self.errors(RICH), [])
 
     def test_dotted_busco_versions_are_held_to_1_2(self):
-        """#170 mirrors FHP: a dotted dataset version requires schemaVersion
-        "1.2"; records stating "1.0" or "1.1" keep the single-integer suffix."""
+        """#170 mirrors FHP: in the released FHGFF3 1.2 contract (v0.8.0, read from its
+        tag) a dotted dataset version requires schemaVersion "1.2"; records stating
+        "1.0" or "1.1" keep the single-integer suffix. FHGFF3 2.0 has the dotted
+        pattern from its first minor."""
+        released = check_conformance.load_schema("v0.8.0", "fhgff3.json")
+        validator = check_conformance.schema_validator(released)
+        old = dict(RICH, schema="https://w3id.org/fair-bioheaders/fhgff3/v0.8.0")
+        old["derivedFrom"] = [dict(GENOME, checksum="B" * 43 + "=")] + RICH["derivedFrom"][1:]
         for version in ("1.0", "1.1"):
             with self.subTest(schemaVersion=version):
-                record = changed("schemaVersion", version)
+                record = changed("schemaVersion", version, old)
                 record = changed("completeness.lineageDataset",
                                  "enterobacterales_odb12.2", record)
-                self.assertTrue(self.errors(record))
+                self.assertTrue(list(validator.iter_errors(record)))
         for dataset in ("enterobacterales_odb12.2", "bacteria_odb12.2"):
-            with self.subTest(dataset=dataset):
-                record = changed("schemaVersion", "1.2")
-                record = changed("completeness.lineageDataset", dataset, record)
-                self.assertEqual(self.errors(record), [])
+            for label, check, base, version in (("v0.8.0", validator, old, "1.2"),
+                                                ("2.0", self.validator, RICH, "2.0")):
+                with self.subTest(schema=label, dataset=dataset):
+                    record = changed("schemaVersion", version, base)
+                    record = changed("completeness.lineageDataset", dataset, record)
+                    self.assertEqual(list(check.iter_errors(record)), [])
         for dataset in ("primates_odb12.", "primates_odb.12", "primates_odb12..2",
                         "primates_odb12.2b", "Primates_odb12.2"):
-            with self.subTest(schemaVersion="1.2", dataset=dataset):
-                record = changed("schemaVersion", "1.2")
-                record = changed("completeness.lineageDataset", dataset, record)
+            with self.subTest(schemaVersion="2.0", dataset=dataset):
+                record = changed("completeness.lineageDataset", dataset)
                 self.assertTrue(self.errors(record))
 
     def test_genome_link_rule(self):
@@ -239,10 +267,14 @@ class FHGFF3ExampleTests(unittest.TestCase):
 
     EXAMPLES = ROOT / "examples" / "fhgff3"
 
-    @classmethod
-    def setUpClass(cls):
-        schema = json.loads((ROOT / "fhgff3.json").read_text(encoding="utf-8"))
-        cls.validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    @staticmethod
+    def errors(record):
+        """Errors under the contract the record cites (V1-V8): the examples cite the
+        authoring release, not the FHGFF3 2.0 contract prepared in this tree."""
+        _, release, name = check_conformance.select_record(record)
+        schema = check_conformance.load_schema(release, name)
+        return list(check_conformance.schema_validator(schema)
+                    .iter_errors(record))
 
     def metadata(self, name):
         data = (self.EXAMPLES / name).read_bytes()
@@ -257,7 +289,7 @@ class FHGFF3ExampleTests(unittest.TestCase):
             text = (self.EXAMPLES / name).read_text(encoding="utf-8")
             record = json.loads(text) if name.endswith(".json") else yaml.safe_load(text)
             with self.subTest(example=name):
-                self.assertEqual(list(self.validator.iter_errors(record)), [])
+                self.assertEqual(self.errors(record), [])
 
     def test_minimal_reference_adds_only_the_subject_and_the_link(self):
         record = json.loads((self.EXAMPLES / "minimal-reference.fhgff3.json").read_text())
@@ -275,7 +307,7 @@ class FHGFF3ExampleTests(unittest.TestCase):
             with self.subTest(example=name):
                 self.assertTrue(data.startswith(b"##gff-version 3\n#~"))
                 self.assertEqual(stated, computed)
-                errors = list(self.validator.iter_errors(record))
+                errors = self.errors(record)
                 if name == "header-invalid.fhgff3.gff3":
                     self.assertTrue(errors)
                     continue

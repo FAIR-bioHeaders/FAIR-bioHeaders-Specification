@@ -67,8 +67,17 @@ def contract_path(stem):
     return ROOT / TYPES[stem][0]
 
 
+def contract_bytes(stem):
+    """The exact bytes the template for ``stem`` is generated from. A released form
+    follows the authoring release, read from its tag when the working tree holds a
+    prepared later contract (make_cedar.load_registry)."""
+    if stem in DRAFT_STEMS:
+        return contract_path(stem).read_bytes()
+    return make_cedar.load_registry()[stem]["bytes"]
+
+
 def contract_schema(stem):
-    return json.loads(contract_path(stem).read_text(encoding="utf-8"))
+    return json.loads(contract_bytes(stem).decode("utf-8"))
 
 
 def entry_version(stem):
@@ -274,7 +283,7 @@ class CedarTemplateTests(unittest.TestCase):
     def test_embedded_schema_digest_matches_committed_bytes(self):
         for stem in STEMS:
             schema_file, _, _ = TYPES[stem]
-            digest = hashlib.sha256((ROOT / schema_file).read_bytes()).hexdigest()
+            digest = hashlib.sha256(contract_bytes(stem)).hexdigest()
             template = load_template(stem)
             for key in ("description", "schema:description"):
                 found = re.search(re.escape(make_cedar.SHA_MARKER) + r" ([0-9a-f]{64})",
@@ -419,7 +428,7 @@ class CedarTemplateTests(unittest.TestCase):
                              f"{stem}: filled export failed generated-template validation")
             flat = make_cedar.flatten_export(artifact)
             self.assertEqual(flat, record, f"{stem}: CEDAR export round trip lost data")
-            schema = json.loads((ROOT / schema_file).read_text(encoding="utf-8"))
+            schema = contract_schema(stem)
             Draft202012Validator.check_schema(schema)
             validator = Draft202012Validator(schema, format_checker=FormatChecker())
             errors = sorted(validator.iter_errors(flat), key=lambda e: e.json_path)
@@ -455,7 +464,7 @@ class CedarTemplateTests(unittest.TestCase):
             if stem == "fhgff3":
                 parent_checksum = record["derivedFrom"][0]["checksum"]
                 self.assertEqual(flat["derivedFrom"][0]["checksum"], parent_checksum)
-            schema = json.loads((ROOT / schema_file).read_text(encoding="utf-8"))
+            schema = contract_schema(stem)
             errors = list(Draft202012Validator(schema, format_checker=FormatChecker())
                           .iter_errors(flat))
             self.assertEqual(["'checksum' is a required property"],
@@ -1176,7 +1185,7 @@ class CedarToolkitPinTests(unittest.TestCase):
 class CedarPreReleaseGuardTests(unittest.TestCase):
     def test_missing_or_invalid_previous_publication_never_defaults_to_candidate(self):
         from unittest.mock import patch
-        for previous in (None, '', 'v9.9.9', 'v0.8.0'):
+        for previous in (None, '', 'v9.9.9', REGISTRY['current']):
             with self.subTest(previous=previous), tempfile.TemporaryDirectory() as directory:
                 registry = json.loads((ROOT / 'schemas/versions.json').read_text())
                 registry.pop('authoringRelease', None)

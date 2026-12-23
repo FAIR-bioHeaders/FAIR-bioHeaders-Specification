@@ -58,7 +58,7 @@ classes:
     description: >-
       An assembly accession that is either an INSDC assembly accession
       (GCA_/GCF_) or a community accession with a lowercase prefix.
-    is_a: AccessionID
+    is_a: LinkedAccessionID
     slot_usage:
       name:
         description: >-

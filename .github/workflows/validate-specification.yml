@@ -59,6 +59,13 @@ jobs:
         run: python scripts/validate_examples.py --schema fhp.json --examples examples/fhp
       - name: Validate the FHGFF3 schema and examples
         run: python scripts/validate_examples.py --schema fhgff3.json --examples examples/fhgff3
+      - name: Validate the examples that cite the prepared release
+        # Each prepared/ example cites the release being prepared, so it is checked
+        # against the working-tree schema of its type (specs/016).
+        run: |
+          python scripts/validate_examples.py --examples examples/prepared
+          python scripts/validate_examples.py --schema fhp.json --examples examples/fhp/prepared
+          python scripts/validate_examples.py --schema fhgff3.json --examples examples/fhgff3/prepared
 
       - name: Check LinkML validation equivalence
         run: python scripts/check_linkml.py

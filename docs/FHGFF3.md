@@ -98,6 +98,17 @@ GitHub URL of `fhgff3.json` on `main` or at a release tag, under either reposito
 with v0.5.0),
 quoted in YAML.
 
+FHGFF3 `'2.0'` is prepared on main for release v1.0.0 and not yet tagged
+([#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)). It cites
+`https://w3id.org/fair-bioheaders/fhgff3/v1.0.0` and requires, in addition: non-blank
+required strings and names, at least one named `metadataAuthor`, a `taxon.uri` in an NCBI Taxonomy
+or ITIS form, an ORCID iD only for a `Personal` and a ROR identifier only for an `Organizational`
+author, links with an accepted scheme (R14) and canonical checksums (R4); a `##species` directive is compared with an NCBI `taxon.uri` only (see Native directives below). A file that
+states an earlier version keeps its outcome (rules V2, V3 and V8). The full list and the
+migration steps are in [SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md). FHGM model contract 0.1
+([FHGM.md](FHGM.md)) names FHGFF3 `1.1` and `1.2` as its carriers; whether FHGFF3 `2.0` becomes an
+accepted carrier is open on #330.
+
 ### The genome link
 
 The genome is the one assembly the coordinates refer to.
@@ -145,7 +156,7 @@ not make the file invalid.
 
 | Header value | Native line | Comparison |
 | --- | --- | --- |
-| `taxon.uri` | `##species` | The numeric NCBI Taxonomy ID, whatever the URL form (`identifiers.org/taxonomy:9606`, NCBI's `wwwtax.cgi?id=9606`) |
+| `taxon.uri` | `##species` | The numeric NCBI Taxonomy ID, whatever the URL form (`identifiers.org/taxonomy:9606`, NCBI's `wwwtax.cgi?id=9606` or `datasets/taxonomy/9606/`, the OBO PURL `NCBITaxon_9606` over `http` or `https`). An ITIS `taxon.uri` (allowed from FHGFF3 2.0) has no NCBI taxid, so it is not compared |
 | `genomeReference.accession`, or the `annotates` item's `accessionID.name` | `#!genome-build-accession` | Exact, version included; a `NCBI_Assembly:`-style prefix is ignored |
 | `genomeReference.assemblyName` | `##genome-build`, `#!genome-build` | Exact, against the build name (the last word of the line) |
 

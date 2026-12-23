@@ -15,6 +15,10 @@ normative rules stay in [FORMAT.md](FORMAT.md), [SCHEMA-VERSIONS.md](SCHEMA-VERS
 - The minor versions released in v0.5.0 (FHR 2.1, FHP and FHGFF3 1.1) add only top-level
   extension fields ([FORMAT.md](FORMAT.md) R15, #197). Every finding below applies to them
   unchanged; where a finding names 2.0 or 1.0, it applies to 2.1 and 1.1 as well.
+- 2026-12-20: the next majors (FHR 3.0, FHP 2.0, FHGFF3 2.0) are prepared on main for v1.0.0
+  ([#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330),
+  [SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md)). They carry the GAP-1 constraints and the
+  GAP-2 decision; the earlier versions keep the behaviour recorded below.
 
 ## Status legend
 
@@ -30,8 +34,8 @@ normative rules stay in [FORMAT.md](FORMAT.md), [SCHEMA-VERSIONS.md](SCHEMA-VERS
 
 | ID | Finding | Normative text | Current schema | Current toolkit | Status | Target |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-1 | Required fields accept empty values (`genome: ""`, `taxon: {}`, `metadataAuthor: []`, `assemblyAuthor: [{}]`, `version: ""`) | [Required values are non-empty](SCHEMA-VERSIONS.md#required-values-are-non-empty) | FHR 2.0 / FHP 1.0 / FHGFF3 1.0 accept the empty forms | `main` warns without changing exit status (Tools#93); 0.8.1 does not warn | Release-gated (warnings) + Next major (constraints) | Warnings in 0.8.2; `minLength`/`minItems`/author name in the next major; `taxon.uri` with an NCBI Taxonomy or ITIS identifier required in the next major ([decided, #189](#gap-1-taxon-identifier-decided-189)) |
-| GAP-2 | `nameType: Organizational` with an ORCID iD validates | [JSON-LD, author typing and the accepted combination](JSONLD.md#json-ld) (J7) | Accepted under 2.0; no coupling between `nameType` and `uri` | Types from explicit `nameType` first, then ORCID/ROR/Agent (Tools#74/#79) | Documented + Decision pending | Decide in the next major whether to forbid the combination |
+| GAP-1 | Required fields accept empty values (`genome: ""`, `taxon: {}`, `metadataAuthor: []`, `assemblyAuthor: [{}]`, `version: ""`) | [Required values are non-empty](SCHEMA-VERSIONS.md#required-values-are-non-empty) | FHR 2.0 / FHP 1.0 / FHGFF3 1.0 accept the empty forms | `main` warns without changing exit status (Tools#93); 0.8.1 does not warn | Release-gated (warnings) + Next major (constraints, prepared for v1.0.0) | Warnings in 0.8.2; non-blank strings, `minItems`, required author name and a required NCBI Taxonomy or ITIS `taxon.uri` ([decided, #189](#gap-1-taxon-identifier-decided-189)) are in FHR 3.0, FHP 2.0 and FHGFF3 2.0 (#330) |
+| GAP-2 | `nameType: Organizational` with an ORCID iD validates | [JSON-LD, author typing and the accepted combination](JSONLD.md#json-ld) (J7) | Accepted under 2.0; no coupling between `nameType` and `uri` | Types from explicit `nameType` first, then ORCID/ROR/Agent (Tools#74/#79) | Documented (2.x, 1.x) + Decided for the next major | Forbidden in FHR 3.0, FHP 2.0 and FHGFF3 2.0: `Personal` takes only an ORCID iD, `Organizational` only a ROR identifier (#330) |
 | GAP-3 | G1 `##gff-version` grammar is under-specified | [FHGFF3 G1](FHGFF3.md) | Grammar is documentation only; schemas do not parse line 1 | `main` enforces the full grammar (Tools#91); 0.8.1 checks only the prefix | Release-gated | Ship in 0.8.2; then enable the deferred near-miss vectors |
 | GAP-4 | J1 and J4 disagree on root export terms (`@id`, `keywords`, `url`, `conformsTo`) | [JSON-LD reading rules](JSONLD.md#json-ld) | No schema effect | Canonical J1 sets them aside with a warning; J3/J4 reject them | Done (intended difference documented) | No change; keep the decision test/docs cross-check |
 | GAP-5 | Nothing asserts that schemas on `main` equal the current release tag | [Schema files on main](SCHEMA-VERSIONS.md#schema-files-on-main) | No schema effect | Byte-identity test; a missing tag now fails unless `preRelease` explicitly names it, and an existing tag clears the marker | Done | No further change |
@@ -157,6 +161,9 @@ Do not enable those vectors before the release: Spec CI runs the released toolki
 would go red.
 
 ## Next-major proposal outline
+
+*Status (2026-12-20): implemented for v1.0.0 by spec 016 (#330); see
+[SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md). The outline is kept as written.*
 
 A new major `schemaVersion` is required because these constraints invalidate records
 that are valid under 2.0. The proposal should specify, per type:

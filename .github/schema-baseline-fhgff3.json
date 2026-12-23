@@ -1,22 +1,5 @@
 {
   "$defs": {
-    "AccessionID": {
-      "additionalProperties": false,
-      "description": "Accession identifier",
-      "properties": {
-        "name": {
-          "description": "Accession name",
-          "type": "string"
-        },
-        "url": {
-          "description": "Accession URL",
-          "format": "uri",
-          "type": "string"
-        }
-      },
-      "title": "AccessionID",
-      "type": "object"
-    },
     "AnnotatesAny": {
       "description": "A derivedFrom item with the relationship annotates",
       "properties": {
@@ -45,28 +28,6 @@
       ],
       "type": "object"
     },
-    "Author": {
-      "additionalProperties": false,
-      "description": "Person or organization; uri is an ORCID URI",
-      "properties": {
-        "name": {
-          "description": "Name of the person or organization",
-          "type": "string"
-        },
-        "nameType": {
-          "$ref": "#/$defs/NameType",
-          "description": "Whether the author is a person (Personal) or an organization (Organizational), as DataCite nameType"
-        },
-        "uri": {
-          "description": "ORCID URI",
-          "format": "uri",
-          "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",
-          "type": "string"
-        }
-      },
-      "title": "Author",
-      "type": "object"
-    },
     "BuscoMode": {
       "description": "BUSCO run modes",
       "enum": [
@@ -76,6 +37,45 @@
       ],
       "title": "BuscoMode",
       "type": "string"
+    },
+    "CanonicalDerivedFrom": {
+      "additionalProperties": false,
+      "description": "Link to a parent file by its canonical FHR-family checksum (FORMAT.md R4)",
+      "properties": {
+        "accessionID": {
+          "$ref": "#/$defs/LinkedAccessionID",
+          "description": "Accession of the parent file"
+        },
+        "checksum": {
+          "description": "FHR-family checksum of the parent file",
+          "maxLength": 44,
+          "minLength": 44,
+          "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+          "type": "string"
+        },
+        "headerType": {
+          "$ref": "#/$defs/HeaderType",
+          "description": "FAIR-bioHeaders type of the parent file"
+        },
+        "relationship": {
+          "$ref": "#/$defs/DerivationRelationship",
+          "description": "How this file relates to the parent. Provisional vocabulary: a PROV-O or Relation Ontology mapping is pending a maintainer decision (FAIR-bioHeaders-Specification#54)."
+        },
+        "seqcol_id": {
+          "description": "Sequence collection digest of the parent, if supplied",
+          "maxLength": 32,
+          "minLength": 32,
+          "pattern": "^[A-Za-z0-9_-]{32}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "headerType",
+        "checksum",
+        "relationship"
+      ],
+      "title": "CanonicalDerivedFrom",
+      "type": "object"
     },
     "Completeness": {
       "additionalProperties": false,
@@ -102,6 +102,9 @@
         },
         "lineageDataset": {
           "description": "BUSCO lineage dataset, including its version suffix; one or more dot-separated numeric version components are allowed, as BUSCO datasets are re-released (for example odb12.2)",
+          "not": {
+            "pattern": "\n"
+          },
           "pattern": "^[a-z0-9_]+_odb[0-9]+(\\.[0-9]+)*$",
           "type": "string"
         },
@@ -143,45 +146,6 @@
       "title": "DerivationRelationship",
       "type": "string"
     },
-    "DerivedFrom": {
-      "additionalProperties": false,
-      "description": "Link to a parent file by its FHR-family checksum (specs/004-shared-core-schema FR-003). Provisional until the relationship vocabulary is decided (FAIR-bioHeaders-Specification#54).",
-      "properties": {
-        "accessionID": {
-          "$ref": "#/$defs/AccessionID",
-          "description": "Accession of the parent file"
-        },
-        "checksum": {
-          "description": "FHR-family checksum of the parent file",
-          "maxLength": 44,
-          "minLength": 44,
-          "pattern": "^[A-Za-z0-9+/]{43}=$",
-          "type": "string"
-        },
-        "headerType": {
-          "$ref": "#/$defs/HeaderType",
-          "description": "FAIR-bioHeaders type of the parent file"
-        },
-        "relationship": {
-          "$ref": "#/$defs/DerivationRelationship",
-          "description": "How this file relates to the parent. Provisional vocabulary: a PROV-O or Relation Ontology mapping is pending a maintainer decision (FAIR-bioHeaders-Specification#54)."
-        },
-        "seqcol_id": {
-          "description": "Sequence collection digest of the parent, if supplied",
-          "maxLength": 32,
-          "minLength": 32,
-          "pattern": "^[A-Za-z0-9_-]{32}$",
-          "type": "string"
-        }
-      },
-      "required": [
-        "headerType",
-        "checksum",
-        "relationship"
-      ],
-      "title": "DerivedFrom",
-      "type": "object"
-    },
     "FHGFF3": {
       "additionalProperties": false,
       "allOf": [
@@ -217,76 +181,6 @@
               }
             }
           }
-        },
-        {
-          "description": "A record that states schemaVersion 1.0 has no extension fields (docs/SCHEMA-VERSIONS.md)",
-          "if": {
-            "properties": {
-              "schemaVersion": {
-                "const": "1.0"
-              }
-            },
-            "required": [
-              "schemaVersion"
-            ]
-          },
-          "then": {
-            "propertyNames": {
-              "not": {
-                "pattern": "^x-"
-              }
-            }
-          }
-        },
-        {
-          "description": "A record that states schemaVersion 1.0 has no dotted BUSCO dataset version (#170; docs/SCHEMA-VERSIONS.md)",
-          "if": {
-            "properties": {
-              "schemaVersion": {
-                "const": "1.0"
-              }
-            },
-            "required": [
-              "schemaVersion",
-              "completeness"
-            ]
-          },
-          "then": {
-            "properties": {
-              "completeness": {
-                "properties": {
-                  "lineageDataset": {
-                    "pattern": "^[a-z0-9_]+_odb[0-9]+$"
-                  }
-                }
-              }
-            }
-          }
-        },
-        {
-          "description": "A record that states schemaVersion 1.1 has no dotted BUSCO dataset version (#170; docs/SCHEMA-VERSIONS.md)",
-          "if": {
-            "properties": {
-              "schemaVersion": {
-                "const": "1.1"
-              }
-            },
-            "required": [
-              "schemaVersion",
-              "completeness"
-            ]
-          },
-          "then": {
-            "properties": {
-              "completeness": {
-                "properties": {
-                  "lineageDataset": {
-                    "pattern": "^[a-z0-9_]+_odb[0-9]+$"
-                  }
-                }
-              }
-            }
-          }
         }
       ],
       "anyOf": [
@@ -316,22 +210,28 @@
       },
       "properties": {
         "accessionID": {
-          "$ref": "#/$defs/AccessionID",
+          "$ref": "#/$defs/LinkedAccessionID",
           "description": "Accession of the annotation"
         },
         "annotation": {
           "description": "Name of the annotation",
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
           "type": "string"
         },
         "annotationProtocol": {
-          "description": "Annotation protocol or workflow reference URI",
+          "description": "Annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
         },
         "annotationSoftware": {
           "description": "Software that produced or processed the annotation",
           "items": {
-            "$ref": "#/$defs/Software"
+            "$ref": "#/$defs/NamedSoftware"
           },
           "type": "array"
         },
@@ -339,7 +239,7 @@
           "description": "sha2-512/256 checksum value for hashing",
           "maxLength": 44,
           "minLength": 44,
-          "pattern": "^[A-Za-z0-9+/]{43}=$",
+          "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
           "type": "string"
         },
         "completeness": {
@@ -354,7 +254,7 @@
         "derivedFrom": {
           "description": "Parent FAIR-bioHeaders files, by checksum. An item with header type FHR and relationship annotates is the annotated genome (at most one)",
           "items": {
-            "$ref": "#/$defs/DerivedFrom"
+            "$ref": "#/$defs/CanonicalDerivedFrom"
           },
           "type": "array"
         },
@@ -380,7 +280,10 @@
         "identifier": {
           "description": "Identifiers of the annotation",
           "items": {
-            "pattern": "^[A-Za-z0-9._-]+:.+$",
+            "not": {
+              "pattern": "\n"
+            },
+            "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
             "type": "string"
           },
           "type": "array"
@@ -388,14 +291,19 @@
         "metadataAuthor": {
           "description": "Authors of the FHGFF3 instance",
           "items": {
-            "$ref": "#/$defs/Author"
+            "$ref": "#/$defs/NamedAuthor"
           },
+          "minItems": 1,
           "type": "array"
         },
         "relatedLink": {
-          "description": "Related URLs to the annotation",
+          "description": "Related URLs to the annotation. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "items": {
             "format": "uri",
+            "not": {
+              "pattern": "\n"
+            },
+            "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
             "type": "string"
           },
           "type": "array"
@@ -406,22 +314,26 @@
         },
         "schema": {
           "description": "URL of the FHGFF3 JSON Schema this record follows (raw-main, a release's raw tag URL or its w3id URL; docs/SCHEMA-VERSIONS.md); it identifies the header type (FR-010)",
+          "not": {
+            "pattern": "\n"
+          },
           "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhgff3\\.json|https://w3id\\.org/fair-bioheaders/fhgff3/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$",
           "type": "string"
         },
         "schemaVersion": {
-          "description": "Version of the FHGFF3 schema contract (\"MAJOR.MINOR\"); 1.1 (extension fields) from v0.5; 1.2 (dotted BUSCO dataset versions) from v0.6",
+          "description": "Version of the FHGFF3 schema contract (\"MAJOR.MINOR\"); 1.1 (extension fields) from v0.5; 1.2 (dotted BUSCO dataset versions) from v0.6; 2.0 from v1.0 (docs/SCHEMA-CHANGES-v1.0.md)",
           "enum": [
-            "1.0",
-            "1.1",
-            "1.2"
+            "2.0"
           ],
           "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
           "type": "string"
         },
         "scholarlyArticle": {
           "description": "Scholarly article where the annotation was published",
-          "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
           "type": "string"
         },
         "soVersion": {
@@ -431,16 +343,18 @@
         "source": {
           "description": "Sources of the annotation that are not FAIR-bioHeaders files, such as an annotation release or evidence set, as asserted by the producer; never verified by checksum",
           "items": {
-            "$ref": "#/$defs/Source"
+            "$ref": "#/$defs/NamedSource"
           },
           "type": "array"
         },
         "taxon": {
-          "$ref": "#/$defs/Taxon",
+          "$ref": "#/$defs/IdentifiedTaxon",
           "description": "Species name and URL of the species information at identifiers.org"
         },
         "version": {
           "description": "Version of the annotation",
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
           "type": "string"
         },
         "voucherSpecimen": {
@@ -477,7 +391,10 @@
         },
         "featureType": {
           "description": "Feature type as written in column 3 (an SO term name or accession)",
-          "pattern": "^\\S+$",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
           "type": "string"
         }
       },
@@ -494,7 +411,10 @@
       "properties": {
         "accession": {
           "description": "Assembly accession with its version, as published",
-          "pattern": "^\\S+$",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
           "type": "string"
         },
         "assemblyName": {
@@ -527,6 +447,53 @@
       "title": "HeaderType",
       "type": "string"
     },
+    "IdentifiedTaxon": {
+      "additionalProperties": false,
+      "description": "Species name and the URL of its NCBI Taxonomy or ITIS identifier",
+      "properties": {
+        "name": {
+          "description": "Name of the species",
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
+          "type": "string"
+        },
+        "uri": {
+          "description": "Required taxonomy identifier: an NCBI Taxonomy taxid as https://identifiers.org/taxonomy:<taxid>, http://purl.obolibrary.org/obo/NCBITaxon_<taxid> (or https), https://www.ncbi.nlm.nih.gov/datasets/taxonomy/<taxid>/ or https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=<taxid>, or an ITIS TSN as https://www.itis.gov/servlet/SingleRpt/SingleRpt?search_topic=TSN&search_value=<TSN>. The URL form names the system; NCBI taxids and ITIS TSNs are different numbers.",
+          "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^(?:(?:https://identifiers\\.org/taxonomy:|https?://purl\\.obolibrary\\.org/obo/NCBITaxon_|https://www\\.ncbi\\.nlm\\.nih\\.gov/Taxonomy/Browser/wwwtax\\.cgi\\?id=|https://www\\.itis\\.gov/servlet/SingleRpt/SingleRpt\\?search_topic=TSN&search_value=)[1-9][0-9]*|https://www\\.ncbi\\.nlm\\.nih\\.gov/datasets/taxonomy/[1-9][0-9]*/)$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uri"
+      ],
+      "title": "IdentifiedTaxon",
+      "type": "object"
+    },
+    "LinkedAccessionID": {
+      "additionalProperties": false,
+      "description": "Accession identifier whose url has an accepted link scheme (FORMAT.md R14)",
+      "properties": {
+        "name": {
+          "description": "Accession name",
+          "type": "string"
+        },
+        "url": {
+          "description": "Accession URL. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
+          "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
+          "type": "string"
+        }
+      },
+      "title": "LinkedAccessionID",
+      "type": "object"
+    },
     "NameType": {
       "description": "Kind of author, with the values of DataCite nameType",
       "enum": [
@@ -536,24 +503,110 @@
       "title": "NameType",
       "type": "string"
     },
-    "Software": {
+    "NamedAuthor": {
       "additionalProperties": false,
-      "description": "Software with its version and options.",
+      "allOf": [
+        {
+          "description": "An author with nameType Personal has a uri that is an ORCID iD (#330 item 6)",
+          "if": {
+            "properties": {
+              "nameType": {
+                "const": "Personal"
+              }
+            },
+            "required": [
+              "nameType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "uri": {
+                "not": {
+                  "pattern": "\n"
+                },
+                "pattern": "^https://orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+              }
+            }
+          }
+        },
+        {
+          "description": "An author with nameType Organizational has a uri that is a ROR identifier (#330 item 6)",
+          "if": {
+            "properties": {
+              "nameType": {
+                "const": "Organizational"
+              }
+            },
+            "required": [
+              "nameType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "uri": {
+                "not": {
+                  "pattern": "\n"
+                },
+                "pattern": "^https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}$"
+              }
+            }
+          }
+        }
+      ],
+      "description": "Person or organization with a name; uri is an ORCID iD or a ROR identifier",
+      "properties": {
+        "name": {
+          "description": "Name of the person or organization",
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
+          "type": "string"
+        },
+        "nameType": {
+          "$ref": "#/$defs/NameType",
+          "description": "Whether the author is a person (Personal) or an organization (Organizational), as DataCite nameType"
+        },
+        "uri": {
+          "description": "ORCID iD of a person or ROR identifier of an organization; with nameType Personal only an ORCID iD, with Organizational only a ROR identifier",
+          "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^https://(?:orcid\\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]|ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2})$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "NamedAuthor",
+      "type": "object"
+    },
+    "NamedSoftware": {
+      "additionalProperties": false,
+      "description": "Software with a non-blank name, its version and options",
       "properties": {
         "commandLineOption": {
           "description": "Command-line options given to the software, in order",
           "items": {
+            "minLength": 1,
+            "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
             "type": "string"
           },
           "type": "array"
         },
         "name": {
           "description": "Name of the software",
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
           "type": "string"
         },
         "uri": {
-          "description": "URI of the software",
+          "description": "URI of the software. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
         },
         "version": {
@@ -564,12 +617,12 @@
       "required": [
         "name"
       ],
-      "title": "Software",
+      "title": "NamedSoftware",
       "type": "object"
     },
-    "Source": {
+    "NamedSource": {
       "additionalProperties": false,
-      "description": "A source of sequences that is not a FAIR-bioHeaders file: a database release, set, annotation run or other contribution",
+      "description": "A source of sequences with a non-blank name",
       "properties": {
         "assemblyAccession": {
           "description": "Genome assembly accession that the source states for this set; an assertion by the source, not a checksum link",
@@ -581,6 +634,8 @@
         },
         "name": {
           "description": "Name of the database, resource or contribution",
+          "minLength": 1,
+          "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
           "type": "string"
         },
         "release": {
@@ -597,37 +652,23 @@
           "type": "string"
         },
         "url": {
-          "description": "URL of the source or set",
+          "description": "URL of the source or set. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
           "format": "uri",
+          "not": {
+            "pattern": "\n"
+          },
+          "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
           "type": "string"
         }
       },
       "required": [
         "name"
       ],
-      "title": "Source",
-      "type": "object"
-    },
-    "Taxon": {
-      "additionalProperties": false,
-      "description": "Species name and taxonomy URI",
-      "properties": {
-        "name": {
-          "description": "Name of the species",
-          "type": "string"
-        },
-        "uri": {
-          "description": "Taxonomy URI",
-          "format": "uri",
-          "pattern": "^https://identifiers\\.org/taxonomy:[0-9]+$",
-          "type": "string"
-        }
-      },
-      "title": "Taxon",
+      "title": "NamedSource",
       "type": "object"
     }
   },
-  "$id": "https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/main/fhgff3.json",
+  "$id": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "allOf": [
@@ -663,76 +704,6 @@
           }
         }
       }
-    },
-    {
-      "description": "A record that states schemaVersion 1.0 has no extension fields (docs/SCHEMA-VERSIONS.md)",
-      "if": {
-        "properties": {
-          "schemaVersion": {
-            "const": "1.0"
-          }
-        },
-        "required": [
-          "schemaVersion"
-        ]
-      },
-      "then": {
-        "propertyNames": {
-          "not": {
-            "pattern": "^x-"
-          }
-        }
-      }
-    },
-    {
-      "description": "A record that states schemaVersion 1.0 has no dotted BUSCO dataset version (#170; docs/SCHEMA-VERSIONS.md)",
-      "if": {
-        "properties": {
-          "schemaVersion": {
-            "const": "1.0"
-          }
-        },
-        "required": [
-          "schemaVersion",
-          "completeness"
-        ]
-      },
-      "then": {
-        "properties": {
-          "completeness": {
-            "properties": {
-              "lineageDataset": {
-                "pattern": "^[a-z0-9_]+_odb[0-9]+$"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "description": "A record that states schemaVersion 1.1 has no dotted BUSCO dataset version (#170; docs/SCHEMA-VERSIONS.md)",
-      "if": {
-        "properties": {
-          "schemaVersion": {
-            "const": "1.1"
-          }
-        },
-        "required": [
-          "schemaVersion",
-          "completeness"
-        ]
-      },
-      "then": {
-        "properties": {
-          "completeness": {
-            "properties": {
-              "lineageDataset": {
-                "pattern": "^[a-z0-9_]+_odb[0-9]+$"
-              }
-            }
-          }
-        }
-      }
     }
   ],
   "anyOf": [
@@ -762,22 +733,28 @@
   },
   "properties": {
     "accessionID": {
-      "$ref": "#/$defs/AccessionID",
+      "$ref": "#/$defs/LinkedAccessionID",
       "description": "Accession of the annotation"
     },
     "annotation": {
       "description": "Name of the annotation",
+      "minLength": 1,
+      "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
       "type": "string"
     },
     "annotationProtocol": {
-      "description": "Annotation protocol or workflow reference URI",
+      "description": "Annotation protocol or workflow reference URI. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "format": "uri",
+      "not": {
+        "pattern": "\n"
+      },
+      "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
       "type": "string"
     },
     "annotationSoftware": {
       "description": "Software that produced or processed the annotation",
       "items": {
-        "$ref": "#/$defs/Software"
+        "$ref": "#/$defs/NamedSoftware"
       },
       "type": "array"
     },
@@ -785,7 +762,7 @@
       "description": "sha2-512/256 checksum value for hashing",
       "maxLength": 44,
       "minLength": 44,
-      "pattern": "^[A-Za-z0-9+/]{43}=$",
+      "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
       "type": "string"
     },
     "completeness": {
@@ -800,7 +777,7 @@
     "derivedFrom": {
       "description": "Parent FAIR-bioHeaders files, by checksum. An item with header type FHR and relationship annotates is the annotated genome (at most one)",
       "items": {
-        "$ref": "#/$defs/DerivedFrom"
+        "$ref": "#/$defs/CanonicalDerivedFrom"
       },
       "type": "array"
     },
@@ -826,7 +803,10 @@
     "identifier": {
       "description": "Identifiers of the annotation",
       "items": {
-        "pattern": "^[A-Za-z0-9._-]+:.+$",
+        "not": {
+          "pattern": "\n"
+        },
+        "pattern": "^[A-Za-z0-9._\\-]+:[^\\n\\r\\u2028\\u2029]*[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff][^\\n\\r\\u2028\\u2029]*$",
         "type": "string"
       },
       "type": "array"
@@ -834,14 +814,19 @@
     "metadataAuthor": {
       "description": "Authors of the FHGFF3 instance",
       "items": {
-        "$ref": "#/$defs/Author"
+        "$ref": "#/$defs/NamedAuthor"
       },
+      "minItems": 1,
       "type": "array"
     },
     "relatedLink": {
-      "description": "Related URLs to the annotation",
+      "description": "Related URLs to the annotation. The value has an accepted link scheme (docs/FORMAT.md R14): http, https or ftp with // and then a character other than / ? # : @ . - (a first-character check, not a host parse), or a urn:, doi: or info: identifier, in printable ASCII (percent-encode anything else).",
       "items": {
         "format": "uri",
+        "not": {
+          "pattern": "\n"
+        },
+        "pattern": "^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&'\\(\\)*+,;=\\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$",
         "type": "string"
       },
       "type": "array"
@@ -852,22 +837,26 @@
     },
     "schema": {
       "description": "URL of the FHGFF3 JSON Schema this record follows (raw-main, a release's raw tag URL or its w3id URL; docs/SCHEMA-VERSIONS.md); it identifies the header type (FR-010)",
+      "not": {
+        "pattern": "\n"
+      },
       "pattern": "^(https://raw\\.githubusercontent\\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\\.[0-9]+\\.[0-9]+)/fhgff3\\.json|https://w3id\\.org/fair-bioheaders/fhgff3/v[0-9]+\\.[0-9]+\\.[0-9]+/?)$",
       "type": "string"
     },
     "schemaVersion": {
-      "description": "Version of the FHGFF3 schema contract (\"MAJOR.MINOR\"); 1.1 (extension fields) from v0.5; 1.2 (dotted BUSCO dataset versions) from v0.6",
+      "description": "Version of the FHGFF3 schema contract (\"MAJOR.MINOR\"); 1.1 (extension fields) from v0.5; 1.2 (dotted BUSCO dataset versions) from v0.6; 2.0 from v1.0 (docs/SCHEMA-CHANGES-v1.0.md)",
       "enum": [
-        "1.0",
-        "1.1",
-        "1.2"
+        "2.0"
       ],
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
       "type": "string"
     },
     "scholarlyArticle": {
       "description": "Scholarly article where the annotation was published",
-      "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/\\S+$",
+      "not": {
+        "pattern": "\n"
+      },
+      "pattern": "^10\\.[0-9]+(\\.[0-9]+)*/[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+$",
       "type": "string"
     },
     "soVersion": {
@@ -877,16 +866,18 @@
     "source": {
       "description": "Sources of the annotation that are not FAIR-bioHeaders files, such as an annotation release or evidence set, as asserted by the producer; never verified by checksum",
       "items": {
-        "$ref": "#/$defs/Source"
+        "$ref": "#/$defs/NamedSource"
       },
       "type": "array"
     },
     "taxon": {
-      "$ref": "#/$defs/Taxon",
+      "$ref": "#/$defs/IdentifiedTaxon",
       "description": "Species name and URL of the species information at identifiers.org"
     },
     "version": {
       "description": "Version of the annotation",
+      "minLength": 1,
+      "pattern": "[^\\t-\\r \\x1c-\\x1f\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]",
       "type": "string"
     },
     "voucherSpecimen": {

@@ -2,6 +2,54 @@
 
 ## Unreleased
 
+- **Next major contracts, prepared for v1.0.0 (not tagged; #330, spec 016):** FHR
+  `schemaVersion` `"3.0"`, FHP `"2.0"` and FHGFF3 `"2.0"`; FHT stays `"1.0"` and FHGM model
+  contract 0.1 is unchanged (FHGFF3 2.0 is not yet an FHGM carrier). Required strings, names
+  and string list items are non-blank (FHT 1.0 pattern); author lists have at least one named
+  author; `taxon.uri` is required in one of six NCBI Taxonomy (identifiers.org, OBO PURL over
+  http or https, NCBI Datasets, NCBI browser) or ITIS URL forms; author `uri` is an ORCID iD or a
+  ROR identifier, matched to `nameType`; link fields carry the R14 pattern (printable ASCII, an
+  accepted scheme and, after `//`, a first character that can start a host); FHR `schema` is constrained to FAIR-bioHeaders FHR URLs;
+  root and `derivedFrom` checksums have the canonical base64 pattern (R4); FHR `vitalStats`
+  descriptions use the R16 wording (#257); each contract's `$id` is its versioned w3id URL (#246).
+  `schemas/versions.json` adds the v1.0.0 row under the pre-release exception
+  (`authoringRelease` stays v0.6.0; `examples/**/prepared/` cite v1.0.0). The LinkML models
+  express the new constraints through subclasses in `schemas/major.yaml` and
+  `schemas/major-shared.yaml`. Migration, including parent-link order and material without a
+  species taxid: docs/SCHEMA-CHANGES-v1.0.md.
+- R11 is an error on FASTA header lines (`;~`) of records that state FHR 3.0 or FHP 2.0 or later
+  (any raw `>` or `@` byte, YAML block indicators and comments included) and stays a warning for
+  earlier or unreadable versions and a recommendation for `;` comments; SCHEMA-VERSIONS states how a format rule is keyed to the stated version.
+  R14 and R15 name the new majors.
+- New selection rule V8: a raw-main citation, or for FHR any other string `schema` value (V5),
+  that states an earlier major is checked against the last release of that major (v0.8.0), held
+  to its stated minor, with a deprecation warning that names the stated version and that release
+  (for example `read as FHGFF3 1.0 (v0.8.0)`), so existing raw-main files keep their outcome when
+  raw-main moves to the new majors. The V6 example warning names the current FHR version.
+- 155 new conformance vectors (478 in all) for the new constraints, R11, R14 and V8; no existing
+  vector changes. The pinned toolkit 0.12.0 does not register v1.0.0, which
+  `conformance/toolkit-pin.json` lists under `unsupportedReleases`: the converter must report
+  those vectors as an unsupported version, and any other unexpected unsupported-version answer
+  is a mismatch. `check_conformance.py` checks R11 without a toolkit.
+- Maintainer decision (David Molik, #331): the three noncanonical-checksum rejections are all R4
+  (`R4.non-canonical-checksum`). `fhp-fasta-fhp2-noncanonical-parent` and
+  `fhgff3-fhgff3v2-noncanonical-genome-checksum` move from P1 and G2 to R4; verdicts are
+  unchanged. P1 and G2 keep the structural constraints. The `fhgff3-fhgff3v2-taxon-itis`
+  description states that mixed ITIS/NCBI authorities are not compared (a mixed-authority
+  warning), that two ITIS taxa compare by TSN, and that the NCBI comparison is unchanged.
+- The new majors use no bare `.` and no `\S` in patterns (both differ between engines), and
+  every `$`-anchored string pattern without a `maxLength`, `enum` or `const` beside it has
+  `not: {pattern: "\n"}`, the guard `propertyNames` already uses: Python `re`, PCRE and Java
+  match `$` before a final line feed, so without it those hosts accept a value with one appended
+  (#331). No verdict changes under ECMA-262. FHT 1.0 keeps its `(?![\s\S])` lookaheads.
+- Scripts and tests validate contracts with the ECMA-262 pattern shim
+  (`check_conformance.schema_validator`, which now also gives `.` its ECMA meaning); `validate_examples.py` rejects an example whose
+  selected type differs from `--schema`; tests that need a release tag fail in CI instead of
+  skipping.
+- CEDAR generation reads the authoring release's contract bytes from its tag, and example,
+  MIxS and NPP projection checks validate against the contract a record cites, so the v0.6.0
+  authoring examples stay checked while main carries v1.0.0. Draft profiles are rebased on
+  FHR 3.0. The INSDC coverage review is re-pinned (assessment v7).
 - Assessment report contract 1.1.0 (feature 010,
   `specs/010-fair-header-assessment/contracts/assessment-report.schema.json`): adds the
   `not_assessed` reason `limit-outcome` for a header that is an R13 limit outcome, which

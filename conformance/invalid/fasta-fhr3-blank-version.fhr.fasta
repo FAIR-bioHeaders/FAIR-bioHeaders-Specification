@@ -1,0 +1,18 @@
+;~schema: https://w3id.org/fair-bioheaders/fhr/v1.0.0
+;~schemaVersion: '3.0'
+;~genome: Synthetic FHR conformance genome
+;~taxon:
+;~  name: Homo sapiens
+;~  uri: https://identifiers.org/taxonomy:9606
+;~version: '　'
+;~metadataAuthor:
+;~- name: Synthetic metadata author (placeholder)
+;~assemblyAuthor:
+;~- name: Synthetic assembly author (placeholder)
+;~dateCreated: '2026-12-20'
+;~masking: not-masked
+;~documentation: 'Synthetic FHR 3.0 conformance vector; not a real assembly.'
+;~checksum: vk+fuo/Cu7sJZGi6pDCCLkGZQQKG0NzDNMJix7DbSIQ=
+>Contig1 synthetic sequence
+ACGTACGTAC
+GGTTAACCAT
