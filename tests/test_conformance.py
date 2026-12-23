@@ -210,6 +210,18 @@ class ConformanceTests(unittest.TestCase):
     def test_manifest_fields(self):
         required = json.loads((ROOT / "fhr.json").read_text())["required"]
         for vector in self.manifest["vectors"]:
+            # Traceability (conformance/README.md): valid vectors cite `rules` and a
+            # `description`; invalid vectors cite one `rule` and a `reason`.
+            if vector["expected"] == "valid":
+                self.assertTrue(vector["rules"], vector["id"])
+                self.assertLessEqual(set(vector["rules"]), self.manifest["rules"].keys(),
+                                     vector["id"])
+                self.assertTrue(vector["description"].strip(), vector["id"])
+                self.assertFalse({"rule", "reason"} & vector.keys(), vector["id"])
+            else:
+                self.assertIn(vector["rule"], self.manifest["rules"], vector["id"])
+                self.assertTrue(vector["reason"].strip(), vector["id"])
+                self.assertFalse({"rules", "description"} & vector.keys(), vector["id"])
             self.assertIn(vector["format"],
                           {"fasta", "gfa", "microdata", "jsonld", "fhp-fasta", "fhgff3"})
             self.assertTrue((CONFORMANCE / vector["file"]).is_file(), vector["file"])
