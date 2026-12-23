@@ -31,6 +31,12 @@
   `conformance/toolkit-pin.json` lists under `unsupportedReleases`: the converter must report
   those vectors as an unsupported version, and any other unexpected unsupported-version answer
   is a mismatch. `check_conformance.py` checks R11 without a toolkit.
+- Maintainer decision (David Molik, #331): the three noncanonical-checksum rejections are all R4
+  (`R4.non-canonical-checksum`). `fhp-fasta-fhp2-noncanonical-parent` and
+  `fhgff3-fhgff3v2-noncanonical-genome-checksum` move from P1 and G2 to R4; verdicts are
+  unchanged. P1 and G2 keep the structural constraints. The `fhgff3-fhgff3v2-taxon-itis`
+  description states that mixed ITIS/NCBI authorities are not compared (a mixed-authority
+  warning), that two ITIS taxa compare by TSN, and that the NCBI comparison is unchanged.
 - The new majors use no bare `.` and no `\S` in patterns (both differ between engines), and
   every `$`-anchored string pattern without a `maxLength`, `enum` or `const` beside it has
   `not: {pattern: "\n"}`, the guard `propertyNames` already uses: Python `re`, PCRE and Java

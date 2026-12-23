@@ -3801,7 +3801,7 @@
       "rules": [
         "G2"
       ],
-      "description": "An ITIS taxon.uri with an NCBI ##species directive: the directive comparison is skipped for ITIS, so the file is valid.",
+      "description": "An ITIS taxon.uri with an NCBI ##species directive: the two authorities are not directly comparable, so no mapping is inferred and the engine gives a mixed-authority warning; the file is valid. When both identify ITIS taxa their TSNs are compared; the NCBI comparison is unchanged.",
       "checksum": "IgonmUJApu+ZK17sfosNwdAOVOgXLhc+pdjx7rflqFs=",
       "metadata": {
         "annotation": "Synthetic FHGFF3 conformance annotation",
@@ -8432,8 +8432,8 @@
       "format": "fhp-fasta",
       "compressed": false,
       "expected": "invalid",
-      "rule": "P1",
-      "reason": "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema pattern. The v1.0.0 FHP schema the record cites rejects it.",
+      "rule": "R4",
+      "reason": "A derivedFrom checksum that sets an unused base64 bit: a noncanonical encoding, diagnosed as R4.non-canonical-checksum (also a schema pattern). The v1.0.0 FHP schema the record cites rejects it.",
       "metadata": {
         "schema": "https://w3id.org/fair-bioheaders/fhp/v1.0.0",
         "schemaVersion": "2.0",
@@ -8699,8 +8699,8 @@
       "format": "fhgff3",
       "compressed": false,
       "expected": "invalid",
-      "rule": "G2",
-      "reason": "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema pattern. The v1.0.0 FHGFF3 schema the record cites rejects it.",
+      "rule": "R4",
+      "reason": "A derivedFrom checksum that sets an unused base64 bit: a noncanonical encoding, diagnosed as R4.non-canonical-checksum (also a schema pattern). The v1.0.0 FHGFF3 schema the record cites rejects it.",
       "metadata": {
         "schema": "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0",
         "schemaVersion": "2.0",

@@ -2101,6 +2101,10 @@ def build_type_line_endings():
                     'the exact CR/mixed bytes. The original bytes are unchanged by validation.')
 
 
+PARENT_R4 = {"fhp-fasta-fhp2-noncanonical-parent",
+             "fhgff3-fhgff3v2-noncanonical-genome-checksum"}
+
+
 def self_check():
     names = set()
     for entry in VALID + INVALID:
@@ -2132,7 +2136,10 @@ def self_check():
             stated, computed = reference_checksum(data, entry["kind"])
         except (ValueError, UnicodeDecodeError):
             continue
-        if entry["rule"] in {"R1", "R3", "R4"}:
+        if entry["name"] in PARENT_R4:
+            # R4 on a derivedFrom checksum: the root checksum is canonical and correct.
+            assert stated == computed, entry["name"]
+        elif entry["rule"] in {"R1", "R3", "R4"}:
             assert stated != computed, entry["name"]
 
 
@@ -2630,8 +2637,10 @@ def build_next_major():
                "NCBI taxid.", after=[species])
     next_valid("fhgff3-fhgff3v2-taxon-itis", "fhgff3",
                next_record(gff, taxon={"name": "Homo sapiens", "uri": TAXON_FORMS["itis"]}),
-               ["G2"], "An ITIS taxon.uri with an NCBI ##species directive: the directive "
-               "comparison is skipped for ITIS, so the file is valid.", after=[species])
+               ["G2"], "An ITIS taxon.uri with an NCBI ##species directive: the two authorities "
+               "are not directly comparable, so no mapping is inferred and the engine gives a "
+               "mixed-authority warning; the file is valid. When both identify ITIS taxa their "
+               "TSNs are compared; the NCBI comparison is unchanged.", after=[species])
     next_valid("fhgff3-fhgff3v2-taxon-ncbi-datasets", "fhgff3",
                next_record(gff, taxon={"name": "Homo sapiens",
                                        "uri": TAXON_FORMS["ncbi-datasets"]}),
@@ -2947,8 +2956,9 @@ def build_next_major():
         parent = "parent" if kind == "fhp-fasta" else "genome-checksum"
         rejected(f"{prefix}-noncanonical-{parent}", kind, {"derivedFrom": [
             {"headerType": "FHR", "checksum": parent_b, "relationship": rel}]},
-                 "A derivedFrom checksum that sets an unused base64 bit (R4), now a schema "
-                 "pattern.")
+                 "A derivedFrom checksum that sets an unused base64 bit: a noncanonical "
+                 "encoding, diagnosed as R4.non-canonical-checksum (also a schema pattern).",
+                 rule="R4")
         rejected(f"{prefix}-blank-software-name", kind, {software: [{"name": " "}]},
                  "A software whose name is a space.")
         rejected(f"{prefix}-blank-source-name", kind,

@@ -363,6 +363,10 @@ def read_vector(conformance, vector):
     return data
 
 
+PARENT_R4 = {"fhp-fasta-fhp2-noncanonical-parent",
+             "fhgff3-fhgff3v2-noncanonical-genome-checksum"}
+
+
 def check_checksums(conformance, manifest):
     problems = []
     for vector in manifest["vectors"]:
@@ -387,6 +391,10 @@ def check_checksums(conformance, manifest):
                 problems.append(
                     f"{name}: manifest {vector['checksum']}, line {stated}, computed {computed}"
                 )
+        elif name in PARENT_R4:
+            # R4 on a derivedFrom checksum: the root checksum is canonical and correct.
+            if stated != computed:
+                problems.append(f"{name}: expected a matching root checksum")
         elif vector["rule"] in {"R1", "R3", "R4"} and stated == computed:
             problems.append(f"{name}: expected a checksum mismatch")
     return problems
