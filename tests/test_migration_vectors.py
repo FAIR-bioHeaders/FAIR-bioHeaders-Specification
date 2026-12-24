@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Exercise the migration corpus independently of an installed engine."""
+import base64
 import hashlib
 import importlib.util
 import json
@@ -58,6 +59,27 @@ class MigrationVectors(unittest.TestCase):
         self.assertNotIn("uri", metadata(files["missing.fasta"])["taxon"])
         self.assertEqual(metadata(files["transcript.fasta"])["schemaVersion"], "1.0")
         self.assertEqual(metadata(files["legacy.fasta"])["schemaVersion"], 1)
+
+    def test_wrong_link_even_after_restamping(self):
+        # A valid file checksum does not establish parent identity.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "migration"
+            shutil.copytree(migration.CORPUS, root)
+            _, files, stamps = migration.load(root)
+            name = "linked-v2.fasta"
+            data = files[name].replace(stamps["genome-v3.fasta"].encode(),
+                                       stamps["graph-v3.gfa"].encode())
+            covered = b"".join(line for line in data.splitlines(keepends=True)
+                               if not line.startswith(b";~checksum: "))
+            stamp = base64.b64encode(hashlib.new("sha512_256", covered).digest())
+            data = data.replace(stamps[name].encode(), stamp)
+            (root / "files" / name).write_bytes(data)
+            path = root / "cases.json"
+            doc = json.loads(path.read_bytes())
+            doc["files"][name] = hashlib.sha256(data).hexdigest()
+            path.write_text(json.dumps(doc), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "wrong parent"):
+                migration.load(root)
 
     def test_inventory_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:

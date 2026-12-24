@@ -64,3 +64,7 @@ is copied byte-for-byte. Other pairs were authored from the rules using
 PyYAML safe dumping with insertion order and independently stamped with
 Python hashlib. No engine output was used to generate the expected files.
 Review fixture and digest changes together.
+
+The project-owned arrangement of this new test collection is covered by
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/). The copied legacy
+fixture retains its original terms. The checker and tests use MPL-2.0.

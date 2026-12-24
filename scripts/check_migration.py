@@ -100,11 +100,27 @@ def replay(engine_class, cases, files, stamps):
             context = f"{key} (check={dry})"
             require(result["status"] == status, f"{context}: got {result['status']}, wanted {status}")
             require(result["output"] == (None if dry else files.get(dst)), f"{context}: output")
+            require(result["output_bytes"] == len(files[dst] if dst else b""),
+                    f"{context}: output size")
+            require(result["error"] is None, f"{context}: unexpected runtime error")
             require(result["ledger_entry"] == entry, f"{context}: ledger")
-            for field, group in (("code", "diagnostics"), ("warning", "warnings")):
-                if field in case:
-                    codes = [d["code"] for d in result[group]]
-                    require(case[field] in codes, f"{context}: got {codes}")
+            if dry:
+                preview = result.report_json
+            else:
+                require(json.loads(result.report_json) == json.loads(preview),
+                        f"{context}: dry run and write reports disagree")
+            if "selection" in case:
+                warning = {"V6": "V6.fhr1-citation", "V8": "V8.earlier-major"}[case["selection"]]
+                require(warning in [d["code"] for d in result["source_warnings"]],
+                        f"{context}: missing source warning")
+            if status in ("migrated", "unchanged"):
+                require(not result["diagnostics"], f"{context}: unexpected diagnostics")
+                require([d["code"] for d in result["warnings"]] ==
+                        ([case["warning"]] if "warning" in case else []),
+                        f"{context}: unexpected warning set")
+            if "code" in case:
+                codes = [d["code"] for d in result["diagnostics"]]
+                require(case["code"] in codes, f"{context}: got {codes}")
             needs = [[n["pointer"], n["reason"]] for n in result["needs"]]
             require(needs == ([case["need"]] if "need" in case else []), f"{context}: {needs}")
         if dst:
