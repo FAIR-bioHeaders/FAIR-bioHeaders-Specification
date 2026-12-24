@@ -1,0 +1,186 @@
+{
+  "profile": "family-1",
+  "files": {
+    "annotation-v2.gff3": "13bb67c5ff41080c0564884a3dfdaae24743ec51c5c2854844eb81b60c82f742",
+    "annotation.gff3": "812c56a7e7a9332c980cd423c4a643d6fedf1191a2801790544a4ac86a2bfe05",
+    "genome-v3.fasta": "6d51060869ac6aad5906acc6395fd2399b9a67515640d34e0ae7f393c555d43b",
+    "genome.fasta": "ab912fc78d9dfa5a35d68612e1898bebddcf8fdeaaedadb51437bcb03afa4ce1",
+    "graph-v3.gfa": "2cf7b65481fa44742d2dcac90ebe3526abbdfa0e1276ca79c3900ff00b8d5476",
+    "graph.gfa": "0c3bf4ec821694b8651522d2b887a121a90d160b3415640af83409c00910cabf",
+    "legacy.fasta": "da3dfc3f966dd44ff3091d4e6aacfdf4583fe195185b834ea3613c1da82f18a7",
+    "linked-v2.fasta": "fafb62fb84cd20b9739e2a25a40d96eeec2336385a89a8d6c5c1761e1037375c",
+    "missing.fasta": "db475a4e713049fdcf9ff4d9811d9546ad6d903a22011b34646475d868d66e51",
+    "models.gff3": "a7e63d2c289de4b179addd9553bbbee1c2a8c28279e7f565ecf926e1eae83664",
+    "old-raw.fasta": "51b6ea14f879b5b6656442208f447772751c18aafce43107ca850cc2eb7db818",
+    "protein-v2.fasta": "6f467dd16b8670ec45aea7c0cf53e45d3c34e55a6b7b1d0f3440333f61afd456",
+    "protein.fasta": "e5f133d4b14fb7af0bf7e49d9baced142b5a8837a504bd1b50570083459cf1e3",
+    "tamper.fasta": "b9004cf55965c59ba2ae71870c18e459ba8746ecc8af7203b7e438074dca6812",
+    "transcript.fasta": "dfff54e36874304e1a00455ee89b8b0a17bc25f8c63282510653dc734ed1e71a"
+  },
+  "cases": [
+    {
+      "id": "parent",
+      "rule": "M5",
+      "container": "fasta",
+      "input": "genome.fasta",
+      "status": "migrated",
+      "output": "genome-v3.fasta"
+    },
+    {
+      "id": "current",
+      "rule": "M3.3",
+      "container": "fasta",
+      "input": "genome-v3.fasta",
+      "status": "unchanged",
+      "output": null
+    },
+    {
+      "id": "budget",
+      "rule": "M4",
+      "container": "fasta",
+      "input": "genome.fasta",
+      "status": "refused",
+      "output": null,
+      "limits": {
+        "header_bytes": 64
+      },
+      "code": "LIMIT.header-bytes"
+    },
+    {
+      "id": "tamper",
+      "rule": "M4",
+      "container": "fasta",
+      "input": "tamper.fasta",
+      "status": "refused",
+      "output": null,
+      "code": "MIGRATE.checksum-mismatch"
+    },
+    {
+      "id": "ask-producer",
+      "rule": "M7",
+      "container": "fasta",
+      "input": "missing.fasta",
+      "status": "needs-input",
+      "output": null,
+      "need": [
+        "/taxon/uri",
+        "taxon-uri-missing"
+      ],
+      "code": "MIGRATE.needs-input"
+    },
+    {
+      "id": "supply-uri",
+      "rule": "M6",
+      "container": "fasta",
+      "input": "missing.fasta",
+      "status": "migrated",
+      "output": "genome-v3.fasta",
+      "operations": [
+        {
+          "op": "add",
+          "path": "/taxon/uri",
+          "value": "https://identifiers.org/taxonomy:9606"
+        }
+      ]
+    },
+    {
+      "id": "raw-v8",
+      "rule": "M5",
+      "container": "fasta",
+      "input": "old-raw.fasta",
+      "status": "migrated",
+      "output": "genome-v3.fasta",
+      "selection": "V8"
+    },
+    {
+      "id": "legacy",
+      "rule": "M4",
+      "container": "fasta",
+      "input": "legacy.fasta",
+      "status": "refused",
+      "output": null,
+      "code": "MIGRATE.unsupported-source",
+      "selection": "V6"
+    },
+    {
+      "id": "graph",
+      "rule": "M5 A3",
+      "container": "gfa",
+      "input": "graph.gfa",
+      "status": "migrated",
+      "output": "graph-v3.gfa"
+    },
+    {
+      "id": "no-map",
+      "rule": "M8.2",
+      "container": "fasta",
+      "input": "protein.fasta",
+      "status": "migrated",
+      "output": "protein-v2.fasta",
+      "warning": "MIGRATE.parent-unmapped"
+    },
+    {
+      "id": "parent-first",
+      "rule": "M8.2",
+      "container": "fasta",
+      "input": "protein.fasta",
+      "status": "migrated",
+      "output": "linked-v2.fasta",
+      "ledger_from": "parent"
+    },
+    {
+      "id": "current-relink",
+      "rule": "M3.3",
+      "container": "fasta",
+      "input": "protein-v2.fasta",
+      "status": "migrated",
+      "output": "linked-v2.fasta",
+      "ledger_from": "parent"
+    },
+    {
+      "id": "annotation",
+      "rule": "M5.3",
+      "container": "gff3",
+      "input": "annotation.gff3",
+      "status": "migrated",
+      "output": "annotation-v2.gff3"
+    },
+    {
+      "id": "carrier",
+      "rule": "M4",
+      "container": "gff3",
+      "input": "models.gff3",
+      "status": "refused",
+      "output": null,
+      "code": "MIGRATE.fhgm-carrier"
+    },
+    {
+      "id": "injected-carrier",
+      "rule": "M4",
+      "container": "gff3",
+      "input": "annotation.gff3",
+      "status": "refused",
+      "output": null,
+      "code": "MIGRATE.fhgm-carrier",
+      "operations": [
+        {
+          "op": "add",
+          "path": "/x-fhgm-models",
+          "value": [
+            {
+              "featureId": "g1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transcript",
+      "rule": "M3.3",
+      "container": "fasta",
+      "input": "transcript.fasta",
+      "status": "unchanged",
+      "output": null
+    }
+  ]
+}
