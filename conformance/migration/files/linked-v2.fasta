@@ -1,0 +1,18 @@
+;~schema: https://w3id.org/fair-bioheaders/fhp/v1.0.0
+;~schemaVersion: '2.0'
+;~proteome: Synthetic migration example
+;~sourceType: predicted
+;~taxon:
+;~  name: Homo sapiens
+;~  uri: https://identifiers.org/taxonomy:9606
+;~version: 1.0.0
+;~metadataAuthor:
+;~- name: Synthetic fixture
+;~dateCreated: '2026-12-20'
+;~derivedFrom:
+;~- headerType: FHR
+;~  checksum: 9yoSl80WFfSH7Gld5MlL3U46wo+D6jV7l1dk0JmgJz4=
+;~  relationship: translatedFrom
+;~checksum: qK5Xmd6NuvjB7L2aQzgeN9mMWGfb63dfMYsNqVANsKE=
+>p1 synthetic
+MKV
