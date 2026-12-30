@@ -40,7 +40,7 @@ GitHub URL of `fhp.json` on `main` or at a release tag, under either repository 
 with v0.5.0), quoted
 in YAML.
 
-FHP `'2.0'` is prepared on main for release v1.0.0 and not yet tagged
+FHP `'2.0'` is introduced in release v1.0.0
 ([#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)). It cites
 `https://w3id.org/fair-bioheaders/fhp/v1.0.0` and requires, in addition: non-blank
 required strings and names, at least one named `metadataAuthor`, a `taxon.uri` in an NCBI Taxonomy

@@ -526,7 +526,7 @@ valid while it is valid FHR 1, but raw-main is the current-schema link, so new a
 should cite a versioned URL. No tool rewrites it, because any change to the header changes the
 checksum. To clear the warning, choose one:
 
-- **Move to the current release**: set `schema` to
+- **Move to the authoring release**: set `schema` to
   `https://w3id.org/fair-bioheaders/fhr/v0.6.0` and `schemaVersion` to `'2.1'`, fix
   anything the v0.4 tightening rejects ([SCHEMA-CHANGES-v0.4.md](SCHEMA-CHANGES-v0.4.md)),
   and recompute the checksum. Citing `https://w3id.org/fair-bioheaders/fhr/v0.4.0` with
@@ -565,8 +565,9 @@ Specification v0.7.0 published FHT `schemaVersion: '1.0'`, retaining FHR `'2.1'`
 FHP `'1.2'` and FHGFF3 `'1.2'`. Its immutable tag is
 `623c79fe58edeb238a20fb6de518c62dd69b92bc` and actual version DOI is
 `10.5281/zenodo.24385024`. Historical owning draft fixtures remain unchanged and
-rule V7 remains a separate opt-in. Fixed alias enablement is pending external
-w3id PR 7241; contract publication does not establish installed reader support.
+rule V7 remains a separate opt-in. The w3id.org identifiers of FHT
+releases redirect to the tagged files; contract publication does not establish installed
+reader support.
 
 The final **v0.8.0** metadata sets `current = v0.8.0` and `preRelease = null`.
 Its header-version row repeats v0.7.0 exactly. Native FHGM model contract 0.1

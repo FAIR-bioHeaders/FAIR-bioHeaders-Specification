@@ -30,6 +30,6 @@
   "relatedLink": [
     "doi:10.0000/synthetic-example"
   ],
-  "documentation": "FHR 3.0 example for the prepared release v1.0.0 (not yet published). The ROR identifier is a placeholder with valid check digits; it names no organization.",
+  "documentation": "FHR 3.0 example for release v1.0.0. The ROR identifier is a placeholder with valid check digits; it names no organization.",
   "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 }

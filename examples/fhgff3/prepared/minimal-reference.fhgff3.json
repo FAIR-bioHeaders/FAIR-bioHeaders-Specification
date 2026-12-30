@@ -17,6 +17,6 @@
     "accession": "SYNTHETIC_ASSEMBLY.1",
     "seqcol_id": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
   },
-  "documentation": "FHGFF3 2.0 example for the prepared release v1.0.0 (not yet published); the accession and SeqCol digest are placeholders.",
+  "documentation": "FHGFF3 2.0 example for release v1.0.0; the accession and SeqCol digest are placeholders.",
   "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 }

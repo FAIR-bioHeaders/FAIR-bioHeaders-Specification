@@ -98,7 +98,7 @@ GitHub URL of `fhgff3.json` on `main` or at a release tag, under either reposito
 with v0.5.0),
 quoted in YAML.
 
-FHGFF3 `'2.0'` is prepared on main for release v1.0.0 and not yet tagged
+FHGFF3 `'2.0'` is introduced in release v1.0.0
 ([#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)). It cites
 `https://w3id.org/fair-bioheaders/fhgff3/v1.0.0` and requires, in addition: non-blank
 required strings and names, at least one named `metadataAuthor`, a `taxon.uri` in an NCBI Taxonomy
@@ -106,8 +106,9 @@ or ITIS form, an ORCID iD only for a `Personal` and a ROR identifier only for an
 author, links with an accepted scheme (R14) and canonical checksums (R4); a `##species` directive is compared with an NCBI `taxon.uri` only (see Native directives below). A file that
 states an earlier version keeps its outcome (rules V2, V3 and V8). The full list and the
 migration steps are in [SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md). FHGM model contract 0.1
-([FHGM.md](FHGM.md)) names FHGFF3 `1.1` and `1.2` as its carriers; whether FHGFF3 `2.0` becomes an
-accepted carrier is open on #330.
+([FHGM.md](FHGM.md)) names FHGFF3 `1.1` and `1.2` as its carriers; FHGFF3 `2.0` as a
+carrier is left to model contract 0.2
+([#334](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/334)).
 
 ### The genome link
 

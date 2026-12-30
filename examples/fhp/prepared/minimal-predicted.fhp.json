@@ -28,6 +28,6 @@
       "uri": "https://example.org/software/predictor"
     }
   ],
-  "documentation": "FHP 2.0 example for the prepared release v1.0.0 (not yet published). The checksums are canonical placeholders (docs/FORMAT.md R4).",
+  "documentation": "FHP 2.0 example for release v1.0.0. The checksums are canonical placeholders (docs/FORMAT.md R4).",
   "checksum": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 }

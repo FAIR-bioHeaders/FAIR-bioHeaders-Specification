@@ -9,7 +9,7 @@ The assembly's own version string is independent. No required fields were added.
 Top-level metadata is closed, except for extension fields whose keys start with `x-` (R15,
 from FHR 2.1, FHP 1.1 and FHGFF3 1.1); optional fields may be omitted, not replaced by null.
 
-Release v1.0.0, prepared on main and not yet tagged, introduces the next majors: FHR
+Release v1.0.0 introduces the next majors: FHR
 `"3.0"`, FHP `"2.0"` and FHGFF3 `"2.0"`. They enforce in the schema what earlier versions
 stated but could not check, and make R11 an error for records that state them; see
 [SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md). Records that state an earlier version

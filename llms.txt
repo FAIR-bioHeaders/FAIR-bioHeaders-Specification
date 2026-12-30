@@ -137,8 +137,7 @@ immutable tag `623c79fe58edeb238a20fb6de518c62dd69b92bc`,
 [DOI 10.5281/zenodo.24385024](https://doi.org/10.5281/zenodo.24385024).
 The historical owning draft remains a separate explicit rule-V7 opt-in.
 Older installed tools do not gain support merely because the contract is published.
-Fixed aliases remain pending external [w3id PR 7241](https://github.com/perma-id/w3id.org/pull/7241);
-do not claim FHT or native FHGM identifiers resolve before live probes.
+The w3id.org identifiers of FHT releases and of native FHGM 0.1 redirect to the tagged files.
 
 Release v1.0.0 carries FHR 3.0, FHP 2.0, FHGFF3 2.0 and FHT 1.0. Native FHGM model contract 0.1,
 published in v0.8.0, is unchanged and accepts FHGFF3 1.1 and 1.2 carriers only; it is not an FHGM header.
