@@ -1,0 +1,6 @@
+# M5.3 preserves these CRLF payloads under LF headers.
+files/genome.fasta whitespace=cr-at-eol
+files/genome-v3.fasta whitespace=cr-at-eol
+files/missing.fasta whitespace=cr-at-eol
+files/old-raw.fasta whitespace=cr-at-eol
+files/tamper.fasta whitespace=cr-at-eol

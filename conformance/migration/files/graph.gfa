@@ -1,0 +1,16 @@
+#~schema: https://w3id.org/fair-bioheaders/fhr/v0.6.0
+#~schemaVersion: '2.1'
+#~genome: Synthetic migration example
+#~taxon:
+#~  name: Homo sapiens
+#~  uri: https://identifiers.org/taxonomy:009606
+#~version: 1.0.0
+#~metadataAuthor:
+#~- name: Synthetic fixture
+#~assemblyAuthor:
+#~- name: Synthetic fixture
+#~dateCreated: '2026-12-20'
+#~masking: not-masked
+#~checksum: 0bipi70IJOhb1dA4yfzTdiQiQsbwRVFK6fkNRfuhM2Y=
+H	VN:Z:1.0
+S	ctg1	ACGTACGT
