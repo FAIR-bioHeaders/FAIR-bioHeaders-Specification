@@ -3,6 +3,7 @@
 """Offline checks of adopted mapping-v1 artifacts; not target/deposit conformance."""
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -17,6 +18,15 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from check_mapping_context import context_errors, load_json  # noqa: E402
+
+
+def skip_missing_history(message):
+    """Skip a test that needs a release tag or commit this clone lacks, except in CI,
+    where the workflow fetches every tag and a missing one is a failure (#331 review)."""
+    if os.environ.get("CI"):
+        raise AssertionError(f"{message} (CI fetches the full history, so this is a failure)")
+    raise unittest.SkipTest(message)
+
 
 BUNDLE = ROOT / "tests/fixtures/mapping-proposal"
 DC = Namespace("http://purl.org/dc/terms/")
@@ -50,7 +60,7 @@ class MappingProposalTests(unittest.TestCase):
         pinned = subprocess.run(["git", "show", "2da7c96:examples/example.fhr.json"],
                                 cwd=ROOT, capture_output=True)
         if pinned.returncode:
-            self.skipTest("commit 2da7c96 is not available (shallow clone); fetch the history")
+            skip_missing_history("commit 2da7c96 is not available (shallow clone); fetch the history")
         self.assertEqual((BUNDLE / "source.json").read_bytes(), pinned.stdout)
 
     def test_no_title_fallback_or_unknown_context(self):

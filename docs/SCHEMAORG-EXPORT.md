@@ -50,9 +50,9 @@ The bracketed ids are stable labels used by the tests.
      (`Personal` gives `Person`, `Organizational` gives `Organization`); otherwise ORCID gives `Person`, ROR gives `Organization`,
      and an author with neither stays `fhr:Agent`. `fhr:Agent` is outside `creator`'s expected
      range, but classifying the author would invent metadata. A `nameType` that contradicts the
-     identifier, such as `Organizational` with an ORCID, is accepted by `fhr.json` 2.0 and is
+     identifier, such as `Organizational` with an ORCID, is accepted by FHR 2.x and is
      typed by `nameType` here and in the canonical writer; the contradiction is a known accepted
-     combination, and rejecting it needs the next major `schemaVersion`
+     combination there, and FHR 3.0 (v1.0.0) rejects it
      ([JSONLD.md](JSONLD.md#what-the-document-contains)).
 4. **[X4] Statistics are observations of the assembly.**
    - Each numeric `vitalStats` value becomes an `Observation` with:

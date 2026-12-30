@@ -1,0 +1,18 @@
+;~schema: https://example.org/schemas/my-fhr-profile.json
+;~schemaVersion: '2.1'
+;~genome: Synthetic FHR conformance genome
+;~taxon:
+;~  name: Homo sapiens
+;~  uri: https://identifiers.org/taxonomy:9606
+;~version: '1.0.0'
+;~metadataAuthor:
+;~- name: Synthetic metadata author (placeholder)
+;~assemblyAuthor:
+;~- name: Synthetic assembly author (placeholder)
+;~dateCreated: '2026-12-20'
+;~masking: not-masked
+;~documentation: 'contact someone@example.org; contigs > 1000 bp'
+;~checksum: tjkVIj2ae9Rs4LhshuQAHr3+dkfeler45Q+BsLyVcbM=
+>Contig1 synthetic sequence
+ACGTACGTAC
+GGTTAACCAT

@@ -116,12 +116,20 @@ A profile or an optional field is not evidence that a file is ready for INSDC de
 ## Models, generated artifacts and compatibility
 
 In the shared publication tree, `schemas/core.yaml` defines common slots and
-objects; `schemas/shared.yaml` holds additional objects used by FHP/FHGFF3.
+objects; `schemas/shared.yaml` holds additional objects used by FHP/FHGFF3;
+`schemas/major.yaml` and `schemas/major-shared.yaml` subclass them for the
+v1.0.0 majors.
 Root classes opt into slots: changing a shared definition requires checking every
 importing type, not just the motivating FHR example. Keep voucher evidence
 separate from `derivedFrom` parent-file relationships.
 
-`fhr.json` is the published FHR validation contract; `fhr_linkml.yml` must agree.
+`fhr.json` is the published FHR validation contract; `fhr_linkml.yml`, together
+with the post-processing in `json-schema-generator.py` for what LinkML cannot
+express, must agree (`scripts/check_linkml.py`). For FHR 3.0, FHP 2.0 and FHGFF3
+2.0 the models carry every constraint LinkML can state through type-local
+subclasses in `schemas/major.yaml` and `schemas/major-shared.yaml` (the core and
+shared models stay unchanged because FHT 1.0 imports them); the generator checks
+the model against those rules and fails if they disagree.
 Generate `fhp.json` and `fhgff3.json` from their LinkML models using
 `json-schema-generator.py --type fhp` / `--type fhgff3`; do not hand-edit those
 outputs. Review schema diffs before updating drift baselines. Preserve canonical

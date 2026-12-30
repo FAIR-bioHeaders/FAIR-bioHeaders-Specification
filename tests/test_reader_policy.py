@@ -66,7 +66,10 @@ class ReaderPolicyTests(unittest.TestCase):
             for suffix in ('', '-yaml'):
                 data, case = self.payload(typ + '-metadata-selection-v0-4-0' + suffix)
                 record = policy.yaml_record(data.decode()) if suffix else json.loads(data)
-                current = policy.shared.schema_validator(json.loads((ROOT / (typ + '.json')).read_text()))
+                # The last 1.x contract (v0.8.0) accepts the record that the selected
+                # v0.4.0 contract rejects; the working tree holds the 2.0 contract
+                # prepared by specs/016.
+                current = policy.shared.schema_validator(policy.shared.load_schema('v0.8.0', typ + '.json'))
                 self.assertTrue(current.is_valid(record))
                 self.assertEqual(policy.observe(data, case), 'invalid')
                 unknown, case = self.payload(typ + '-metadata-selection-v99-0-0' + suffix)

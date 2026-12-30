@@ -33,9 +33,11 @@ class AuthoringAuthorityTests(unittest.TestCase):
             write()
             with patch.object(make_cedar, 'ROOT', root), patch.object(make_cedar, 'VERSIONS_PATH', record), patch.object(make_cedar, 'TYPES', {'FHR':'fhr'}):
                 self.assertEqual(make_cedar.load_registry()['fhr']['release'], 'v1.0.0')
+                # Changed working-tree bytes (a prepared later contract, specs/016)
+                # never reach the forms: they are generated from the tag's bytes.
                 schema.write_text('{"type":"string"}\n')
-                with self.assertRaisesRegex(ValueError, 'bytes differ'):
-                    make_cedar.load_registry()
+                self.assertEqual(make_cedar.load_registry()['fhr']['bytes'],
+                                 b'{"type":"object"}\n')
                 schema.write_text('{"type":"object"}\n')
                 registry['authoringRelease'] = 'v1.0.1'; write()
                 with self.assertRaisesRegex(ValueError, 'unpublished candidate'):

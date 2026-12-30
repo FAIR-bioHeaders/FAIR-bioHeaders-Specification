@@ -49,13 +49,15 @@ The writer (rule J7) emits, in this order:
 From v0.4 an author may state its kind in `nameType`, with the DataCite values `Personal` and
 `Organizational`; the writer uses it first and keeps it as the literal `fhr:nameType`. Without
 it the type follows the identifier: an ORCID identifies a person and a ROR ID an organization.
-A name alone implies neither, so it is typed `fhr:Agent`. `fhr.json` currently allows only
-ORCID URIs for authors.
+A name alone implies neither, so it is typed `fhr:Agent`. FHR 2.x allows only ORCID URIs for
+authors; FHR 3.0 (v1.0.0) also allows a ROR identifier.
 
-An ORCID identifies a person, but the schemas do not couple `nameType` to `uri`:
-`nameType: Organizational` with an ORCID iD validates. This is a known accepted combination,
-not an endorsement. Rejecting it would invalidate records that are valid under FHR 2.0, so it
-needs the next major `schemaVersion`.
+An ORCID identifies a person, but the FHR 2.x schemas do not couple `nameType` to `uri`:
+`nameType: Organizational` with an ORCID iD validates there. This is a known accepted
+combination, not an endorsement. FHR 3.0 rejects it: with `nameType: Personal` only an ORCID iD
+is allowed and with `Organizational` only a ROR identifier
+([SCHEMA-CHANGES-v1.0.md](SCHEMA-CHANGES-v1.0.md)); records that state FHR 2.x keep their
+outcome.
 For writing, `nameType` decides first (J7), so such a node is `Organization`; the ORCID stays as
 `uri`, and a reader sets the `@type` aside, so a round trip preserves both values. The
 [FAIR-bioHeaders-Tools#74](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Tools/issues/74)

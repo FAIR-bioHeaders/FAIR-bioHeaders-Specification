@@ -155,8 +155,9 @@ current CI and the root's exact-head validation before publication. No native
 schema byte or accepted owning source may change in that act. The v0.8.0 FHR context URL is included in the context inventory;
 its bytes and the inventory tests must be checked. Do not invent a version DOI; add only actual archive evidence.
 
-Authoring remains v0.6.0 until a supporting toolkit is actually published. FHT
-and native FHGM alias readiness is external w3id PR 7241. These publication steps
+Authoring remains v0.6.0 until a supporting toolkit is actually published. The
+w3id.org identifiers of FHT releases and of native FHGM 0.1 redirect to the tagged
+files. These publication steps
 do not adopt FHT JSON-LD, DCMI mappings or a new FHGM header contract.
 
 

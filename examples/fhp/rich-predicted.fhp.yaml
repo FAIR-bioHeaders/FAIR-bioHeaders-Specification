@@ -16,10 +16,10 @@ metadataAuthor:
 dateCreated: '2026-10-11'
 derivedFrom:
 - headerType: FHR
-  checksum: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=
+  checksum: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA=
   relationship: translatedFrom
 - headerType: FHGFF3
-  checksum: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=
+  checksum: CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCA=
   relationship: translatedFrom
 geneticCode: 1
 isoformPolicy: longestPerGene

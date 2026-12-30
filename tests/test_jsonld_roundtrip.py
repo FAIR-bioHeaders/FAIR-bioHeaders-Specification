@@ -109,7 +109,7 @@ class WriterTests(unittest.TestCase):
         cls.context = json.loads(make_jsonld.CONTEXT_PATH.read_text())["@context"]
 
     def test_record_set(self):
-        self.assertEqual(len(self.records), 51)  # 3 examples and 48 vector headers.
+        self.assertEqual(len(self.records), 73)  # 3 examples and 70 vector headers.
 
     def test_writer_steps(self):
         for name, record in self.records.items():
@@ -126,8 +126,14 @@ class WriterTests(unittest.TestCase):
                 for key in ("metadataAuthor", "assemblyAuthor"):
                     for item, written in zip(record.get(key, []), document.get(key, [])):
                         self.assertEqual(list(written)[0], "@type")
-                        orcid = str(item.get("uri", "")).startswith("https://orcid.org/")
-                        self.assertEqual(written["@type"], "Person" if orcid else "Agent")
+                        self.assertEqual(written["@type"], make_jsonld.author_type(item))
+                        uri = str(item.get("uri", ""))
+                        if "nameType" not in item:
+                            self.assertEqual(written["@type"],
+                                             "Person" if uri.startswith("https://orcid.org/")
+                                             else "Organization"
+                                             if uri.startswith("https://ror.org/")
+                                             else "Agent")
                 software = document.get("assemblySoftware")
                 if isinstance(software, list):
                     for item in software:

@@ -270,6 +270,9 @@ class ReleaseIdentityPreflightTests(unittest.TestCase):
             target = candidate / 'fhp.json'
             data = json.loads(target.read_text())
             data['description'] = 'New publication candidate bytes with legacy floating identity'
+            # The prepared FHP 2.0 contract already has a versioned identity (specs/016);
+            # give the changed bytes the legacy floating one to exercise the refusal.
+            data['$id'] = 'https://raw.githubusercontent.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/main/fhp.json'
             target.write_text(json.dumps(data))
             rejected = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(rejected.returncode, 1)

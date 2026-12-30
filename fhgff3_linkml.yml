@@ -20,11 +20,14 @@ imports:
 - linkml:types
 - schemas/core
 - schemas/shared
+- schemas/major
+- schemas/major-shared
 slots:
   annotation:
     description: Name of the annotation
     slot_uri: sdo:name
     required: true
+    pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
   genomeReference:
     description: >-
       The annotated genome given by its assembly accession and sequence
@@ -37,17 +40,18 @@ slots:
       Sources of the annotation that are not FAIR-bioHeaders files, such as
       an annotation release or evidence set, as asserted by the producer; never
       verified by checksum
-    range: Source
+    range: NamedSource
     multivalued: true
     inlined_as_list: true
   annotationSoftware:
     description: Software that produced or processed the annotation
-    range: Software
+    range: NamedSoftware
     multivalued: true
     inlined_as_list: true
   annotationProtocol:
     description: Annotation protocol or workflow reference URI
     range: uri
+    pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
   soVersion:
     description: >-
       Sequence Ontology release used for the feature types, as its data-version
@@ -100,31 +104,42 @@ classes:
         pattern: ^(https://raw\.githubusercontent\.com/FAIR-bioHeaders/(FHR|FAIR-bioHeaders)-Specification/(main|v[0-9]+\.[0-9]+\.[0-9]+)/fhgff3\.json|https://w3id\.org/fair-bioheaders/fhgff3/v[0-9]+\.[0-9]+\.[0-9]+/?)$
       schemaVersion:
         description: Version of the FHGFF3 schema contract ("MAJOR.MINOR"); 1.1 (extension
-          fields) from v0.5; 1.2 (dotted BUSCO dataset versions) from v0.6
+          fields) from v0.5; 1.2 (dotted BUSCO dataset versions) from v0.6; 2.0 from
+          v1.0 (docs/SCHEMA-CHANGES-v1.0.md)
         equals_string_in:
-        - "1.0"
-        - "1.1"
-        - "1.2"
+        - "2.0"
       version:
         description: Version of the annotation
+        pattern: '[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]'
       metadataAuthor:
         description: Authors of the FHGFF3 instance
+        range: NamedAuthor
+        minimum_cardinality: 1
+      taxon:
+        range: IdentifiedTaxon
+      checksum:
+        pattern: ^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$
       dateCreated:
         description: Date the annotation was created
       derivedFrom:
         description: >-
           Parent FAIR-bioHeaders files, by checksum. An item with header type
           FHR and relationship annotates is the annotated genome (at most one)
+        range: CanonicalDerivedFrom
       accessionID:
         description: Accession of the annotation
+        range: LinkedAccessionID
       scholarlyArticle:
         description: Scholarly article where the annotation was published
+        pattern: '^10\.[0-9]+(\.[0-9]+)*/[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$'
       documentation:
         description: Documentation about the annotation
       identifier:
         description: Identifiers of the annotation
+        pattern: '^[A-Za-z0-9._\-]+:[^\n\r\u2028\u2029]*[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff][^\n\r\u2028\u2029]*$'
       relatedLink:
         description: Related URLs to the annotation
+        pattern: '^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://[A-Za-z0-9_~%!$&''\(\)*+,;=\[]|(?:[Uu][Rr][Nn]|[Dd][Oo][Ii]|[Ii][Nn][Ff][Oo]):[!-~])[!-~]*$'
       reuseConditions:
         description: Reuse conditions or license for the annotation
   GenomeReference:
@@ -141,7 +156,7 @@ classes:
     attributes:
       accession:
         description: Assembly accession with its version, as published
-        pattern: ^\S+$
+        pattern: '^[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$'
         required: true
       assemblyName:
         description: Assembly name, as in the GFF3 genome-build directive
@@ -151,7 +166,7 @@ classes:
     attributes:
       featureType:
         description: Feature type as written in column 3 (an SO term name or accession)
-        pattern: ^\S+$
+        pattern: '^[^\t-\r \x1c-\x1f\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+$'
         required: true
       count:
         description: Number of features of this type

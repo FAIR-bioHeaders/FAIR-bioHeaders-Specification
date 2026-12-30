@@ -150,17 +150,22 @@ class SchemaVersionTests(unittest.TestCase):
 
     def test_examples_cite_the_current_release(self):
         """FR-010, SC-003: examples cite their type's versioned URL and version."""
-        current = REGISTRY.get("authoringRelease", REGISTRY["current"])
-        releases = REGISTRY["releases"][current]
-        urls = {f"https://w3id.org/fair-bioheaders/{segment}/{current}": header_type
-                for header_type, segment in REGISTRY["w3id"].items()}
-        checked = 0
+        # Examples cite the authoring release; those under a prepared/ directory cite
+        # the release being prepared ('current'), so the working-tree schemas are
+        # exercised by examples too (scripts/validate_examples.py).
+        authoring = REGISTRY.get("authoringRelease", REGISTRY["current"])
+        checked = prepared = 0
         for path in sorted((ROOT / "examples").rglob("*")):
             if path.suffix not in {".json", ".yaml", ".fasta", ".gfa", ".gff3"} or \
                     path.name == "no-header.gff3":
                 continue
             if path.is_relative_to(ROOT / 'examples' / 'fht'):
                 continue  # Executed independently by test_fht_publication.py.
+            current = REGISTRY["current"] if "prepared" in path.parts else authoring
+            prepared += current != authoring
+            releases = REGISTRY["releases"][current]
+            urls = {f"https://w3id.org/fair-bioheaders/{segment}/{current}": header_type
+                    for header_type, segment in REGISTRY["w3id"].items()}
             text = path.read_text(encoding="utf-8")
             with self.subTest(example=path.name):
                 self.assertNotIn("FHR-Specification/main/", text)
@@ -170,11 +175,13 @@ class SchemaVersionTests(unittest.TestCase):
                 self.assertTrue(f"'{version}'" in text or f'"{version}"' in text, path.name)
                 checked += 1
         self.assertGreaterEqual(checked, 18)
+        if REGISTRY.get("authoringRelease"):
+            self.assertEqual(prepared, 3)  # One prepared example per type.
 
     def test_policy_document_labels(self):
         text = (ROOT / "docs" / "SCHEMA-VERSIONS.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"\[(V\d)\]", text),
-                         ["V1", "V2", "V3", "V4", "V5", "V6", "V7"])
+                         ["V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8"])
         for tag in REGISTRY["releases"]:
             self.assertIn(tag, text)
 

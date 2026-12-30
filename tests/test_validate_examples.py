@@ -62,6 +62,15 @@ class ValidationCommandTests(unittest.TestCase):
         # With extension fields (R15) jsonschema names the unknown key and the pattern.
         self.assertIn("'unexpected' does not match any of the regexes", result.stderr)
 
+    def test_example_of_another_type_fails(self):
+        """An example must select the type of --schema (review of #331, L8)."""
+        self.schema.write_text((ROOT / "fhp.json").read_text())
+        self.write_instance()
+        result = self.run_command()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("fixture.json: selects the FHR contract (fhr.json), but", result.stderr)
+        self.assertIn("is the FHP contract", result.stderr)
+
     def test_invalid_schema(self):
         schema = json.loads(self.schema.read_text())
         schema["type"] = "invalid-type"

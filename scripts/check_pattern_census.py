@@ -150,6 +150,8 @@ RELEASED_SCOPE = (
     ("fhgff3_linkml.yml", "FHGFF3 LinkML model"),
     ("schemas/core.yaml", "shared core slot model"),
     ("schemas/shared.yaml", "shared type-independent slot model"),
+    ("schemas/major.yaml", "core subclasses of the v1.0.0 majors (FHR 3.0, FHP 2.0, FHGFF3 2.0)"),
+    ("schemas/major-shared.yaml", "shared-object subclasses of the v1.0.0 majors (FHP 2.0, FHGFF3 2.0)"),
     ("schemas/versions.json", "contract version registry"),
 )
 
@@ -1104,7 +1106,9 @@ def main():
           f"{sum(1 for row in released_rows if row['lookaround'])} with lookaround) match the "
           f"baseline {baseline_path.name} (patterns {stored.get('digest')}; files "
           f"{stored.get('governedFileDigest')}). No governed file added, removed or "
-          "unregistered; no released pattern added, removed or edited.")
+          "unregistered; no released pattern added, removed or edited relative to the "
+          "committed baseline. A change that refreshes the baseline in the same commit "
+          "shows its pattern edits only in the baseline's own diff; review that diff.")
     # A second denominator, labelled: #271's docs census counts regex entries under a
     # broader scope, so the three-contract subset is printed here to keep the two
     # documents reconcilable instead of contradictory (#241 reference classes).

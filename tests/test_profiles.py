@@ -17,12 +17,13 @@ import tempfile
 import unittest
 from unittest import mock
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "profiles"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import profile_schema as profiles  # noqa: E402
+import check_conformance  # noqa: E402
 from check_linkml import constraints  # noqa: E402
 
 PROFILE = "agbiodata-fhr"
@@ -72,8 +73,8 @@ class ProfileMechanismTests(unittest.TestCase):
         cls.registry = profiles.load_registry()
         cls.published = json.loads((ROOT / "fhr.json").read_text(encoding="utf-8"))
         cls.generated = profiles.generate_profile(PROFILE)
-        cls.validator = Draft202012Validator(cls.generated, format_checker=FormatChecker())
-        cls.base = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.generated)
+        cls.base = check_conformance.schema_validator(cls.published)
 
     def test_registry_entry_is_a_draft_that_names_the_issue(self):
         item = self.registry[PROFILE]
@@ -170,9 +171,9 @@ class ProfileConformanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.generated = profiles.generate_profile(PROFILE)
-        cls.validator = Draft202012Validator(cls.generated, format_checker=FormatChecker())
+        cls.validator = check_conformance.schema_validator(cls.generated)
         cls.published = json.loads((ROOT / "fhr.json").read_text(encoding="utf-8"))
-        cls.base = Draft202012Validator(cls.published, format_checker=FormatChecker())
+        cls.base = check_conformance.schema_validator(cls.published)
 
     def test_profile_accepts_valid_instances(self):
         for name in ("valid.json", "valid-with-sample-identifiers.json"):
@@ -230,10 +231,9 @@ class INSDCFHRProfileTests(unittest.TestCase):
         schema = profiles.generate_profile("insdc-fhr")
         Draft202012Validator.check_schema(schema)
         cls.schema = schema
-        cls.profile = Draft202012Validator(schema, format_checker=FormatChecker())
-        cls.base = Draft202012Validator(
-            json.loads((ROOT / "fhr.json").read_text()), format_checker=FormatChecker()
-        )
+        cls.profile = check_conformance.schema_validator(schema)
+        cls.base = check_conformance.schema_validator(
+            json.loads((ROOT / "fhr.json").read_text()))
         fixtures = EXAMPLES.parent / "insdc-fhr"
         cls.valid = json.loads((fixtures / "valid.json").read_text())
         cls.missing_sample = json.loads(
@@ -332,27 +332,26 @@ class INSDCFHRProfileTests(unittest.TestCase):
         ])
         self.profile.validate(record)
 
-    def test_profile_accepts_fhr_2_0_and_2_1(self):
-        """The profile covers the schemaVersions fhr.json accepts, not only 2.0."""
-        self.assertEqual(self.schema["properties"]["schemaVersion"]["enum"],
-                         ["2.0", "2.1"])
-        record = dict(self.valid, schemaVersion="2.1",
-                      schema="https://w3id.org/fair-bioheaders/fhr/v0.6.0")
+    def test_profile_accepts_the_schema_versions_of_fhr_json(self):
+        """The profile covers the schemaVersions fhr.json accepts: from v1.0.0, FHR 3.0
+        only, with extension fields from its first minor (specs/016)."""
+        self.assertEqual(self.schema["properties"]["schemaVersion"]["enum"], ["3.0"])
+        record = dict(self.valid)
         record["x-note"] = "extension"
         self.base.validate(record)
         self.profile.validate(record)
-        record["schemaVersion"] = "2.0"
-        self.assertFalse(self.base.is_valid(record))
-        self.assertFalse(self.profile.is_valid(record))
-        del record["x-note"]
-        self.profile.validate(record)
-        record["schemaVersion"] = "2.2"
-        self.assertFalse(self.profile.is_valid(record))
+        for version in ("2.0", "2.1", "3.1"):
+            record["schemaVersion"] = version
+            self.assertFalse(self.base.is_valid(record))
+            self.assertFalse(self.profile.is_valid(record))
 
     def test_base_valid_records_can_fail_the_profile(self):
         for field, value in (
-            ("taxon", {"name": "Arabidopsis thaliana"}),
-            ("taxon", {"uri": "https://identifiers.org/taxonomy:0"}),
+            # FHR 3.0 requires taxon.uri and accepts ITIS and the OBO PURL form; the
+            # profile accepts only the identifiers.org NCBI form (specs/016).
+            ("taxon", {"uri": "https://www.itis.gov/servlet/SingleRpt/SingleRpt"
+                              "?search_topic=TSN&search_value=23041"}),
+            ("taxon", {"uri": "http://purl.obolibrary.org/obo/NCBITaxon_3702"}),
             ("relatedLink", []),
             ("relatedLink", [self.valid["relatedLink"][1]]),
             ("relatedLink", [self.valid["relatedLink"][0],
@@ -391,16 +390,16 @@ class OtherTypeProfileTests(unittest.TestCase):
             (ROOT / "fhgff3.json").read_text(encoding="utf-8")
         )
         cls.published_fhp = json.loads((ROOT / "fhp.json").read_text(encoding="utf-8"))
-        cls.fhgff3_validator = Draft202012Validator(
-            cls.fhgff3, format_checker=FormatChecker()
-        )
-        cls.fhgff3_base = Draft202012Validator(
-            cls.published_fhgff3, format_checker=FormatChecker()
-        )
+        cls.fhgff3_validator = check_conformance.schema_validator(cls.fhgff3)
+        cls.fhgff3_base = check_conformance.schema_validator(cls.published_fhgff3)
         cls.instance = json.loads(FHGFF3_EXAMPLE.read_text(encoding="utf-8"))
 
     def record(self, relationship="annotates", header_type="FHR"):
         instance = copy.deepcopy(self.instance)
+        # The example cites the authoring release; the profile layers on the
+        # FHGFF3 model in this tree, 2.0 from v1.0.0 (specs/016).
+        instance["schema"] = "https://w3id.org/fair-bioheaders/fhgff3/v1.0.0"
+        instance["schemaVersion"] = "2.0"
         instance.pop("genomeReference", None)
         instance["derivedFrom"] = [
             {

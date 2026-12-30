@@ -6,8 +6,9 @@ DOI [10.5281/zenodo.24385024](https://doi.org/10.5281/zenodo.24385024).
 The root `fht.json` and registered FHT 1.0 contract are distinct from the
 preserved owning-draft snapshot. Joint package acceptance is recorded in
 [#211 comment 7025645941](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/211#issuecomment-7025645941).
-Installed-runtime support and the fixed alias pending external w3id PR 7241
-must be verified independently; publication does not upgrade existing readers.
+The w3id.org identifiers of FHT releases redirect to the tagged files.
+Installed-runtime support must be verified independently; publication does not
+upgrade existing readers.
 
 ## Historical candidate evidence
 
