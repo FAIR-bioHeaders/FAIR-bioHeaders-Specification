@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- **Next major contracts, prepared for v1.0.0 (not tagged; #330, spec 016):** FHR
+## v1.0.0 — 2026-12-30
+
+- **Next major contracts, v1.0.0 (#330, spec 016):** FHR
   `schemaVersion` `"3.0"`, FHP `"2.0"` and FHGFF3 `"2.0"`; FHT stays `"1.0"` and FHGM model
   contract 0.1 is unchanged (FHGFF3 2.0 is not yet an FHGM carrier). Required strings, names
   and string list items are non-blank (FHT 1.0 pattern); author lists have at least one named
@@ -12,7 +14,7 @@
   accepted scheme and, after `//`, a first character that can start a host); FHR `schema` is constrained to FAIR-bioHeaders FHR URLs;
   root and `derivedFrom` checksums have the canonical base64 pattern (R4); FHR `vitalStats`
   descriptions use the R16 wording (#257); each contract's `$id` is its versioned w3id URL (#246).
-  `schemas/versions.json` adds the v1.0.0 row under the pre-release exception
+  `schemas/versions.json` adds the v1.0.0 row, with `preRelease` cleared in the final tag commit
   (`authoringRelease` stays v0.6.0; `examples/**/prepared/` cite v1.0.0). The LinkML models
   express the new constraints through subclasses in `schemas/major.yaml` and
   `schemas/major-shared.yaml`. Migration, including parent-link order and material without a

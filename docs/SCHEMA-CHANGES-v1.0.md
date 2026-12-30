@@ -1,19 +1,18 @@
 # FHR 3.0, FHP 2.0 and FHGFF3 2.0 schema changes (v1.0.0)
 
 This is the explained diff between the v0.8.0 contracts (FHR `"2.1"`, FHP `"1.2"`, FHGFF3
-`"1.2"`) and the contracts prepared on main for release v1.0.0 (FHR `"3.0"`, FHP `"2.0"`,
+`"1.2"`) and the contracts of release v1.0.0 (FHR `"3.0"`, FHP `"2.0"`,
 FHGFF3 `"2.0"`). It implements the decisions recorded on
 [FAIR-bioHeaders-Specification#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330)
-and [spec 016](../specs/016-next-major-contracts/spec.md). v1.0.0 is not tagged yet: until it is,
-and until a toolkit release registers it, files keep citing the release named by
+and [spec 016](../specs/016-next-major-contracts/spec.md). Until a toolkit
+release registers v1.0.0, files keep citing the release named by
 `authoringRelease` in `schemas/versions.json` (v0.6.0), and readers that predate v1.0.0 report a
 v1.0.0 citation as an unsupported schema version (rule V4).
 
 > **Limitation: FHGM carriers.** Native FHGM model contract 0.1 does not change. It names FHGFF3
 > `1.1` and `1.2` as its carriers, so an FHGM model carried in an FHGFF3 `2.0` header is not
-> covered by any published FHGM contract until FHGM's next revision; whether FHGFF3 `2.0` becomes
-> an accepted carrier is an open maintainer question on #330. FHGM's link pattern, which uses a
-> lookahead, converges on the lookaround-free pattern below at that revision too. Until then,
+> covered by any published FHGM contract until FHGM's next revision, model contract 0.2 (#334).
+> FHGM's link pattern, which uses a lookahead, converges on the lookaround-free pattern below at that revision too. Until then,
 > keep FHGM carriers on FHGFF3 `1.2`.
 
 FHT stays `"1.0"`; its bytes do not change, so FHT and the new majors now differ in two places:

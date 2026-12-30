@@ -300,9 +300,9 @@ Older installed tools do not gain support merely because the contract is publish
 Fixed aliases remain pending external [w3id PR 7241](https://github.com/perma-id/w3id.org/pull/7241);
 do not claim FHT or native FHGM identifiers resolve before live probes.
 
-v0.8.0, the latest published release, carries native FHGM model contract 0.1 (not an FHGM
-header) with FHR 2.1, FHP 1.2, FHGFF3 1.2 and FHT 1.0. This tree prepares v1.0.0 (`preRelease`
-set, not tagged): FHR 3.0, FHP 2.0 and FHGFF3 2.0
+v0.8.0 carries native FHGM model contract 0.1 (not an FHGM
+header) with FHR 2.1, FHP 1.2, FHGFF3 1.2 and FHT 1.0. v1.0.0 carries
+FHR 3.0, FHP 2.0 and FHGFF3 2.0
 ([SCHEMA-CHANGES-v1.0.md](docs/SCHEMA-CHANGES-v1.0.md)); FHT 1.0 and FHGM 0.1 are unchanged.
 There is no FHGM header registry row or in-record schema/schemaVersion field.
 See [the native package and remaining gates](docs/FHGM-PUBLICATION.md).

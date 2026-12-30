@@ -248,7 +248,7 @@ The machine-readable form is [`schemas/versions.json`](../schemas/versions.json)
 | v0.5.0 | `"2.1"` | `"1.1"` | `"1.1"` | – |
 | v0.6.0, v0.6.1 | `"2.1"` | `"1.2"` | `"1.2"` | – |
 | v0.7.0, v0.8.0 | `"2.1"` | `"1.2"` | `"1.2"` | `"1.0"` |
-| v1.0.0 (prepared, not tagged) | `"3.0"` | `"2.0"` | `"2.0"` | `"1.0"` |
+| v1.0.0 | `"3.0"` | `"2.0"` | `"2.0"` | `"1.0"` |
 
 v0.4.1 and v0.4.2 changed only format rules (docs/FORMAT.md, docs/JSONLD.md and schema
 selection), not the schemas, so their schemas are the v0.4.0 ones; `current` in
@@ -338,7 +338,7 @@ main. Do not edit a released file, delete the check or weaken it. Tags and relea
 immutable, and publishing a tag is a maintainer action; once the release reaches main, the
 working tree and the tag agree again.
 
-The prepared major v1.0.0 uses the exception with an explicit `authoringRelease` pin, because
+The major v1.0.0 was prepared under the exception with an explicit `authoringRelease` pin, because
 no installed reader supports FHR `3.0`, FHP `2.0` or FHGFF3 `2.0` yet: the examples, CEDAR
 templates and usage guidance keep citing the authoring release, and the schema files in the
 working tree are the v1.0.0 contracts, not copies of a published release. The three
@@ -577,9 +577,9 @@ bytes and historical payloads remain unchanged. `authoringRelease` remains
 v0.6.0 until an actual supporting toolkit release is available. No preparation
 merge itself creates a tag, release, archive DOI, alias or default runtime support.
 
-The prepared **v1.0.0** metadata sets `current = v1.0.0` and `preRelease = v1.0.0`; its row
+The final **v1.0.0** metadata sets `current = v1.0.0` and `preRelease = null`; its row
 carries FHR `"3.0"`, FHP `"2.0"`, FHGFF3 `"2.0"` and FHT `"1.0"` (the FHT bytes are unchanged).
 `authoringRelease` stays v0.6.0. Native FHGM model contract 0.1 is unchanged: it names FHGFF3
-`1.1` and `1.2` as the carriers it accepts, and whether FHGFF3 `2.0` becomes an accepted carrier
-is an open question on
-[#330](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/330).
+`1.1` and `1.2` as the carriers it accepts. FHGFF3 `2.0` as a carrier is left to FHGM's next
+revision, model contract 0.2
+([#334](https://github.com/FAIR-bioHeaders/FAIR-bioHeaders-Specification/issues/334)).
