@@ -250,7 +250,7 @@ For assistants and people adding FAIR-bioHeaders headers to data elsewhere (summ
 - Use the `fair-bioheaders` tools (`pip install fair-bioheaders`): `bioheaders combine
   metadata.yaml genome.fa -o genome.fhr.fa` adds a header and computes the checksum;
   `bioheaders verify` checks it; `bioheaders strip` removes it. Never write or edit a
-  checksum by hand. The Claude Code plugin in FAIR-bioHeaders-Tools
+  checksum by hand. The Claude Code plugin in FAIR-bioHeaders-Tools-Python
   (`plugins/fair-bioheaders`) packages these steps as a skill.
 - Cite a versioned schema in `schema` (`https://w3id.org/fair-bioheaders/fhr/v0.6.0`,
   `.../fhp/v0.6.0`, `.../fhgff3/v0.6.0`) with its `schemaVersion` from
